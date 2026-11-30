@@ -29,18 +29,19 @@ playa_controller = PlayaController( repo,  sombrilla_controller,farola_controlle
 # Funciones
 def iniciar_proyecto():
 
-    try:
-        luz = playa_controller.evaluar_luz()
-        viento = playa_controller.evaluar_viento()
+    global simulacion_activa
 
-        resultado = reserva_controller.reservar_sombrilla("u003","s01")
+    if simulacion_activa:
+        return
 
-        print("Reserva creada:", resultado)
+    simulacion_activa = True
 
-        messagebox.showinfo( "Ágora Habitat", f"Proyecto iniciado correctamente\n\n" f"Luz: {luz} lux\n"f"Viento: {viento} km/h")
+    actualizar_datos()
 
-    except Exception as e:
-        messagebox.showerror( "Error",str(e) )
+    messagebox.showinfo(
+        "Ágora Habitat",
+        "Simulación iniciada"
+    )
 
 
 def iniciar_sesion():
@@ -57,6 +58,7 @@ def iniciar_sesion():
     tk.Label( ventana_login, text="Contraseña").pack(pady=5)
     entrada_contrasena = tk.Entry(ventana_login,show="*")
     entrada_contrasena.pack()
+
 
     def validar():
         identificador = entrada_usuario.get()
@@ -78,13 +80,99 @@ def iniciar_sesion():
 
     tk.Button(ventana_login,text="Acceder", command=validar).pack(pady=15)
 
+def actualizar_datos():
+
+    global simulacion_activa
+
+    if not simulacion_activa:
+        return
+
+    luz = playa_controller.evaluar_luz()
+    viento = playa_controller.evaluar_viento()
+
+    farolas = repo.cargar("farolas")
+
+    encendidas = sum(
+        1
+        for f in farolas
+        if f["encendida"]
+    )
+
+    label_luz.config(
+        text=f"Luz: {luz} lux"
+    )
+
+    label_viento.config(
+        text=f"Viento: {viento} km/h"
+    )
+
+    label_farolas.config(
+        text=f"Farolas encendidas: {encendidas}"
+    )
+    sombrillas = repo.cargar("sombrillas")
+
+    libres = sum(
+        1
+        for s in sombrillas
+        if s["estado"] == "LIBRE"
+    )
+
+    reservadas = sum(
+        1
+        for s in sombrillas
+        if s["estado"] == "RESERVADA"
+    )
+
+    cerradas = sum(
+        1
+        for s in sombrillas
+        if s["estado"] == "CERRADA"
+    )
+    label_sombrillas.config(
+    text=f"Libres: {libres} | Reservadas: {reservadas} | Cerradas: {cerradas}"
+    )
+    ventana.after(
+            5000,
+            actualizar_datos
+        )
+
+    
 # Ventana principal
+simulacion_activa = False
+
+label_luz = None
+label_viento = None
+label_farolas = None
+label_sombrillas = None
 
 ventana = tk.Tk()
 ventana.title("Ágora Habitat")
-ventana.geometry("450x300")
+ventana.geometry("550x350")
 
 tk.Label( ventana,text="Ágora Habitat",font=("Arial", 18, "bold")).pack(pady=20)
+
+label_luz = tk.Label(
+    ventana,
+    text="Luz: -- lux"
+)
+label_luz.pack()
+
+label_viento = tk.Label(
+    ventana,
+    text="Viento: -- km/h"
+)
+label_viento.pack()
+
+label_farolas = tk.Label(
+    ventana,
+    text="Farolas encendidas: --"
+)
+label_farolas.pack()
+label_sombrillas = tk.Label(
+    ventana,
+    text="Libres: -- | Reservadas: -- | Cerradas: --"
+)
+label_sombrillas.pack()
 
 tk.Button( ventana,text="Iniciar Proyecto", width=20, command=iniciar_proyecto).pack(pady=10)
 

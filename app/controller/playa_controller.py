@@ -10,6 +10,9 @@ from model.sensor_viento import SensorViento
 from controller.farola_controller import FarolaController
 from model.sensor_luz import SensorLuz
 
+from simulacion.simulador_viento import SimuladorViento
+from simulacion.simulador_luz import SimuladorLuz
+
 class PlayaController:
     SENSOR_VIENTO_ID = "se01"
     SENSOR_LUZ_ID = "se04"      #añadido por hector para el sensor de luz 
@@ -21,17 +24,29 @@ class PlayaController:
         self.sombrillas = sombrilla_controller
         self.farolas = farola_controller
 
-        if sensor is None:
-            previas = self._medidas_viento()
-            sensor = SensorViento(self.SENSOR_VIENTO_ID, previas[-1]["valor"] if previas else 15.0)
-        self.sensor = sensor
+        self.sensor = SensorViento(
+         self.SENSOR_VIENTO_ID )
 
         self.sensor_luz = SensorLuz(
-        self.SENSOR_LUZ_ID)
+            self.SENSOR_LUZ_ID)
+
+        previas = self._medidas_viento()
+
+        ultimo_viento = (
+            previas[-1]["valor"]
+            if previas
+            else 15.0
+        )
+
+        self.simulador_viento = SimuladorViento(
+            ultimo_viento
+        )
+
+        self.simulador_luz = SimuladorLuz()
 
     def evaluar_viento(self) -> float:
         """Lee el sensor, guarda la medida y aplica el cierre automático."""
-        viento = self.sensor.leer()
+        viento = self.simulador_viento.leer()
         self._guardar_medida(viento)
         self.sombrillas.cierre_automatico(viento)
         return viento
@@ -63,7 +78,7 @@ class PlayaController:
 
     def evaluar_luz(self) -> float:
 
-        luz = self.sensor_luz.leer()
+        luz = self.simulador_luz.leer()
         self._guardar_medida_luz(luz)
         self.farolas.encendido_automatico(luz)
         return luz
