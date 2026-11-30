@@ -80,8 +80,93 @@ def iniciar_sesion():
 
     tk.Button(ventana_login,text="Acceder", command=validar).pack(pady=15)
 
-def actualizar_datos():
+def registrarse():
 
+    ventana_registro = tk.Toplevel(ventana)
+
+    ventana_registro.title("Registro")
+
+    ventana_registro.geometry("400x450")
+
+    tk.Label(ventana_registro, text="Nombre").pack()
+    nombre = tk.Entry(ventana_registro)
+    nombre.pack()
+
+    tk.Label(ventana_registro, text="Apellidos").pack()
+    apellidos = tk.Entry(ventana_registro)
+    apellidos.pack()
+
+    tk.Label(ventana_registro, text="DNI").pack()
+    dni = tk.Entry(ventana_registro)
+    dni.pack()
+
+    tk.Label(ventana_registro, text="Teléfono").pack()
+    telefono = tk.Entry(ventana_registro)
+    telefono.pack()
+
+    tk.Label(ventana_registro, text="Correo").pack()
+    correo = tk.Entry(ventana_registro)
+    correo.pack()
+
+    tk.Label(ventana_registro, text="Contraseña").pack()
+    contrasena = tk.Entry(
+        ventana_registro,
+        show="*"
+    )
+    contrasena.pack()
+
+    tk.Label(ventana_registro, text="Matrícula (opcional)").pack()
+    matricula = tk.Entry(ventana_registro)
+    matricula.pack()
+
+    def guardar():
+
+        resultado = usuario_controller.registrar_usuario(
+            nombre.get(),
+            apellidos.get(),
+            dni.get(),
+            telefono.get(),
+            correo.get(),
+            contrasena.get(),
+            "USUARIO_REGISTRADO",
+            matricula.get() if matricula.get() else None
+        )
+
+        if resultado is True:
+
+            messagebox.showinfo(
+                "Registro",
+                "Usuario registrado correctamente"
+            )
+
+            ventana_registro.destroy()
+
+        elif resultado == "DNI_INVALIDO":
+
+            messagebox.showerror(
+                "Error",
+                "DNI inválido"
+            )
+
+        elif resultado == "TELEFONO_INVALIDO":
+
+            messagebox.showerror(
+                "Error",
+                "Teléfono inválido"
+            )
+
+        else:
+
+            messagebox.showerror(
+                "Error",
+                "Ya existe un usuario con ese correo"
+            )
+
+    tk.Button(
+        ventana_registro,
+        text="Registrar",
+        command=guardar
+    ).pack(pady=15)
     global simulacion_activa
 
     if not simulacion_activa:
@@ -177,6 +262,8 @@ label_sombrillas.pack()
 tk.Button( ventana,text="Iniciar Proyecto", width=20, command=iniciar_proyecto).pack(pady=10)
 
 tk.Button(ventana, text="Iniciar Sesión",  width=20,command=iniciar_sesion).pack(pady=10)
+
+tk.Button(ventana,text="Crear Cuenta",width=20,command=registrarse).pack(pady=10)
 
 tk.Button(ventana, text="Salir",width=20,command=ventana.destroy).pack(pady=10)
 
