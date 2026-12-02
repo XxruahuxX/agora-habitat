@@ -85,7 +85,6 @@ class ReservaController:
         }
 
         reservas.append(nueva_reserva)
-
         self.repo.guardar(
             "reservas",
             reservas

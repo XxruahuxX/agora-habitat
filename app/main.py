@@ -8,6 +8,7 @@ from controller.sombrilla_controller import SombrillaController
 from controller.farola_controller import FarolaController
 from controller.playa_controller import PlayaController
 from controller.reserva_controller import ReservaController
+from controller.historial_controller import HistorialController
 
 # Inicialización
 
@@ -20,6 +21,8 @@ sombrilla_controller = SombrillaController(repo)
 farola_controller = FarolaController(repo)
 
 reserva_controller = ReservaController(repo)
+
+historial_controller = HistorialController(repo)
 
 playa_controller = PlayaController( repo,  sombrilla_controller,farola_controller)
 
@@ -67,6 +70,10 @@ def iniciar_sesion():
         resultado = usuario_controller.login(identificador, contrasena)
 
         if isinstance(resultado, dict):
+            historial_controller.registrar_evento(
+                "LOGIN",
+                resultado["correo"]
+            )
             messagebox.showinfo(  "Bienvenido",  f"Usuario: {resultado['nombre']}\n"  f"Rol: {resultado['rol']}"  )
 
         elif resultado == "BLOQUEADO":
@@ -115,8 +122,14 @@ def registrarse():
     )
     contrasena.pack()
 
-    tk.Label(ventana_registro, text="Matrícula (opcional)").pack()
-    matricula = tk.Entry(ventana_registro)
+    tk.Label(
+        ventana_registro,
+        text="Matrícula (opcional)"
+    ).pack()
+
+    matricula = tk.Entry(
+        ventana_registro
+    )
     matricula.pack()
 
     def guardar():
@@ -133,6 +146,10 @@ def registrarse():
         )
 
         if resultado is True:
+            historial_controller.registrar_evento(
+                    "REGISTRO",
+                    correo.get()
+                )
 
             messagebox.showinfo(
                 "Registro",
@@ -167,6 +184,9 @@ def registrarse():
         text="Registrar",
         command=guardar
     ).pack(pady=15)
+
+def actualizar_datos():
+
     global simulacion_activa
 
     if not simulacion_activa:
@@ -194,6 +214,7 @@ def registrarse():
     label_farolas.config(
         text=f"Farolas encendidas: {encendidas}"
     )
+
     sombrillas = repo.cargar("sombrillas")
 
     libres = sum(
@@ -213,14 +234,33 @@ def registrarse():
         for s in sombrillas
         if s["estado"] == "CERRADA"
     )
-    label_sombrillas.config(
-    text=f"Libres: {libres} | Reservadas: {reservadas} | Cerradas: {cerradas}"
-    )
-    ventana.after(
-            5000,
-            actualizar_datos
-        )
 
+    label_sombrillas.config(
+        text=f"Libres: {libres} | Reservadas: {reservadas} | Cerradas: {cerradas}"
+    )
+
+    ventana.after(
+        5000,
+        actualizar_datos
+    )
+
+def mostrar_historico():
+
+    mensaje = (
+        f"Usuarios registrados: {historial_controller.usuarios_registrados()}\n\n"
+        f"Reservas totales: {historial_controller.reservas_totales()}\n\n"
+        f"Logins registrados: {historial_controller.total_logins()}\n\n"
+        f"Cuentas creadas: {historial_controller.total_registros()}\n\n"
+        f"Media viento: {historial_controller.media_viento()} km/h\n\n"
+        f"Máximo viento: {historial_controller.maximo_viento()} km/h\n\n"
+        f"Media luz: {historial_controller.media_luz()} lux\n\n"
+        f"Aforo actual: {historial_controller.aforo_maximo()}"
+    )
+
+    messagebox.showinfo(
+        "Histórico",
+        mensaje
+    )
     
 # Ventana principal
 simulacion_activa = False
@@ -264,6 +304,13 @@ tk.Button( ventana,text="Iniciar Proyecto", width=20, command=iniciar_proyecto).
 tk.Button(ventana, text="Iniciar Sesión",  width=20,command=iniciar_sesion).pack(pady=10)
 
 tk.Button(ventana,text="Crear Cuenta",width=20,command=registrarse).pack(pady=10)
+
+tk.Button(
+    ventana,
+    text="Histórico",
+    width=20,
+    command=mostrar_historico
+).pack(pady=10)
 
 tk.Button(ventana, text="Salir",width=20,command=ventana.destroy).pack(pady=10)
 
