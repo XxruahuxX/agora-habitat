@@ -1,0 +1,175 @@
+
+
+from app.controller.usuario_controller import UsuarioController
+
+
+import sys
+
+from PyQt6.QtWidgets import (
+    QApplication,
+    QWidget,
+    QVBoxLayout,
+    QStackedWidget,
+    QMessageBox
+)
+
+from app.view.pagina_inicio import PaginaInicio
+from app.view.pagina_login import PaginaLogin
+from app.view.pagina_registro import PaginaRegistro
+from app.view.pagina_admin import PaginaAdmin
+from app.view.pagina_socorrista import PaginaSocorrista
+from app.view.pagina_usuario import PaginaUsuario
+
+from app.controller.usuario_controller import UsuarioController
+
+class VentanaPrincipal(QWidget):
+
+    def __init__(self):
+
+        super().__init__()
+
+        self.usuario_controller = UsuarioController()
+
+        self.setWindowTitle(
+            "Ágora Habitat"
+        )
+
+        self.resize(
+            900,
+            700
+        )
+
+        layout = QVBoxLayout()
+
+        self.paginas = QStackedWidget()
+
+        self.inicio = PaginaInicio()
+        self.login = PaginaLogin()
+        self.registro = PaginaRegistro()
+
+        self.admin = PaginaAdmin()
+        self.socorrista = PaginaSocorrista()
+        self.usuario = PaginaUsuario()
+
+        self.paginas.addWidget(self.inicio)
+        self.paginas.addWidget(self.login)
+        self.paginas.addWidget(self.registro)
+        self.paginas.addWidget(self.admin)
+        self.paginas.addWidget(self.socorrista)
+        self.paginas.addWidget(self.usuario)
+
+        layout.addWidget(self.paginas)
+
+        self.setLayout(layout)
+
+        # Navegación
+
+        self.inicio.boton_login.clicked.connect(
+            self.ir_login
+        )
+
+        self.inicio.boton_registro.clicked.connect(
+            self.ir_registro
+        )
+
+        self.login.boton_volver.clicked.connect(
+            self.ir_inicio
+        )
+
+        self.registro.boton_volver.clicked.connect(
+            self.ir_inicio
+        )
+
+        self.login.boton_entrar.clicked.connect(
+            self.validar_login
+        )
+
+    def ir_inicio(self):
+
+        self.paginas.setCurrentWidget(
+            self.inicio
+        )
+
+    def ir_login(self):
+
+        self.paginas.setCurrentWidget(
+            self.login
+        )
+
+    def ir_registro(self):
+
+        self.paginas.setCurrentWidget(
+            self.registro
+        )
+
+    def validar_login(self):
+
+        identificador = (
+            self.login.usuario.text()
+        )
+
+        contrasena = (
+            self.login.contrasena.text()
+        )
+
+        resultado = self.usuario_controller.login(
+            identificador,
+            contrasena
+        )
+
+        if isinstance(resultado, dict):
+
+            rol = resultado["rol"]
+
+            if rol == "ADMINISTRADOR":
+
+                self.paginas.setCurrentWidget(
+                    self.admin
+                )
+
+            elif rol == "SOCORRISTA":
+
+                self.paginas.setCurrentWidget(
+                    self.socorrista
+                )
+
+            else:
+
+                self.paginas.setCurrentWidget(
+                    self.usuario
+                )
+
+        elif resultado == "BLOQUEADO":
+
+            QMessageBox.warning(
+                self,
+                "Error",
+                "Usuario bloqueado"
+            )
+
+        elif resultado == "CONTRASENA_INCORRECTA":
+
+            QMessageBox.warning(
+                self,
+                "Error",
+                "Contraseña incorrecta"
+            )
+
+        else:
+
+            QMessageBox.warning(
+                self,
+                "Error",
+                "Usuario no encontrado"
+            )
+
+
+if __name__ == "__main__":
+
+    app = QApplication(sys.argv)
+
+    ventana = VentanaPrincipal()
+
+    ventana.show()
+
+    sys.exit(app.exec())

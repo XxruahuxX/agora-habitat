@@ -1,15 +1,14 @@
 import tkinter as tk
 from tkinter import messagebox
 
-from model.repositorio_json import RepositorioJSON
+from app.model.repositorio_json import RepositorioJSON
 
-from controller.usuario_controller import UsuarioController
-from controller.sombrilla_controller import SombrillaController
-from controller.farola_controller import FarolaController
-from controller.playa_controller import PlayaController
-from controller.reserva_controller import ReservaController
-from controller.historial_controller import HistorialController
-
+from app.controller.usuario_controller import UsuarioController
+from app.controller.sombrilla_controller import SombrillaController
+from app.controller.farola_controller import FarolaController
+from app.controller.playa_controller import PlayaController
+from app.controller.reserva_controller import ReservaController
+from app.controller.historial_controller import HistorialController
 # Inicialización
 
 repo = RepositorioJSON()

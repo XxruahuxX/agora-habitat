@@ -1,6 +1,6 @@
 from datetime import date, datetime
 
-from model.repositorio_json import RepositorioJSON
+from app.model.repositorio_json import RepositorioJSON
 
 
 class ReservaController:
