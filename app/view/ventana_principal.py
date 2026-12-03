@@ -1,8 +1,3 @@
-
-
-from app.controller.usuario_controller import UsuarioController
-
-
 import sys
 
 from PyQt6.QtWidgets import (
@@ -21,6 +16,7 @@ from app.view.pagina_socorrista import PaginaSocorrista
 from app.view.pagina_usuario import PaginaUsuario
 
 from app.controller.usuario_controller import UsuarioController
+
 
 class VentanaPrincipal(QWidget):
 
@@ -82,6 +78,10 @@ class VentanaPrincipal(QWidget):
 
         self.login.boton_entrar.clicked.connect(
             self.validar_login
+        )
+
+        self.registro.boton_registrar.clicked.connect(
+            self.registrar_usuario
         )
 
     def ir_inicio(self):
@@ -161,6 +161,61 @@ class VentanaPrincipal(QWidget):
                 self,
                 "Error",
                 "Usuario no encontrado"
+            )
+
+    def registrar_usuario(self):
+
+        resultado = self.usuario_controller.registrar_usuario(
+
+            self.registro.nombre.text(),
+
+            self.registro.apellidos.text(),
+
+            self.registro.dni.text(),
+
+            self.registro.telefono.text(),
+
+            self.registro.correo.text(),
+
+            self.registro.contrasena.text(),
+
+            "USUARIO_REGISTRADO",
+
+            self.registro.matricula.text()
+        )
+
+        if resultado is True:
+
+            QMessageBox.information(
+                self,
+                "Registro",
+                "Usuario registrado correctamente"
+            )
+
+            self.ir_inicio()
+
+        elif resultado == "DNI_INVALIDO":
+
+            QMessageBox.warning(
+                self,
+                "Error",
+                "DNI inválido"
+            )
+
+        elif resultado == "TELEFONO_INVALIDO":
+
+            QMessageBox.warning(
+                self,
+                "Error",
+                "Teléfono inválido"
+            )
+
+        else:
+
+            QMessageBox.warning(
+                self,
+                "Error",
+                "Ya existe un usuario con ese correo"
             )
 
 
