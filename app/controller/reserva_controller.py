@@ -1,6 +1,6 @@
 from datetime import date, datetime
 
-from model.repositorio_json import RepositorioJSON
+from app.model.repositorio_json import RepositorioJSON
 
 
 class ReservaController:
@@ -85,7 +85,6 @@ class ReservaController:
         }
 
         reservas.append(nueva_reserva)
-
         self.repo.guardar(
             "reservas",
             reservas

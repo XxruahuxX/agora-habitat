@@ -39,8 +39,6 @@ class RepositorioJSON:
     def ruta(self) -> Path:
         return self._ruta
 
-    # ---------- ficheros que contienen una LISTA de diccionarios ----------
-
     def cargar(self, entidad: str) -> list[dict]:
         """Devuelve la lista de registros de la entidad ([] si no existe el fichero)."""
         datos = self._leer(entidad, [])
@@ -65,7 +63,6 @@ class RepositorioJSON:
                 maximo = max(maximo, int(resto))
         return f"{prefijo}{maximo + 1:0{ancho}d}"
 
-    # ---------- ficheros que contienen UN objeto (playa, configuracion) ----------
 
     def cargar_objeto(self, entidad: str) -> dict:
         datos = self._leer(entidad, {})
@@ -76,7 +73,6 @@ class RepositorioJSON:
     def guardar_objeto(self, entidad: str, datos: dict) -> None:
         self._escribir(entidad, datos)
 
-    # ---------- internos ----------
 
     def _fichero(self, entidad: str) -> Path:
         if not re.fullmatch(r"[a-z_]+", entidad):

@@ -3,12 +3,15 @@ from __future__ import annotations
 
 from datetime import date, datetime
 
-from controller.sombrilla_controller import SombrillaController
-from model.repositorio_json import RepositorioJSON
-from model.sensor_viento import SensorViento
+from app.controller.sombrilla_controller import SombrillaController
+from app.model.repositorio_json import RepositorioJSON
+from app.model.sensor_viento import SensorViento
 
-from controller.farola_controller import FarolaController
-from model.sensor_luz import SensorLuz
+from app.controller.farola_controller import FarolaController
+from app.model.sensor_luz import SensorLuz
+
+from app.simulacion.simulador_viento import SimuladorViento
+from app.simulacion.simulador_luz import SimuladorLuz
 
 class PlayaController:
     SENSOR_VIENTO_ID = "se01"
@@ -21,17 +24,29 @@ class PlayaController:
         self.sombrillas = sombrilla_controller
         self.farolas = farola_controller
 
-        if sensor is None:
-            previas = self._medidas_viento()
-            sensor = SensorViento(self.SENSOR_VIENTO_ID, previas[-1]["valor"] if previas else 15.0)
-        self.sensor = sensor
+        self.sensor = SensorViento(
+         self.SENSOR_VIENTO_ID )
 
         self.sensor_luz = SensorLuz(
-        self.SENSOR_LUZ_ID)
+            self.SENSOR_LUZ_ID)
+
+        previas = self._medidas_viento()
+
+        ultimo_viento = (
+            previas[-1]["valor"]
+            if previas
+            else 15.0
+        )
+
+        self.simulador_viento = SimuladorViento(
+            ultimo_viento
+        )
+
+        self.simulador_luz = SimuladorLuz()
 
     def evaluar_viento(self) -> float:
         """Lee el sensor, guarda la medida y aplica el cierre automático."""
-        viento = self.sensor.leer()
+        viento = self.simulador_viento.leer()
         self._guardar_medida(viento)
         self.sombrillas.cierre_automatico(viento)
         return viento
@@ -63,7 +78,7 @@ class PlayaController:
 
     def evaluar_luz(self) -> float:
 
-        luz = self.sensor_luz.leer()
+        luz = self.simulador_luz.leer()
         self._guardar_medida_luz(luz)
         self.farolas.encendido_automatico(luz)
         return luz
@@ -90,3 +105,11 @@ class PlayaController:
                 s["ultima_lectura"] = ahora
 
         self.repo.guardar("sensores", sensores)
+
+    def obtener_estado_playa(self):
+
+        playa = self.repo.cargar_objeto(
+            "playa"
+        )
+
+        return playa["estado"]

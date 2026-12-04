@@ -1,4 +1,4 @@
-from model.farola import Farola
+from app.model.farola import Farola
 
 class FarolaController:
 
