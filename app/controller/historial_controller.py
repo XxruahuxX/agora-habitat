@@ -123,7 +123,7 @@ class HistorialController:
             "playa"
         )
 
-        return playa.get(
+        return playa["estado"].get(
             "aforo_actual",
             0
         )

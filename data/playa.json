@@ -3,9 +3,7 @@
 
   "estado": {
     "bandera": "VERDE",
-    "aforo_actual": 87,
-    "viento": 22.4,
-    "luz": 123.0
+    "aforo_actual": 87
   },
 
   "configuracion": {

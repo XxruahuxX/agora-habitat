@@ -1,8 +1,8 @@
 from PyQt6.QtWidgets import (
     QWidget,
     QLabel,
-    QPushButton,
-    QVBoxLayout
+    QVBoxLayout,
+    QGroupBox
 )
 
 
@@ -14,32 +14,60 @@ class PaginaAdmin(QWidget):
 
         layout = QVBoxLayout()
 
-        self.titulo = QLabel(
-            "Dashboard Administrador"
+        self.titulo = QLabel( "Dashboard Administrador")
+
+        grupo_estadisticas = QGroupBox("Estadísticas del Sistema")
+
+        layout_stats = QVBoxLayout()
+
+        self.usuarios = QLabel("Usuarios registrados: 0")
+
+        self.reservas = QLabel(
+            "Reservas totales: 0"
         )
 
-        self.boton_usuarios = QPushButton(
-            "Usuarios"
+        self.alertas = QLabel(
+            "Alertas: 0"
         )
 
-        self.boton_socorristas = QPushButton(
-            "Socorristas"
+        self.max_viento = QLabel(
+            "Viento máximo: 0 km/h"
         )
 
-        self.boton_reservas = QPushButton(
-            "Reservas"
+        self.media_viento = QLabel(
+            "Media viento: 0 km/h"
         )
 
-        self.boton_historico = QPushButton(
-            "Histórico"
+        self.media_luz = QLabel(
+            "Media luz: 0 lux"
         )
 
-        self.boton_configuracion = QPushButton(
-            "Configuración"
+        layout_stats.addWidget(
+            self.usuarios
         )
 
-        self.boton_roles = QPushButton(
-            "Gestión de Roles"
+        layout_stats.addWidget(
+            self.reservas
+        )
+
+        layout_stats.addWidget(
+            self.alertas
+        )
+
+        layout_stats.addWidget(
+            self.max_viento
+        )
+
+        layout_stats.addWidget(
+            self.media_viento
+        )
+
+        layout_stats.addWidget(
+            self.media_luz
+        )
+
+        grupo_estadisticas.setLayout(
+            layout_stats
         )
 
         layout.addWidget(
@@ -47,28 +75,10 @@ class PaginaAdmin(QWidget):
         )
 
         layout.addWidget(
-            self.boton_usuarios
+            grupo_estadisticas
         )
 
-        layout.addWidget(
-            self.boton_socorristas
-        )
-
-        layout.addWidget(
-            self.boton_reservas
-        )
-
-        layout.addWidget(
-            self.boton_historico
-        )
-
-        layout.addWidget(
-            self.boton_configuracion
-        )
-
-        layout.addWidget(
-            self.boton_roles
-        )
+        layout.addStretch()
 
         self.setLayout(layout)
 
@@ -79,4 +89,38 @@ class PaginaAdmin(QWidget):
 
         self.titulo.setText(
             f"Bienvenido {usuario['nombre']}"
+        )
+
+    def actualizar_estadisticas(
+        self,
+        usuarios,
+        reservas,
+        alertas,
+        max_viento,
+        media_viento,
+        media_luz
+    ):
+
+        self.usuarios.setText(
+            f"Usuarios registrados: {usuarios}"
+        )
+
+        self.reservas.setText(
+            f"Reservas totales: {reservas}"
+        )
+
+        self.alertas.setText(
+            f"Alertas: {alertas}"
+        )
+
+        self.max_viento.setText(
+            f"Viento máximo: {max_viento} km/h"
+        )
+
+        self.media_viento.setText(
+            f"Media viento: {media_viento} km/h"
+        )
+
+        self.media_luz.setText(
+            f"Media luz: {media_luz} lux"
         )

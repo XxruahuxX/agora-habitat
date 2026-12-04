@@ -105,3 +105,11 @@ class PlayaController:
                 s["ultima_lectura"] = ahora
 
         self.repo.guardar("sensores", sensores)
+
+    def obtener_estado_playa(self):
+
+        playa = self.repo.cargar_objeto(
+            "playa"
+        )
+
+        return playa["estado"]
