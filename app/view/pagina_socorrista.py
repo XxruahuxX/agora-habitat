@@ -14,9 +14,7 @@ class PaginaSocorrista(QWidget):
 
         layout = QVBoxLayout()
 
-        self.titulo = QLabel(
-            "Dashboard Socorrista"
-        )
+        self.titulo = QLabel("Dashboard Socorrista")
 
         # ESTADO PLAYA
 
@@ -38,93 +36,53 @@ class PaginaSocorrista(QWidget):
 
         layout_playa.addWidget(self.viento)
 
-        layout_playa.addWidget(
-            self.luz
-        )
+        layout_playa.addWidget(self.luz)
 
-        grupo_playa.setLayout(
-            layout_playa
-        )
+        grupo_playa.setLayout(layout_playa)
 
         # SOMBRILLAS
        
-        grupo_sombrillas = QGroupBox(
-            "Sombrillas"
-        )
+        grupo_sombrillas = QGroupBox("Sombrillas")
 
         layout_sombrillas = QVBoxLayout()
 
-        self.libres = QLabel(
-            "Libres: 0"
-        )
+        self.libres = QLabel("Libres: 0")
 
-        self.reservadas = QLabel(
-            "Reservadas: 0"
-        )
+        self.reservadas = QLabel("Reservadas: 0")
 
-        self.cerradas = QLabel(
-            "Cerradas: 0"
-        )
+        self.cerradas = QLabel("Cerradas: 0")
 
-        layout_sombrillas.addWidget(
-            self.libres
-        )
+        layout_sombrillas.addWidget(self.libres)
 
-        layout_sombrillas.addWidget(
-            self.reservadas
-        )
+        layout_sombrillas.addWidget(self.reservadas)
 
-        layout_sombrillas.addWidget(
-            self.cerradas
-        )
+        layout_sombrillas.addWidget(self.cerradas)
 
-        grupo_sombrillas.setLayout(
-            layout_sombrillas
-        )
+        grupo_sombrillas.setLayout(layout_sombrillas)
      
         # ALERTAS
        
-        grupo_alertas = QGroupBox(
-            "Alertas"
-        )
+        grupo_alertas = QGroupBox("Alertas")
 
         layout_alertas = QVBoxLayout()
 
-        self.total_alertas = QLabel(
-            "Alertas: 0"
-        )
+        self.total_alertas = QLabel("Alertas: 0")
 
-        self.ultima_alerta = QLabel(
-            "Última alerta: -"
-        )
+        self.ultima_alerta = QLabel("Última alerta: -")
 
-        layout_alertas.addWidget(
-            self.total_alertas
-        )
+        layout_alertas.addWidget(self.total_alertas)
 
-        layout_alertas.addWidget(
-            self.ultima_alerta
-        )
+        layout_alertas.addWidget(self.ultima_alerta)
 
-        grupo_alertas.setLayout(
-            layout_alertas
-        )
+        grupo_alertas.setLayout(layout_alertas)
 
-        layout.addWidget(
-            self.titulo
-        )
+        layout.addWidget(self.titulo)
 
-        layout.addWidget(
-            grupo_playa
-        )
+        layout.addWidget(grupo_playa)
 
-        layout.addWidget(
-            grupo_sombrillas
-        )
+        layout.addWidget(grupo_sombrillas)
 
-        layout.addWidget(
-            grupo_alertas
-        )
+        layout.addWidget(grupo_alertas)
 
         layout.addStretch()
 
@@ -147,21 +105,13 @@ class PaginaSocorrista(QWidget):
         luz
     ):
 
-        self.bandera.setText(
-            f"Bandera: {bandera}"
-        )
+        self.bandera.setText(f"Bandera: {bandera}")
 
-        self.aforo.setText(
-            f"Aforo: {aforo}"
-        )
+        self.aforo.setText(f"Aforo: {aforo}")
 
-        self.viento.setText(
-            f"Viento: {viento} km/h"
-        )
+        self.viento.setText(f"Viento: {viento} km/h")
 
-        self.luz.setText(
-            f"Luz: {luz} lux"
-        )
+        self.luz.setText(f"Luz: {luz} lux")
 
     def actualizar_sombrillas(
         self,
@@ -170,17 +120,11 @@ class PaginaSocorrista(QWidget):
         cerradas
     ):
 
-        self.libres.setText(
-            f"Libres: {libres}"
-        )
+        self.libres.setText(f"Libres: {libres}")
 
-        self.reservadas.setText(
-            f"Reservadas: {reservadas}"
-        )
+        self.reservadas.setText(f"Reservadas: {reservadas}")
 
-        self.cerradas.setText(
-            f"Cerradas: {cerradas}"
-        )
+        self.cerradas.setText(f"Cerradas: {cerradas}")
 
     def actualizar_alertas(
         self,
@@ -188,10 +132,6 @@ class PaginaSocorrista(QWidget):
         ultima
     ):
 
-        self.total_alertas.setText(
-            f"Alertas: {total}"
-        )
+        self.total_alertas.setText(f"Alertas: {total}")
 
-        self.ultima_alerta.setText(
-            f"Última alerta: {ultima}"
-        )
+        self.ultima_alerta.setText(f"Última alerta: {ultima}")

@@ -14,17 +14,11 @@ class PaginaInicio(QWidget):
 
         layout = QVBoxLayout()
 
-        titulo = QLabel(
-            "Ágora Habitat"
-        )
+        titulo = QLabel("Ágora Habitat")
 
-        boton_login = QPushButton(
-            "Iniciar Sesión"
-        )
+        boton_login = QPushButton("Iniciar Sesión")
 
-        boton_registro = QPushButton(
-            "Crear Cuenta"
-        )
+        boton_registro = QPushButton("Crear Cuenta")
 
         layout.addWidget(titulo)
         layout.addWidget(boton_login)
