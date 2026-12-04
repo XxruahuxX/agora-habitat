@@ -1,5 +1,5 @@
 import hashlib
-from model.repositorio_json import RepositorioJSON
+from app.model.repositorio_json import RepositorioJSON
 
 
 class UsuarioController:

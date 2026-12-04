@@ -3,8 +3,8 @@ from __future__ import annotations
 
 from datetime import date, datetime
 
-from model.repositorio_json import RepositorioJSON
-from model.sombrilla import Sombrilla
+from app.model.repositorio_json import RepositorioJSON
+from app.model.sombrilla import Sombrilla
 
 
 class SombrillaController:
@@ -22,7 +22,15 @@ class SombrillaController:
         return self._cargar()
 
     def modo(self) -> str:
-        return self.repo.cargar_objeto("playa").get("modo_sombrillas", "AUTOMATICO")
+
+        playa = self.repo.cargar_objeto(
+            "playa"
+        )
+
+        return playa["configuracion"].get(
+            "modo_sombrillas",
+            "AUTOMATICO"
+        )
 
     # ---------- HU05: cierre automático ----------
 
@@ -81,7 +89,7 @@ class SombrillaController:
             raise ValueError(f"Modo no válido: {modo!r}")
         self._comprobar_permiso(socorrista_id)
         playa = self.repo.cargar_objeto("playa")
-        playa["modo_sombrillas"] = modo
+        playa["configuracion"]["modo_sombrillas"] = modo
         self.repo.guardar_objeto("playa", playa)
 
     def forzar(self, accion: str, ambito: str | list[str], socorrista_id: str) -> list[Sombrilla]:
