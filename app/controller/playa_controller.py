@@ -3,15 +3,15 @@ from __future__ import annotations
 
 from datetime import date, datetime
 
-from controller.sombrilla_controller import SombrillaController
+from app.controller.sombrilla_controller import SombrillaController
 from app.model.repositorio_json import RepositorioJSON
 from app.model.sensor_viento import SensorViento
 
-from controller.farola_controller import FarolaController
+from app.controller.farola_controller import FarolaController
 from app.model.sensor_luz import SensorLuz
 
-from simulacion.simulador_viento import SimuladorViento
-from simulacion.simulador_luz import SimuladorLuz
+from app.simulacion.simulador_viento import SimuladorViento
+from app.simulacion.simulador_luz import SimuladorLuz
 
 class PlayaController:
     SENSOR_VIENTO_ID = "se01"

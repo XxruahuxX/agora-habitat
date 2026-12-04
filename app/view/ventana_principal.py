@@ -25,6 +25,7 @@ class VentanaPrincipal(QWidget):
         super().__init__()
 
         self.usuario_controller = UsuarioController()
+        self.usuario_actual = None
 
         self.setWindowTitle(
             "Ágora Habitat"
@@ -119,21 +120,27 @@ class VentanaPrincipal(QWidget):
 
         if isinstance(resultado, dict):
 
+            self.usuario_actual = resultado
+
             rol = resultado["rol"]
 
             if rol == "ADMINISTRADOR":
 
-                self.paginas.setCurrentWidget(
-                    self.admin
-                )
+                self.admin.actualizar_usuario(resultado)
 
+                self.paginas.setCurrentWidget(self.admin)
+                    
             elif rol == "SOCORRISTA":
 
-                self.paginas.setCurrentWidget(
-                    self.socorrista
-                )
+                self.socorrista.actualizar_usuario(resultado)
+
+                self.paginas.setCurrentWidget(self.socorrista)
 
             else:
+
+                self.usuario.actualizar_usuario(
+                    resultado
+                )
 
                 self.paginas.setCurrentWidget(
                     self.usuario
@@ -162,7 +169,6 @@ class VentanaPrincipal(QWidget):
                 "Error",
                 "Usuario no encontrado"
             )
-
     def registrar_usuario(self):
 
         resultado = self.usuario_controller.registrar_usuario(
@@ -217,14 +223,3 @@ class VentanaPrincipal(QWidget):
                 "Error",
                 "Ya existe un usuario con ese correo"
             )
-
-
-if __name__ == "__main__":
-
-    app = QApplication(sys.argv)
-
-    ventana = VentanaPrincipal()
-
-    ventana.show()
-
-    sys.exit(app.exec())
