@@ -1,34 +1,32 @@
 """Estado de la playa. De momento solo la lectura del viento (HU05)."""
 from __future__ import annotations
-
 from datetime import date, datetime
-
 from app.controller.sombrilla_controller import SombrillaController
 from app.model.repositorio_json import RepositorioJSON
 from app.model.sensor_viento import SensorViento
-
 from app.controller.farola_controller import FarolaController
 from app.model.sensor_luz import SensorLuz
-
 from app.simulacion.simulador_viento import SimuladorViento
 from app.simulacion.simulador_luz import SimuladorLuz
-
 class PlayaController:
     SENSOR_VIENTO_ID = "se01"
     SENSOR_LUZ_ID = "se04"      #añadido por hector para el sensor de luz 
 
-    def __init__( self,  repositorio: RepositorioJSON, sombrilla_controller: SombrillaController, farola_controller: FarolaController, sensor: SensorViento | None = None  ) -> None:
+    def __init__( self,  repositorio: RepositorioJSON, sombrilla_controller: SombrillaController, farola_controller: FarolaController,sensor: SensorViento | None = None  ) -> None:
+        
         self.repo = repositorio
         self.sombrillas = sombrilla_controller
         self.farolas = farola_controller
         self.sensor = SensorViento(self.SENSOR_VIENTO_ID )
         self.sensor_luz = SensorLuz(self.SENSOR_LUZ_ID)
+
         previas = self._medidas_viento()
         ultimo_viento = (
             previas[-1]["valor"]
             if previas
             else 15.0
         )
+
         self.simulador_viento = SimuladorViento(ultimo_viento)
         self.simulador_luz = SimuladorLuz()
     def evaluar_viento(self) -> float:
