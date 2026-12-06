@@ -21,4 +21,14 @@ Tareas del segundo sprint:
 
 -Login, registro y vista por rol (tras hacer el login)
 
+Tareas del tercer sprint:
+
+-Farolas, luz y encendido automático
+
+-Generar datos simulados y meterlos en los JSON , posteriormente coger esos datos para iniciar la simulación y mostrar resultados por pantalla
+
+-Crear vistas provisionales para comprobar el funcionamiento.
+
+-Instalar PyQt6 y migrar las vistas que teníamos antes
+
 

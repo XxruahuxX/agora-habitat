@@ -14,5 +14,13 @@
     "nivel": "ROJA",
     "origen": "SOCORRISTA_MANUAL",
     "autor_id": "u002"
+  },
+  {
+    "id": "a003",
+    "hora": "2026-12-04T13:46:08",
+    "descripcion": "Viento 51.6 km/h: cierre automático de sombrillas",
+    "nivel": "ROJA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
   }
 ]
