@@ -29,14 +29,12 @@ class PlayaController:
 
         self.simulador_viento = SimuladorViento(ultimo_viento)
         self.simulador_luz = SimuladorLuz()
-
     def evaluar_viento(self) -> float:
         """Lee el sensor, guarda la medida y aplica el cierre automático."""
         viento = self.simulador_viento.leer()
         self._guardar_medida(viento)
         self.sombrillas.cierre_automatico(viento)
         return viento
-
     def viento_hoy(self) -> list[dict]:
         """Medidas de viento de hoy, para la gráfica de la vista del socorrista."""
         hoy = date.today().isoformat()
@@ -55,19 +53,16 @@ class PlayaController:
             "fecha": ahora,
         })
         self.repo.guardar("medidas", medidas)
-
         sensores = self.repo.cargar("sensores")
         for s in sensores:
             if s["id"] == self.SENSOR_VIENTO_ID:
                 s["ultima_lectura"] = ahora
         self.repo.guardar("sensores", sensores)
-
     def evaluar_luz(self) -> float:
         luz = self.simulador_luz.leer()
         self._guardar_medida_luz(luz)
         self.farolas.encendido_automatico(luz)
         return luz
-
     def _guardar_medida_luz(self, valor: float) -> None:
         ahora = datetime.now().isoformat(timespec="seconds")
         medidas = self.repo.cargar("medidas")
@@ -83,7 +78,6 @@ class PlayaController:
             if s["id"] == self.SENSOR_LUZ_ID:
                 s["ultima_lectura"] = ahora
         self.repo.guardar("sensores", sensores)
-
     def obtener_estado_playa(self):
         playa = self.repo.cargar_objeto("playa")
         return playa["estado"]

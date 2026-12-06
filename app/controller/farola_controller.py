@@ -1,10 +1,8 @@
 from app.model.farola import Farola
 
 class FarolaController:
-
     def __init__(self, repositorio):
         self.repo = repositorio
-
     def listar(self):
         return [Farola.from_dict(f)for f in self.repo.cargar("farolas")]
 
@@ -12,7 +10,6 @@ class FarolaController:
         umbral = self.repo.cargar_objeto("configuracion")["umbral_luz_lux"]
         farolas = self.listar()
         cambios = False
-
         if luz < umbral:
             for farola in farolas:
                 if farola.encender():

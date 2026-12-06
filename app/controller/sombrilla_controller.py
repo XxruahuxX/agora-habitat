@@ -11,7 +11,6 @@ class SombrillaController:
 
     def listar(self) -> list[Sombrilla]:
         return self._cargar()
-
     def modo(self) -> str:
         playa = self.repo.cargar_objeto("playa")
 
@@ -24,7 +23,6 @@ class SombrillaController:
         umbral = self.repo.cargar_objeto("configuracion")["umbral_viento_kmh"]
         sombrillas = self._cargar()
         cambiadas: list[Sombrilla] = []
-
         if viento_kmh >= umbral:
             cambiadas = [s for s in sombrillas if s.cerrar()]
             self._guardar(sombrillas, cambiadas)
@@ -38,9 +36,7 @@ class SombrillaController:
             cambiadas = [s for s in sombrillas if s.estado_previo is not None and s.abrir()]
             self._guardar(sombrillas, cambiadas)
         return cambiadas
-
-    def avisar_usuarios_con_reserva(self,
-                                    mensaje: str = "Tu sombrilla se ha cerrado por viento fuerte.") -> int:
+    def avisar_usuarios_con_reserva(self, mensaje: str = "Tu sombrilla se ha cerrado por viento fuerte.") -> int:
         """Notifica una vez a cada usuario con reserva de sombrilla hoy. Devuelve cuántos."""
         hoy = date.today().isoformat()
         usuarios = {r["usuario_id"] for r in self.repo.cargar("reservas") if r.get("tipo") == "SOMBRILLA" and r.get("dia") == hoy and r.get("estado") in ("CONFIRMADA", "PENDIENTE")}
@@ -63,7 +59,6 @@ class SombrillaController:
         playa = self.repo.cargar_objeto("playa")
         playa["configuracion"]["modo_sombrillas"] = modo
         self.repo.guardar_objeto("playa", playa)
-
     def forzar(self, accion: str, ambito: str | list[str], socorrista_id: str) -> list[Sombrilla]:
         """accion: "CERRAR" o "ABRIR". ambito: "TODAS", "FILA_<n>" o lista de ids."""
         if accion not in ("CERRAR", "ABRIR"):
@@ -71,27 +66,22 @@ class SombrillaController:
         self._comprobar_permiso(socorrista_id)
         sombrillas = self._cargar()
         objetivo = self._filtrar(sombrillas, ambito)
-
         if accion == "CERRAR":
             cambiadas = [s for s in objetivo if s.cerrar()]
         else:
             cambiadas = [s for s in objetivo if s.abrir()]
         self._guardar(sombrillas, cambiadas)
-
         if accion == "CERRAR" and cambiadas:
             ids = ", ".join(s.id for s in cambiadas)
-            self._crear_alerta(f"Cierre manual de sombrillas: {ids}",
-                               origen="SOCORRISTA_MANUAL", autor_id=socorrista_id)
+            self._crear_alerta(f"Cierre manual de sombrillas: {ids}", origen="SOCORRISTA_MANUAL", autor_id=socorrista_id)
             self.avisar_usuarios_con_reserva("El socorrista ha cerrado tu sombrilla.")
         return cambiadas
 
     def _cargar(self) -> list[Sombrilla]:
         return [Sombrilla.from_dict(d) for d in self.repo.cargar("sombrillas")]
-
     def _guardar(self, sombrillas: list[Sombrilla], cambiadas: list[Sombrilla]) -> None:
         if cambiadas:
             self.repo.guardar("sombrillas", [s.to_dict() for s in sombrillas])
-
     @staticmethod
     def _filtrar(sombrillas: list[Sombrilla], ambito: str | list[str]) -> list[Sombrilla]:
         if isinstance(ambito, list):
@@ -102,7 +92,6 @@ class SombrillaController:
             fila = int(ambito[5:])
             return [s for s in sombrillas if s.fila == fila]
         raise ValueError(f"Ámbito no válido: {ambito!r}")
-
     def _comprobar_permiso(self, usuario_id: str) -> None:
         usuario = next((u for u in self.repo.cargar("usuarios") if u["id"] == usuario_id), None)
         if usuario is None:
@@ -110,7 +99,6 @@ class SombrillaController:
         rol = next((r for r in self.repo.cargar("roles") if r["nombre"] == usuario.get("rol")), None)
         if rol is None or "ABRIR_CERRAR_SOMBRILLAS" not in rol["permisos"]:
             raise PermissionError("No tienes permiso para abrir o cerrar sombrillas")
-
     def _crear_alerta(self, descripcion: str, origen: str, autor_id: str | None = None) -> None:
         alertas = self.repo.cargar("alertas")
         alertas.append({
@@ -122,7 +110,6 @@ class SombrillaController:
             "autor_id": autor_id,
         })
         self.repo.guardar("alertas", alertas)
-
     @staticmethod
     def _ahora() -> str:
         return datetime.now().isoformat(timespec="seconds")

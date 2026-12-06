@@ -7,7 +7,6 @@ class ReservaController:
 
     def listar(self):
         return self.repo.cargar("reservas")
-
     def reservas_usuario(self, usuario_id):
         return [r for r in self.repo.cargar("reservas")
             if r["usuario_id"] == usuario_id

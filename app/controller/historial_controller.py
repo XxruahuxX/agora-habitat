@@ -17,7 +17,6 @@ class HistorialController:
 
     def obtener_logs(self):
         return self.repo.cargar("logs")
-
     def total_logins(self):
         return len([l for l in self.repo.cargar("logs") if l["tipo"] == "LOGIN"])
 
@@ -34,7 +33,6 @@ class HistorialController:
         medidas = self.repo.cargar("medidas")
         viento = [m["valor"] for m in medidas if m["sensor_id"] == "se01"]
         return max(viento) if viento else 0
-
     def media_viento(self):
         medidas = self.repo.cargar("medidas")
         viento = [m["valor"] for m in medidas if m["sensor_id"] == "se01"]

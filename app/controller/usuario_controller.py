@@ -6,9 +6,8 @@ class UsuarioController:
 
     def cargar_usuarios(self):
         return self.repositorio.cargar("usuarios")
-
+    
     def validar_dni(self, dni):
-
         if len(dni) != 9:
             return False
         numeros = dni[:8]
@@ -18,19 +17,13 @@ class UsuarioController:
         if not letra.isalpha():
             return False
         return True
-
     def validar_telefono(self, telefono):
-
         if len(telefono) != 9:
             return False
-
         if not telefono.isdigit():
             return False
-
         return True
-
     def login(self, identificador, contrasena):
-
         usuarios = self.cargar_usuarios()
 
         hash_contrasena = hashlib.sha256( contrasena.encode()).hexdigest()

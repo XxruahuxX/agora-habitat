@@ -15,33 +15,21 @@ class PaginaLogin(QWidget):
 
         layout = QVBoxLayout()
 
-        titulo = QLabel(
-            "Iniciar Sesión"
-        )
+        titulo = QLabel("Iniciar Sesión")
 
         self.usuario = QLineEdit()
 
-        self.usuario.setPlaceholderText(
-            "Correo o DNI"
-        )
+        self.usuario.setPlaceholderText("Correo o DNI")
 
         self.contrasena = QLineEdit()
 
-        self.contrasena.setEchoMode(
-            QLineEdit.EchoMode.Password
-        )
+        self.contrasena.setEchoMode(QLineEdit.EchoMode.Password)
 
-        self.contrasena.setPlaceholderText(
-            "Contraseña"
-        )
+        self.contrasena.setPlaceholderText("Contraseña")
 
-        self.boton_entrar = QPushButton(
-            "Entrar"
-        )
+        self.boton_entrar = QPushButton("Entrar")
 
-        self.boton_volver = QPushButton(
-            "Volver"
-        )
+        self.boton_volver = QPushButton("Volver")
 
         layout.addWidget(titulo)
         layout.addWidget(self.usuario)
