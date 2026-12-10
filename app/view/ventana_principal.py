@@ -14,9 +14,14 @@ from app.view.pagina_registro import PaginaRegistro
 from app.view.pagina_admin import PaginaAdmin
 from app.view.pagina_socorrista import PaginaSocorrista
 from app.view.pagina_usuario import PaginaUsuario
+from app.view.pagina_perfil import PaginaPerfil
+from app.view.pagina_reservas import PaginaReservas
+from app.view.pagina_notificaciones import (PaginaNotificaciones)
+
 
 from app.controller.usuario_controller import UsuarioController
 from app.controller.historial_controller import HistorialController
+from app.controller.reserva_controller import ReservaController
 
 from app.model.repositorio_json import RepositorioJSON
 
@@ -24,13 +29,17 @@ from PyQt6.QtCore import QTimer
 
 class VentanaPrincipal(QWidget):
 
-    def __init__(self):
+    def __init__(self , playa_controller,sombrilla_controller):
 
         super().__init__()
+
+        self.playa_controller = (playa_controller)
+        self.sombrilla_controller = (sombrilla_controller)
 
         self.usuario_controller = UsuarioController()
         self.repo = RepositorioJSON()
         self.historial_controller = HistorialController(self.repo)
+        self.reserva_controller = ReservaController(self.repo)
         self.usuario_actual = None
 
         self.timer_refresco = QTimer()
@@ -60,6 +69,9 @@ class VentanaPrincipal(QWidget):
         self.admin = PaginaAdmin()
         self.socorrista = PaginaSocorrista()
         self.usuario = PaginaUsuario()
+        self.perfil = PaginaPerfil()
+        self.reservas = PaginaReservas()
+        self.notificaciones = PaginaNotificaciones()
 
         self.paginas.addWidget(self.inicio)
         self.paginas.addWidget(self.login)
@@ -67,12 +79,15 @@ class VentanaPrincipal(QWidget):
         self.paginas.addWidget(self.admin)
         self.paginas.addWidget(self.socorrista)
         self.paginas.addWidget(self.usuario)
+        self.paginas.addWidget(self.perfil)
+        self.paginas.addWidget(self.reservas)
+        self.paginas.addWidget(self.notificaciones)
 
         layout.addWidget(self.paginas)
 
         self.setLayout(layout)
 
-        # Navegación
+        # Navegación conexiones
 
         self.inicio.boton_login.clicked.connect(self.ir_login)
 
@@ -86,6 +101,29 @@ class VentanaPrincipal(QWidget):
 
         self.registro.boton_registrar.clicked.connect( self.registrar_usuario)
 
+        self.usuario.boton_perfil.clicked.connect(self.ir_perfil)
+
+        self.perfil.boton_volver.clicked.connect(self.volver_dashboard_usuario)
+
+        self.usuario.boton_reservas.clicked.connect(self.ir_reservas)
+
+        self.reservas.boton_volver.clicked.connect(self.volver_dashboard_usuario)
+
+        self.usuario.boton_notificaciones.clicked.connect(self.ir_notificaciones)
+
+        self.notificaciones.boton_volver.clicked.connect(self.volver_dashboard_usuario)
+
+        self.socorrista.boton_verde.clicked.connect(self.bandera_verde)
+
+        self.socorrista.boton_amarilla.clicked.connect(self.bandera_amarilla)
+
+        self.socorrista.boton_roja.clicked.connect(self.bandera_roja)
+
+        self.socorrista.boton_cerrar_todas.clicked.connect(self.cerrar_todas_sombrillas)
+
+        self.socorrista.boton_abrir_todas.clicked.connect(self.abrir_todas_sombrillas)
+
+
     def ir_inicio(self):
         self.paginas.setCurrentWidget(self.inicio)
 
@@ -95,6 +133,57 @@ class VentanaPrincipal(QWidget):
     def ir_registro(self):
         self.paginas.setCurrentWidget(self.registro )
 
+    def ir_perfil(self):
+        if self.usuario_actual is None:
+            return
+        self.perfil.actualizar_usuario(self.usuario_actual)
+        self.paginas.setCurrentWidget(self.perfil)
+
+    def ir_reservas(self):
+
+        if self.usuario_actual is None:
+            return
+
+        reservas = (
+            self.reserva_controller
+            .reservas_usuario(
+                self.usuario_actual["id"]
+            )
+        )
+
+        self.reservas.actualizar_reservas(
+            reservas
+        )
+
+        self.paginas.setCurrentWidget(
+            self.reservas
+        )
+
+    def volver_dashboard_usuario(self):
+
+        self.paginas.setCurrentWidget(self.usuario)
+
+    def ir_notificaciones(self):
+
+        if self.usuario_actual is None:
+            return
+
+        notificaciones = [
+            n
+            for n in self.repo.cargar(
+                "notificaciones"
+            )
+            if n["usuario_id"] ==
+            self.usuario_actual["id"]
+        ]
+
+        self.notificaciones.actualizar_notificaciones(
+            notificaciones
+        )
+
+        self.paginas.setCurrentWidget(
+            self.notificaciones
+        )
     def validar_login(self):
 
         identificador =(self.login.usuario.text())
@@ -390,3 +479,28 @@ class VentanaPrincipal(QWidget):
         if alertas:
             ultima = alertas[-1]["descripcion"]
         self.socorrista.actualizar_alertas(len(alertas), ultima)
+
+    def bandera_verde(self):
+
+        self.playa_controller.cambiar_bandera("VERDE")
+        self.refrescar_socorrista()
+
+    def bandera_amarilla(self):
+
+        self.playa_controller.cambiar_bandera("AMARILLA")
+        self.refrescar_socorrista()
+
+    def bandera_roja(self):
+
+        self.playa_controller.cambiar_bandera("ROJA") 
+        self.refrescar_socorrista()
+
+    def cerrar_todas_sombrillas(self):
+
+        self.sombrilla_controller.forzar("CERRAR","TODAS",self.usuario_actual["id"])
+        self.refrescar_socorrista()
+
+    def abrir_todas_sombrillas(self):
+
+        self.sombrilla_controller.forzar("ABRIR","TODAS",self.usuario_actual["id"])
+        self.refrescar_socorrista()

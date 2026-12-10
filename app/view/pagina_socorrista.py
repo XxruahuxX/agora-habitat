@@ -1,10 +1,10 @@
 from PyQt6.QtWidgets import (
     QWidget,
     QLabel,
+    QPushButton,
     QVBoxLayout,
     QGroupBox
 )
-
 
 class PaginaSocorrista(QWidget):
 
@@ -30,6 +30,12 @@ class PaginaSocorrista(QWidget):
 
         self.luz = QLabel( "Luz: -")
 
+        self.boton_verde = QPushButton("Bandera Verde")
+
+        self.boton_amarilla = QPushButton("Bandera Amarilla")
+
+        self.boton_roja = QPushButton("Bandera Roja")
+
         layout_playa.addWidget(self.bandera)
 
         layout_playa.addWidget( self.aforo)
@@ -37,6 +43,12 @@ class PaginaSocorrista(QWidget):
         layout_playa.addWidget(self.viento)
 
         layout_playa.addWidget(self.luz)
+
+        layout_playa.addWidget(self.boton_verde)
+
+        layout_playa.addWidget(self.boton_amarilla)
+
+        layout_playa.addWidget(self.boton_roja)
 
         grupo_playa.setLayout(layout_playa)
 
@@ -52,11 +64,20 @@ class PaginaSocorrista(QWidget):
 
         self.cerradas = QLabel("Cerradas: 0")
 
+        self.boton_cerrar_todas = QPushButton("Cerrar todas")
+
+        self.boton_abrir_todas = QPushButton("Abrir todas")
+
+
         layout_sombrillas.addWidget(self.libres)
 
         layout_sombrillas.addWidget(self.reservadas)
 
         layout_sombrillas.addWidget(self.cerradas)
+
+        layout_sombrillas.addWidget(self.boton_cerrar_todas)
+
+        layout_sombrillas.addWidget(self.boton_abrir_todas)
 
         grupo_sombrillas.setLayout(layout_sombrillas)
      

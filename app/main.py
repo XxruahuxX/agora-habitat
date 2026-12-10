@@ -58,7 +58,7 @@ def main():
 
     timer.start(5000)
 
-    ventana = VentanaPrincipal()
+    ventana = VentanaPrincipal(playa,sombrillas)
 
     ventana.show()
 

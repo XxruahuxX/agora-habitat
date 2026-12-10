@@ -100,6 +100,7 @@ class PaginaUsuario(QWidget):
 
         self.boton_perfil = QPushButton("Perfil")
 
+        self.boton_notificaciones = QPushButton("Mis Notificaciones")
 
         # LAYOUT
         layout_principal.addWidget(self.titulo)
@@ -123,6 +124,8 @@ class PaginaUsuario(QWidget):
         layout_principal.addWidget(self.boton_estado_playa)
 
         layout_principal.addWidget(self.boton_perfil)
+
+        layout_principal.addWidget(self.boton_notificaciones)
 
         self.setLayout(layout_principal)
 
