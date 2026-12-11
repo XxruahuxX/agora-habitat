@@ -4,5 +4,5 @@
   "pct_roja": 80,
   "pct_roja_auto": 100,
   "aforo_maximo": 300,
-  "umbral_luz_lux": 200
+  "umbral_luz_lux": 100
 }

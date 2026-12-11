@@ -57,5 +57,28 @@
     "sombrilla_id": "s01",
     "desde": "10:00",
     "hasta": "20:00"
+  },
+  {
+    "id": "r006",
+    "tipo": "SOMBRILLA",
+    "usuario_id": "u006",
+    "dia": "2026-11-29",
+    "estado": "CANCELADA",
+    "fecha_creacion": "2026-11-27T13:18:19",
+    "sombrilla_id": "s01",
+    "desde": "10:00",
+    "hasta": "20:00"
+  },
+  {
+    "id": "r007",
+    "tipo": "ACCESO",
+    "usuario_id": "u006",
+    "dia": "2026-12-11",
+    "estado": "CONFIRMADA",
+    "fecha_creacion": "2026-12-11T22:40:26",
+    "personas": 3,
+    "hora_prevista": "10:06",
+    "hora_real": null,
+    "hora_salida": null
   }
 ]

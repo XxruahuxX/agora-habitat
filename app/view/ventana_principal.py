@@ -1,4 +1,6 @@
 import sys
+from PyQt6.QtCore import QDate
+
 
 from PyQt6.QtWidgets import (
     QApplication,
@@ -16,7 +18,8 @@ from app.view.pagina_socorrista import PaginaSocorrista
 from app.view.pagina_usuario import PaginaUsuario
 from app.view.pagina_perfil import PaginaPerfil
 from app.view.pagina_reservas import PaginaReservas
-from app.view.pagina_notificaciones import (PaginaNotificaciones)
+from app.view.pagina_notificaciones import PaginaNotificaciones
+from app.view.pagina_reserva_acceso import PaginaReservaAcceso
 
 
 from app.controller.usuario_controller import UsuarioController
@@ -43,19 +46,12 @@ class VentanaPrincipal(QWidget):
         self.usuario_actual = None
 
         self.timer_refresco = QTimer()
-
         self.timer_refresco.timeout.connect(self.refrescar_dashboard)
-
         self.timer_refresco.start(5000)   #el dashboard del usuario se refresca cada 5 segundos
-
         self.timer_admin = QTimer()
-
         self.timer_admin.timeout.connect(self.refrescar_admin)
-
         self.timer_admin.start(60000)   #el dashboard del admin se refresca cada minuto
-
         self.setWindowTitle("Ágora Habitat")
-
         self.resize(900,700)
 
         layout = QVBoxLayout()
@@ -71,6 +67,7 @@ class VentanaPrincipal(QWidget):
         self.usuario = PaginaUsuario()
         self.perfil = PaginaPerfil()
         self.reservas = PaginaReservas()
+        self.reserva_acceso = PaginaReservaAcceso()
         self.notificaciones = PaginaNotificaciones()
 
         self.paginas.addWidget(self.inicio)
@@ -81,6 +78,7 @@ class VentanaPrincipal(QWidget):
         self.paginas.addWidget(self.usuario)
         self.paginas.addWidget(self.perfil)
         self.paginas.addWidget(self.reservas)
+        self.paginas.addWidget(self.reserva_acceso)
         self.paginas.addWidget(self.notificaciones)
 
         layout.addWidget(self.paginas)
@@ -90,40 +88,26 @@ class VentanaPrincipal(QWidget):
         # Navegación conexiones
 
         self.inicio.boton_login.clicked.connect(self.ir_login)
-
         self.inicio.boton_registro.clicked.connect(self.ir_registro)
-
         self.login.boton_volver.clicked.connect(self.ir_inicio)
-
         self.registro.boton_volver.clicked.connect(self.ir_inicio)
-
         self.login.boton_entrar.clicked.connect(self.validar_login)
-
         self.registro.boton_registrar.clicked.connect( self.registrar_usuario)
-
         self.usuario.boton_perfil.clicked.connect(self.ir_perfil)
-
         self.perfil.boton_volver.clicked.connect(self.volver_dashboard_usuario)
-
         self.usuario.boton_reservas.clicked.connect(self.ir_reservas)
-
         self.reservas.boton_volver.clicked.connect(self.volver_dashboard_usuario)
-
         self.usuario.boton_notificaciones.clicked.connect(self.ir_notificaciones)
-
         self.notificaciones.boton_volver.clicked.connect(self.volver_dashboard_usuario)
-
         self.reservas.boton_cancelar.clicked.connect(self.cancelar_reserva_usuario)
-
         self.socorrista.boton_verde.clicked.connect(self.bandera_verde)
-
         self.socorrista.boton_amarilla.clicked.connect(self.bandera_amarilla)
-
         self.socorrista.boton_roja.clicked.connect(self.bandera_roja)
-
         self.socorrista.boton_cerrar_todas.clicked.connect(self.cerrar_todas_sombrillas)
-
         self.socorrista.boton_abrir_todas.clicked.connect(self.abrir_todas_sombrillas)
+        self.usuario.boton_acceso.clicked.connect(self.ir_reserva_acceso)
+        self.reserva_acceso.boton_volver.clicked.connect(self.volver_dashboard_usuario)
+        self.reserva_acceso.boton_reservar.clicked.connect(self.confirmar_reserva_acceso)
 
 
     def ir_inicio(self):
@@ -564,39 +548,68 @@ class VentanaPrincipal(QWidget):
 
     def cancelar_reserva_usuario(self):
 
-        reserva_id = (
-            self.reservas.id_reserva.text()
-        )
+        reserva_id = (self.reservas.id_reserva.text())
 
         if not reserva_id:
             return
 
-        resultado = (
-            self.reserva_controller
-            .cancelar_reserva(
-                reserva_id
-            )
-        )
+        resultado = self.reserva_controller.cancelar_reserva(reserva_id,self.usuario_actual["id"])
 
         if resultado:
-
-            reservas = (
-                self.reserva_controller
-                .reservas_usuario(
-                    self.usuario_actual["id"]
-                )
-            )
-
-            self.reservas.actualizar_reservas(
-                reservas
-            )
-
+            reservas = (self.reserva_controller.reservas_usuario(self.usuario_actual["id"]))
+            self.reservas.actualizar_reservas(reservas)
             self.reservas.id_reserva.clear()
 
         else:
+            QMessageBox.warning(self,"Error","Reserva no encontrada")
 
-            QMessageBox.warning(
-                self,
-                "Error",
-                "Reserva no encontrada"
-            )
+    def ir_reserva_acceso(self):
+
+        if self.usuario_actual is None:
+            return
+        self.reserva_acceso.fecha.setMinimumDate(QDate.currentDate())
+        self.reserva_acceso.fecha.setDate(QDate.currentDate())
+        self.paginas.setCurrentWidget(self.reserva_acceso)
+
+    def confirmar_reserva_acceso(self):
+
+        if self.usuario_actual is None:
+            return
+
+        usuario_id = self.usuario_actual["id"]
+
+        dia = self.reserva_acceso.fecha.date().toString("yyyy-MM-dd")
+
+        personas = self.reserva_acceso.personas.value()
+
+        hora_prevista = self.reserva_acceso.hora.time().toString("HH:mm")
+
+        resultado = self.reserva_controller.reservar_acceso(usuario_id,dia,personas,hora_prevista)
+
+    
+
+        if resultado is True:
+            QMessageBox.information(self,"Reserva realizada","La reserva de acceso se ha realizado correctamente.")
+
+            reservas = self.reserva_controller.reservas_usuario(usuario_id)
+
+            self.reservas.actualizar_reservas(reservas)
+
+            self.usuario.actualizar_reservas(reservas)
+
+            self.volver_dashboard_usuario()
+
+        elif resultado == "RESERVA_DUPLICADA":
+            QMessageBox.warning(self, "Reserva duplicada","Ya tienes una reserva de acceso para ese día.")
+
+        elif resultado == "AFORO_COMPLETO":
+            QMessageBox.warning(self,"Aforo completo","No hay suficientes plazas disponibles para ese día.")
+
+        elif resultado == "FECHA_INVALIDA":
+            QMessageBox.warning(self,"Fecha incorrecta","No puedes reservar acceso para una fecha anterior.")
+
+        elif resultado == "PERSONAS_INVALIDAS":
+            QMessageBox.warning( self,"Datos incorrectos","El número de personas debe ser mayor que cero.")
+
+        else:
+            QMessageBox.warning(self,"Error","No se ha podido realizar la reserva. Comprueba los datos.")
