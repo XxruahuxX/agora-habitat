@@ -168,6 +168,15 @@ class PaginaUsuario(QWidget):
 
         self.lista_reservas.setText(texto)
 
+    def actualizar_notificaciones(self, cantidad):
+        if cantidad > 0:
+            self.boton_notificaciones.setText(f"Mis Notificaciones ({cantidad} sin leer)")
+
+        else:
+
+            self.boton_notificaciones.setText(
+                "Mis Notificaciones"
+            )
     def actualizar_farolas(
         self,
         estado

@@ -70,5 +70,101 @@
     "nivel": "ROJA",
     "origen": "SOCORRISTA_MANUAL",
     "autor_id": "u002"
+  },
+  {
+    "id": "a010",
+    "hora": "2026-12-11T22:53:59",
+    "descripcion": "Cierre manual de sombrillas: s01, s02, s03, s04, s05, s06",
+    "nivel": "ROJA",
+    "origen": "SOCORRISTA_MANUAL",
+    "autor_id": "u002"
+  },
+  {
+    "id": "a011",
+    "hora": "2026-12-11T22:54:02",
+    "descripcion": "Cierre manual de sombrillas: s01, s02, s03, s04, s05, s06",
+    "nivel": "ROJA",
+    "origen": "SOCORRISTA_MANUAL",
+    "autor_id": "u002"
+  },
+  {
+    "id": "a012",
+    "hora": "2026-12-11T22:54:03",
+    "descripcion": "Cierre manual de sombrillas: s01, s02, s03, s04, s05, s06",
+    "nivel": "ROJA",
+    "origen": "SOCORRISTA_MANUAL",
+    "autor_id": "u002"
+  },
+  {
+    "id": "a013",
+    "hora": "2026-12-11T22:55:37",
+    "descripcion": "Viento 57.8 km/h: cierre automático de sombrillas",
+    "nivel": "ROJA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a014",
+    "hora": "2026-12-11T22:56:41",
+    "descripcion": "Cierre manual de sombrillas: s01, s02, s03, s04, s05, s06",
+    "nivel": "ROJA",
+    "origen": "SOCORRISTA_MANUAL",
+    "autor_id": "u002"
+  },
+  {
+    "id": "a015",
+    "hora": "2026-12-11T22:56:42",
+    "descripcion": "Viento 57.5 km/h: cierre automático de sombrillas",
+    "nivel": "ROJA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a016",
+    "hora": "2026-12-11T22:56:57",
+    "descripcion": "Viento 54.5 km/h: cierre automático de sombrillas",
+    "nivel": "ROJA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a017",
+    "hora": "2026-12-11T23:05:03",
+    "descripcion": "Cierre manual de sombrillas: s01, s02, s03, s04, s05, s06",
+    "nivel": "ROJA",
+    "origen": "SOCORRISTA_MANUAL",
+    "autor_id": "u002"
+  },
+  {
+    "id": "a018",
+    "hora": "2026-12-11T23:05:08",
+    "descripcion": "Cierre manual de sombrillas: s01, s02, s03, s04, s05, s06",
+    "nivel": "ROJA",
+    "origen": "SOCORRISTA_MANUAL",
+    "autor_id": "u002"
+  },
+  {
+    "id": "a019",
+    "hora": "2026-12-11T23:10:26",
+    "descripcion": "Viento 10.7 km/h: cierre automático de sombrillas",
+    "nivel": "ROJA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a020",
+    "hora": "2026-12-12T00:03:27",
+    "descripcion": "Viento 10.6 km/h: cierre automático de sombrillas",
+    "nivel": "ROJA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a021",
+    "hora": "2026-12-12T00:03:52",
+    "descripcion": "Viento 13.8 km/h: cierre automático de sombrillas",
+    "nivel": "ROJA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
   }
 ]

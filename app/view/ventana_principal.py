@@ -20,6 +20,7 @@ from app.view.pagina_perfil import PaginaPerfil
 from app.view.pagina_reservas import PaginaReservas
 from app.view.pagina_notificaciones import PaginaNotificaciones
 from app.view.pagina_reserva_acceso import PaginaReservaAcceso
+from app.view.pagina_reserva_sombrilla import PaginaReservaSombrilla
 
 
 from app.controller.usuario_controller import UsuarioController
@@ -68,6 +69,7 @@ class VentanaPrincipal(QWidget):
         self.perfil = PaginaPerfil()
         self.reservas = PaginaReservas()
         self.reserva_acceso = PaginaReservaAcceso()
+        self.reserva_sombrilla = PaginaReservaSombrilla()
         self.notificaciones = PaginaNotificaciones()
 
         self.paginas.addWidget(self.inicio)
@@ -79,6 +81,7 @@ class VentanaPrincipal(QWidget):
         self.paginas.addWidget(self.perfil)
         self.paginas.addWidget(self.reservas)
         self.paginas.addWidget(self.reserva_acceso)
+        self.paginas.addWidget(self.reserva_sombrilla)
         self.paginas.addWidget(self.notificaciones)
 
         layout.addWidget(self.paginas)
@@ -108,6 +111,12 @@ class VentanaPrincipal(QWidget):
         self.usuario.boton_acceso.clicked.connect(self.ir_reserva_acceso)
         self.reserva_acceso.boton_volver.clicked.connect(self.volver_dashboard_usuario)
         self.reserva_acceso.boton_reservar.clicked.connect(self.confirmar_reserva_acceso)
+        self.usuario.boton_sombrilla.clicked.connect(self.ir_reserva_sombrilla)
+        self.reserva_sombrilla.boton_volver.clicked.connect(self.volver_dashboard_usuario)
+        self.reserva_sombrilla.boton_reservar.clicked.connect(self.confirmar_reserva_sombrilla)
+
+        self.reserva_sombrilla.fecha.dateChanged.connect(self.actualizar_sombrillas_disponibles)
+        
 
 
     def ir_inicio(self):
@@ -130,20 +139,10 @@ class VentanaPrincipal(QWidget):
         if self.usuario_actual is None:
             return
 
-        reservas = (
-            self.reserva_controller
-            .reservas_usuario(
-                self.usuario_actual["id"]
-            )
-        )
+        reservas = (self.reserva_controller.reservas_usuario(self.usuario_actual["id"]))
 
-        self.reservas.actualizar_reservas(
-            reservas
-        )
-
-        self.paginas.setCurrentWidget(
-            self.reservas
-        )
+        self.reservas.actualizar_reservas(reservas)
+        self.paginas.setCurrentWidget( self.reservas)
 
     def volver_dashboard_usuario(self):
 
@@ -154,22 +153,23 @@ class VentanaPrincipal(QWidget):
         if self.usuario_actual is None:
             return
 
-        notificaciones = [
-            n
-            for n in self.repo.cargar(
-                "notificaciones"
-            )
-            if n["usuario_id"] ==
-            self.usuario_actual["id"]
-        ]
+        notificaciones = self.repo.cargar("notificaciones")
 
-        self.notificaciones.actualizar_notificaciones(
-            notificaciones
-        )
+        for notificacion in notificaciones:
 
-        self.paginas.setCurrentWidget(
-            self.notificaciones
-        )
+            if notificacion["usuario_id"] == self.usuario_actual["id"]:
+                notificacion["leida"] = True
+
+        self.repo.guardar("notificaciones",notificaciones)
+
+        notificaciones_usuario = [n for n in notificaciones if n["usuario_id"] == self.usuario_actual["id"]]
+
+        self.notificaciones.actualizar_notificaciones(notificaciones_usuario)
+
+        self.usuario.actualizar_notificaciones(0)
+
+        self.paginas.setCurrentWidget(self.notificaciones)
+
     def validar_login(self):
 
         identificador =(self.login.usuario.text())
@@ -329,6 +329,19 @@ class VentanaPrincipal(QWidget):
 
                 self.usuario.actualizar_farolas(estado_farolas)
 
+                # Actualizamos las notificaciones al iniciar sesion
+
+                notificaciones = self.repo.cargar("notificaciones")
+
+                sin_leer = 0
+
+                for notificacion in notificaciones:
+
+                    if (notificacion["usuario_id"] == resultado["id"] and not notificacion["leida"]):
+                        sin_leer += 1
+
+                self.usuario.actualizar_notificaciones(sin_leer)
+
                 self.paginas.setCurrentWidget(self.usuario)
 
         elif resultado == "BLOQUEADO":
@@ -429,6 +442,19 @@ class VentanaPrincipal(QWidget):
             estado_farolas = "ENCENDIDAS"
 
         self.usuario.actualizar_farolas(estado_farolas)
+
+        # NOTIFICACIONES
+
+        notificaciones = self.repo.cargar("notificaciones")
+
+        sin_leer = 0
+
+        for notificacion in notificaciones:
+
+            if (notificacion["usuario_id"] == self.usuario_actual["id"] and not notificacion["leida"]):
+                sin_leer += 1
+
+        self.usuario.actualizar_notificaciones(sin_leer)
 
     def refrescar_admin(self):
 
@@ -613,3 +639,84 @@ class VentanaPrincipal(QWidget):
 
         else:
             QMessageBox.warning(self,"Error","No se ha podido realizar la reserva. Comprueba los datos.")
+
+    def ir_reserva_sombrilla(self):
+        if self.usuario_actual is None:
+            return
+
+        self.reserva_sombrilla.fecha.setMinimumDate(QDate.currentDate())
+
+        self.reserva_sombrilla.fecha.setDate(QDate.currentDate())
+
+        self.actualizar_sombrillas_disponibles()
+
+        self.paginas.setCurrentWidget(self.reserva_sombrilla)
+
+
+    def actualizar_sombrillas_disponibles(self):
+
+        dia = self.reserva_sombrilla.fecha.date().toString("yyyy-MM-dd")
+
+        sombrillas = self.repo.cargar("sombrillas")
+
+        disponibles = []
+
+        for sombrilla in sombrillas:
+
+            disponible = self.reserva_controller.disponible(sombrilla["id"],dia)
+
+            if dia == QDate.currentDate().toString("yyyy-MM-dd"):
+
+                if sombrilla["estado"] == "CERRADA":
+                    disponible = False
+
+            if disponible:
+
+                disponibles.append(sombrilla)
+
+        self.reserva_sombrilla.actualizar_sombrillas(disponibles)
+        
+    def confirmar_reserva_sombrilla(self):
+        if self.usuario_actual is None:
+            return
+
+        sombrilla_id = self.reserva_sombrilla.sombrilla.currentData()
+
+        if sombrilla_id is None:
+
+            QMessageBox.warning(
+                self,
+                "Sin disponibilidad",
+                "No hay sombrillas disponibles."
+            )
+
+            return
+
+        dia = self.reserva_sombrilla.fecha.date().toString("yyyy-MM-dd")
+
+        resultado = self.reserva_controller.reservar_sombrilla(
+            self.usuario_actual["id"],
+            sombrilla_id,
+            dia
+        )
+
+        if resultado:
+
+            QMessageBox.information(
+                self,
+                "Reserva realizada",
+                "La sombrilla se ha reservado correctamente."
+            )
+
+            reservas = self.reserva_controller.reservas_usuario(self.usuario_actual["id"])
+            self.usuario.actualizar_reservas(reservas)
+            self.volver_dashboard_usuario()
+
+        else:
+            QMessageBox.warning(
+                self,
+                "Sombrilla no disponible",
+                "La sombrilla ya está reservada para ese día."
+            )
+
+            self.actualizar_sombrillas_disponibles()

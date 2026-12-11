@@ -46,7 +46,7 @@ class ReservaController:
                 reserva["tipo"] == "ACCESO"
                 and reserva["usuario_id"] == usuario_id
                 and reserva["dia"] == dia
-                and reserva["estado"] not in ("CANCELADA", "NO_PRESENTADA")
+                and reserva["estado"] in ("CONFIRMADA", "PENDIENTE")
             ):
                 return "RESERVA_DUPLICADA"
 
@@ -106,6 +106,15 @@ class ReservaController:
         if not existe_sombrilla:
             raise ValueError(f"La sombrilla {sombrilla_id} no existe")
 
+        if dia == date.today().isoformat():
+
+            for sombrilla in sombrillas:
+
+                if sombrilla["id"] == sombrilla_id:
+
+                    if sombrilla["estado"] == "CERRADA":
+                        return False
+
         if not self.disponible(sombrilla_id, dia):
             return False
 
@@ -116,7 +125,7 @@ class ReservaController:
             "tipo": "SOMBRILLA",
             "usuario_id": usuario_id,
             "dia": dia,
-            "estado": "PENDIENTE",
+            "estado": "CONFIRMADA",
             "fecha_creacion": datetime.now().isoformat(
                 timespec="seconds"
             ),
@@ -128,8 +137,6 @@ class ReservaController:
         reservas.append(nueva_reserva)
 
         self.repo.guardar("reservas",reservas)
-
-        self._reservar_sombrilla(sombrilla_id)
 
         return True
 
@@ -164,39 +171,92 @@ class ReservaController:
                     reserva["usuario_id"] == reserva_encontrada["usuario_id"]
                     and reserva["dia"] == reserva_encontrada["dia"]
                     and reserva["tipo"] in ("SOMBRILLA", "APARCAMIENTO")
-                    and reserva["estado"] != "CANCELADA"
+                    and reserva["estado"] in ("CONFIRMADA", "PENDIENTE")
                 ):
 
                     reserva["estado"] = "CANCELADA"
 
-                    if reserva["tipo"] == "SOMBRILLA":
-                        self._liberar_sombrilla(
-                            reserva["sombrilla_id"]
-                        )
+                    if reserva["tipo"] == "APARCAMIENTO":
 
-                    elif reserva["tipo"] == "APARCAMIENTO":
                         self._liberar_plaza(
                             reserva["plaza_id"]
                         )
 
         reserva_encontrada["estado"] = "CANCELADA"
 
-        if reserva_encontrada["tipo"] == "SOMBRILLA":
+        if reserva_encontrada["tipo"] == "APARCAMIENTO":
 
-            self._liberar_sombrilla(reserva_encontrada["sombrilla_id"])
+            self._liberar_plaza(
+                reserva_encontrada["plaza_id"]
+            )
 
-        elif reserva_encontrada["tipo"] == "APARCAMIENTO":
-
-            self._liberar_plaza(reserva_encontrada["plaza_id"])
-
-        self.repo.guardar("reservas",reservas)
+        self.repo.guardar(
+            "reservas",
+            reservas
+        )
 
         return True
+    
+    def finalizar_reservas(self):
+
+        reservas = self.repo.cargar("reservas")
+
+        ahora = datetime.now()
+
+        cambios = False
+
+        for reserva in reservas:
+
+            if reserva["estado"] == "CONFIRMADA":
+
+                dia = reserva["dia"]
+
+                if reserva["tipo"] == "SOMBRILLA":
+
+                    fecha_fin = datetime.strptime(dia + " " + reserva["hasta"],"%Y-%m-%d %H:%M")
+
+                    if ahora >= fecha_fin:
+
+                        reserva["estado"] = "FINALIZADA"
+                        cambios = True
+
+                elif reserva["tipo"] == "ACCESO":
+
+                    fecha_fin = datetime.strptime(dia + " 23:59","%Y-%m-%d %H:%M")
+
+                    if ahora >= fecha_fin:
+
+                        reserva["estado"] = "FINALIZADA"
+
+                        cambios = True
+
+                elif reserva["tipo"] == "APARCAMIENTO":
+
+                    if reserva.get("hora_salida") is not None:
+
+                        reserva["estado"] = "FINALIZADA"
+
+                        cambios = True
+        if cambios:
+
+            self.repo.guardar("reservas",reservas)
 
     def disponible(self, sombrilla_id, dia=None):
 
         if dia is None:
             dia = date.today().isoformat()
+
+        sombrillas = self.repo.cargar("sombrillas")
+
+        existe_sombrilla = False
+
+        for sombrilla in sombrillas:
+
+            if sombrilla["id"] == sombrilla_id:
+                existe_sombrilla = True
+
+        if not existe_sombrilla:
+            return False
 
         reservas = self.repo.cargar("reservas")
 
@@ -206,54 +266,11 @@ class ReservaController:
                 reserva["tipo"] == "SOMBRILLA"
                 and reserva.get("sombrilla_id") == sombrilla_id
                 and reserva["dia"] == dia
-                and reserva["estado"] != "CANCELADA"
+                and reserva["estado"] in ("CONFIRMADA", "PENDIENTE")
             ):
                 return False
 
         return True
-
-    def _reservar_sombrilla(self, sombrilla_id):
-
-        sombrillas = self.repo.cargar("sombrillas")
-
-        encontrada = False
-
-        for sombrilla in sombrillas:
-
-            if sombrilla["id"] == sombrilla_id:
-
-                sombrilla["estado"] = "RESERVADA"
-                encontrada = True
-
-        if not encontrada:
-            raise ValueError(f"La sombrilla {sombrilla_id} no existe")
-
-        self.repo.guardar("sombrillas",sombrillas)
-
-    def _liberar_sombrilla(self, sombrilla_id):
-
-        sombrillas = self.repo.cargar("sombrillas")
-
-        encontrada = False
-
-        for sombrilla in sombrillas:
-
-            if sombrilla["id"] == sombrilla_id:
-
-                if sombrilla["estado"] == "CERRADA":
-
-                    if sombrilla.get("estado_previo") == "RESERVADA":
-                        sombrilla["estado_previo"] = "LIBRE"
-
-                else:
-                    sombrilla["estado"] = "LIBRE"
-
-                encontrada = True
-
-        if not encontrada:
-            raise ValueError(f"La sombrilla {sombrilla_id} no existe")
-
-        self.repo.guardar("sombrillas",sombrillas)
 
     def _liberar_plaza(self, plaza_id):
 

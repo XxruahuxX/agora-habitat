@@ -4,7 +4,7 @@
     "tipo": "ACCESO",
     "usuario_id": "u003",
     "dia": "2026-11-14",
-    "estado": "CONFIRMADA",
+    "estado": "FINALIZADA",
     "fecha_creacion": "2026-11-12T18:30:00",
     "personas": 3,
     "hora_prevista": "10:00",
@@ -74,11 +74,22 @@
     "tipo": "ACCESO",
     "usuario_id": "u006",
     "dia": "2026-12-11",
-    "estado": "CONFIRMADA",
+    "estado": "CANCELADA",
     "fecha_creacion": "2026-12-11T22:40:26",
     "personas": 3,
     "hora_prevista": "10:06",
     "hora_real": null,
     "hora_salida": null
+  },
+  {
+    "id": "r008",
+    "tipo": "SOMBRILLA",
+    "usuario_id": "u006",
+    "dia": "2026-12-17",
+    "estado": "PENDIENTE",
+    "fecha_creacion": "2026-12-12T00:11:59",
+    "sombrilla_id": "s04",
+    "desde": "10:00",
+    "hasta": "20:00"
   }
 ]

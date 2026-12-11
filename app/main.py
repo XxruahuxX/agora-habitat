@@ -4,20 +4,15 @@ from PyQt6.QtWidgets import QApplication
 from PyQt6.QtCore import QTimer
 
 from app.view.ventana_principal import VentanaPrincipal
-
+from app.controller.reserva_controller import ReservaController
 from app.model.repositorio_json import RepositorioJSON
 
-from app.controller.sombrilla_controller import (
-    SombrillaController
-)
+from app.controller.sombrilla_controller import SombrillaController
 
-from app.controller.farola_controller import (
-    FarolaController
-)
+from app.controller.farola_controller import FarolaController
 
-from app.controller.playa_controller import (
-    PlayaController
-)
+from app.controller.playa_controller import  PlayaController
+
 
 
 def main():
@@ -26,19 +21,13 @@ def main():
 
     repo = RepositorioJSON()
 
-    sombrillas = SombrillaController(
-        repo
-    )
+    sombrillas = SombrillaController(repo)
 
-    farolas = FarolaController(
-        repo
-    )
+    farolas = FarolaController(repo)
 
-    playa = PlayaController(
-        repo,
-        sombrillas,
-        farolas
-    )
+    playa = PlayaController(repo,sombrillas,farolas)
+
+    reservas = ReservaController(repo)
 
     timer = QTimer()
 
@@ -48,13 +37,11 @@ def main():
 
         playa.evaluar_luz()
 
-        print(
-            "Nuevas medidas generadas"
-        )
+        reservas.finalizar_reservas()
 
-    timer.timeout.connect(
-        actualizar_sensores
-    )
+        print("Sensores y reservas actualizados")
+
+    timer.timeout.connect(actualizar_sensores)
 
     timer.start(5000)
 

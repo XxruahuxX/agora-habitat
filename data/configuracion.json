@@ -1,5 +1,5 @@
 {
-  "umbral_viento_kmh": 50,
+  "umbral_viento_kmh": 10,
   "pct_amarilla": 60,
   "pct_roja": 80,
   "pct_roja_auto": 100,
