@@ -28,11 +28,11 @@ class PaginaAdmin(QWidget):
 
         self.max_viento = QLabel("Viento máximo: 0 km/h")
 
-        self.media_viento = QLabel(
-            "Media viento: 0 km/h"
-        )
+        self.media_viento = QLabel("Media viento: 0 km/h")
 
         self.media_luz = QLabel("Media luz: 0 lux")
+
+        self.estado_farolas = QLabel("Estado farolas: APAGADAS")
 
         layout_stats.addWidget(self.usuarios)
 
@@ -45,6 +45,8 @@ class PaginaAdmin(QWidget):
         layout_stats.addWidget(self.media_viento)
 
         layout_stats.addWidget(self.media_luz)
+
+        layout_stats.addWidget(self.estado_farolas)
 
         grupo_estadisticas.setLayout(layout_stats)
 
@@ -62,15 +64,7 @@ class PaginaAdmin(QWidget):
             f"Bienvenido {usuario['nombre']}"
         )
 
-    def actualizar_estadisticas(
-        self,
-        usuarios,
-        reservas,
-        alertas,
-        max_viento,
-        media_viento,
-        media_luz
-    ):
+    def actualizar_estadisticas(self,usuarios,reservas,alertas,max_viento,media_viento,media_luz,estado_farolas):
 
         self.usuarios.setText(f"Usuarios registrados: {usuarios}")
 
@@ -83,3 +77,5 @@ class PaginaAdmin(QWidget):
         self.media_viento.setText(f"Media viento: {media_viento} km/h")
 
         self.media_luz.setText(f"Media luz: {media_luz} lux")
+
+        self.estado_farolas.setText(f"Estado farolas: {estado_farolas}")

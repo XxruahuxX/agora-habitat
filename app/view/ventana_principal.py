@@ -113,6 +113,8 @@ class VentanaPrincipal(QWidget):
 
         self.notificaciones.boton_volver.clicked.connect(self.volver_dashboard_usuario)
 
+        self.reservas.boton_cancelar.clicked.connect(self.cancelar_reserva_usuario)
+
         self.socorrista.boton_verde.clicked.connect(self.bandera_verde)
 
         self.socorrista.boton_amarilla.clicked.connect(self.bandera_amarilla)
@@ -202,6 +204,13 @@ class VentanaPrincipal(QWidget):
 
                 self.admin.actualizar_usuario(resultado)
 
+                farolas = self.repo.cargar("farolas")
+
+                estado_farolas = "APAGADAS"
+
+                if any(f["encendida"]for f in farolas):
+                    estado_farolas = "ENCENDIDAS"
+
                 self.admin.actualizar_estadisticas(
 
                     self.historial_controller
@@ -220,7 +229,9 @@ class VentanaPrincipal(QWidget):
                     .media_viento(),
 
                     self.historial_controller
-                    .media_luz()
+                    .media_luz(),
+
+                    estado_farolas
                 )
 
                 self.paginas.setCurrentWidget(self.admin)
@@ -266,6 +277,15 @@ class VentanaPrincipal(QWidget):
                     ultima = alertas[-1]["descripcion" ]
 
                 self.socorrista.actualizar_alertas(len(alertas),ultima)
+
+                farolas = self.repo.cargar("farolas")
+
+                estado_farolas = "APAGADAS"
+
+                if any(f["encendida"]for f in farolas):
+                    estado_farolas = "ENCENDIDAS"
+
+                self.socorrista.actualizar_farolas(estado_farolas)
 
                 self.paginas.setCurrentWidget(self.socorrista)
 
@@ -314,6 +334,16 @@ class VentanaPrincipal(QWidget):
                 plazas_reservadas = len([ p for p in plazas if p["estado"] == "RESERVADA"])
 
                 self.usuario.actualizar_plazas( plazas_libres,plazas_ocupadas,plazas_reservadas)
+
+                farolas = self.repo.cargar("farolas")
+
+                estado_farolas = "APAGADAS"
+
+                if any(f["encendida"]
+                    for f in farolas):
+                    estado_farolas = "ENCENDIDAS"
+
+                self.usuario.actualizar_farolas(estado_farolas)
 
                 self.paginas.setCurrentWidget(self.usuario)
 
@@ -407,6 +437,15 @@ class VentanaPrincipal(QWidget):
 
         self.usuario.actualizar_plazas(plazas_libres,plazas_ocupadas,plazas_reservadas)
 
+        farolas = self.repo.cargar("farolas")
+
+        estado_farolas = "APAGADAS"
+
+        if any(f["encendida"]for f in farolas):
+            estado_farolas = "ENCENDIDAS"
+
+        self.usuario.actualizar_farolas(estado_farolas)
+
     def refrescar_admin(self):
 
         if self.usuario_actual is None:
@@ -414,6 +453,13 @@ class VentanaPrincipal(QWidget):
 
         if self.usuario_actual["rol"] != "ADMINISTRADOR":
             return
+
+        farolas = self.repo.cargar("farolas")
+
+        estado_farolas = "APAGADAS"
+
+        if any(f["encendida"]for f in farolas):
+            estado_farolas = "ENCENDIDAS"
 
         self.admin.actualizar_estadisticas(
 
@@ -433,7 +479,9 @@ class VentanaPrincipal(QWidget):
             .media_viento(),
 
             self.historial_controller
-            .media_luz()
+            .media_luz(),
+
+            estado_farolas
         )
 
     def refrescar_socorrista(self):
@@ -480,6 +528,15 @@ class VentanaPrincipal(QWidget):
             ultima = alertas[-1]["descripcion"]
         self.socorrista.actualizar_alertas(len(alertas), ultima)
 
+        farolas = self.repo.cargar("farolas")
+
+        estado_farolas = "APAGADAS"
+
+        if any(f["encendida"]for f in farolas):
+            estado_farolas = "ENCENDIDAS"
+
+        self.socorrista.actualizar_farolas(estado_farolas)
+
     def bandera_verde(self):
 
         self.playa_controller.cambiar_bandera("VERDE")
@@ -504,3 +561,42 @@ class VentanaPrincipal(QWidget):
 
         self.sombrilla_controller.forzar("ABRIR","TODAS",self.usuario_actual["id"])
         self.refrescar_socorrista()
+
+    def cancelar_reserva_usuario(self):
+
+        reserva_id = (
+            self.reservas.id_reserva.text()
+        )
+
+        if not reserva_id:
+            return
+
+        resultado = (
+            self.reserva_controller
+            .cancelar_reserva(
+                reserva_id
+            )
+        )
+
+        if resultado:
+
+            reservas = (
+                self.reserva_controller
+                .reservas_usuario(
+                    self.usuario_actual["id"]
+                )
+            )
+
+            self.reservas.actualizar_reservas(
+                reservas
+            )
+
+            self.reservas.id_reserva.clear()
+
+        else:
+
+            QMessageBox.warning(
+                self,
+                "Error",
+                "Reserva no encontrada"
+            )

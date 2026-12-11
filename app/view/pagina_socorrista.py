@@ -97,6 +97,16 @@ class PaginaSocorrista(QWidget):
 
         grupo_alertas.setLayout(layout_alertas)
 
+        grupo_farolas = QGroupBox("Farolas")
+
+        layout_farolas = QVBoxLayout()
+
+        self.estado_farolas = QLabel("Estado: APAGADAS")
+
+        layout_farolas.addWidget(self.estado_farolas)
+
+        grupo_farolas.setLayout(layout_farolas)
+
         layout.addWidget(self.titulo)
 
         layout.addWidget(grupo_playa)
@@ -104,6 +114,8 @@ class PaginaSocorrista(QWidget):
         layout.addWidget(grupo_sombrillas)
 
         layout.addWidget(grupo_alertas)
+
+        layout.addWidget(grupo_farolas)
 
         layout.addStretch()
 
@@ -156,3 +168,12 @@ class PaginaSocorrista(QWidget):
         self.total_alertas.setText(f"Alertas: {total}")
 
         self.ultima_alerta.setText(f"Última alerta: {ultima}")
+
+    def actualizar_farolas(
+        self,
+        estado
+    ):
+
+        self.estado_farolas.setText(
+            f"Estado: {estado}"
+        )

@@ -3,9 +3,9 @@ from PyQt6.QtWidgets import (
     QLabel,
     QPushButton,
     QTextEdit,
-    QVBoxLayout
+    QVBoxLayout,
+    QLineEdit
 )
-
 
 class PaginaReservas(QWidget):
 
@@ -24,6 +24,15 @@ class PaginaReservas(QWidget):
         self.reservas.setReadOnly(
             True
         )
+        self.id_reserva = QLineEdit()
+
+        self.id_reserva.setPlaceholderText(
+            "Introduce el ID de la reserva"
+        )
+
+        self.boton_cancelar = QPushButton(
+            "Cancelar Reserva"
+        )
 
         self.boton_volver = QPushButton(
             "Volver"
@@ -35,6 +44,13 @@ class PaginaReservas(QWidget):
 
         layout.addWidget(
             self.reservas
+        )
+        layout.addWidget(
+            self.id_reserva
+        )
+
+        layout.addWidget(
+            self.boton_cancelar
         )
 
         layout.addWidget(

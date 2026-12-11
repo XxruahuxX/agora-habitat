@@ -74,6 +74,26 @@ class PaginaUsuario(QWidget):
 
         grupo_plazas.setLayout(layout_plazas)
 
+        # FAROLAS
+
+        grupo_farolas = QGroupBox(
+            "Farolas"
+        )
+
+        layout_farolas = QVBoxLayout()
+
+        self.estado_farolas = QLabel(
+            "Estado: APAGADAS"
+        )
+
+        layout_farolas.addWidget(
+            self.estado_farolas
+        )
+
+        grupo_farolas.setLayout(
+            layout_farolas
+        )
+
         # RESERVAS
    
         grupo_reservas = QGroupBox("Mis Reservas")
@@ -110,6 +130,8 @@ class PaginaUsuario(QWidget):
         layout_principal.addWidget(grupo_sombrillas)
 
         layout_principal.addWidget(grupo_plazas)
+
+        layout_principal.addWidget(grupo_farolas)
 
         layout_principal.addWidget(grupo_reservas)
 
@@ -179,3 +201,12 @@ class PaginaUsuario(QWidget):
             texto += (f"Fecha: {reserva['dia']}\n\n")
 
         self.lista_reservas.setText(texto)
+
+    def actualizar_farolas(
+        self,
+        estado
+    ):
+
+        self.estado_farolas.setText(
+            f"Estado: {estado}"
+        )

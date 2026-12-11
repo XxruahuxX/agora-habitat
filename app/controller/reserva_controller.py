@@ -51,15 +51,42 @@ class ReservaController:
         self._reservar_sombrilla(sombrilla_id)
         return True
    
-    def cancelar_reserva(self, reserva_id):
-        reservas = self.repo.cargar("reservas")
+    def cancelar_reserva(
+        self,
+        reserva_id
+    ):
+
+        reservas = self.repo.cargar(
+            "reservas"
+        )
+
         for reserva in reservas:
+
             if reserva["id"] == reserva_id:
-                reserva["estado"] = "CANCELADA"
-                self.repo.guardar("reservas",reservas)
+
+                reserva["estado"] = (
+                    "CANCELADA"
+                )
+
+                self.repo.guardar(
+                    "reservas",
+                    reservas
+                )
+
                 if reserva["tipo"] == "SOMBRILLA":
-                    self._liberar_sombrilla(reserva["sombrilla_id"])
+
+                    self._liberar_sombrilla(
+                        reserva["sombrilla_id"]
+                    )
+
+                elif reserva["tipo"] == "APARCAMIENTO":
+
+                    self._liberar_plaza(
+                        reserva["plaza_id"]
+                    )
+
                 return True
+
         return False
 
     def disponible(self,sombrilla_id,dia=None):
@@ -98,3 +125,25 @@ class ReservaController:
             raise ValueError(f"La sombrilla {sombrilla_id} no existe")
 
         self.repo.guardar("sombrillas",sombrillas)
+
+
+    def _liberar_plaza(
+        self,
+        plaza_id
+    ):
+
+        plazas = self.repo.cargar(
+            "plazas"
+        )
+
+        for plaza in plazas:
+
+            if plaza["id"] == plaza_id:
+
+                plaza["estado"] = "LIBRE"
+
+        self.repo.guardar(
+            "plazas",
+            plazas
+        )
+
