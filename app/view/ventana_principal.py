@@ -21,6 +21,8 @@ from app.view.pagina_reservas import PaginaReservas
 from app.view.pagina_notificaciones import PaginaNotificaciones
 from app.view.pagina_reserva_acceso import PaginaReservaAcceso
 from app.view.pagina_reserva_sombrilla import PaginaReservaSombrilla
+from app.view.pagina_gestion_personal import PaginaGestionPersonal
+from app.view.pagina_gestion_usuarios import PaginaGestionUsuarios
 
 
 from app.controller.usuario_controller import UsuarioController
@@ -66,6 +68,8 @@ class VentanaPrincipal(QWidget):
         self.admin = PaginaAdmin()
         self.socorrista = PaginaSocorrista()
         self.usuario = PaginaUsuario()
+        self.gestion_personal = PaginaGestionPersonal()
+        self.gestion_usuarios = PaginaGestionUsuarios()
         self.perfil = PaginaPerfil()
         self.reservas = PaginaReservas()
         self.reserva_acceso = PaginaReservaAcceso()
@@ -76,6 +80,8 @@ class VentanaPrincipal(QWidget):
         self.paginas.addWidget(self.login)
         self.paginas.addWidget(self.registro)
         self.paginas.addWidget(self.admin)
+        self.paginas.addWidget(self.gestion_personal)
+        self.paginas.addWidget(self.gestion_usuarios)
         self.paginas.addWidget(self.socorrista)
         self.paginas.addWidget(self.usuario)
         self.paginas.addWidget(self.perfil)
@@ -114,6 +120,13 @@ class VentanaPrincipal(QWidget):
         self.usuario.boton_sombrilla.clicked.connect(self.ir_reserva_sombrilla)
         self.reserva_sombrilla.boton_volver.clicked.connect(self.volver_dashboard_usuario)
         self.reserva_sombrilla.boton_reservar.clicked.connect(self.confirmar_reserva_sombrilla)
+        self.admin.boton_gestion_personal.clicked.connect(self.ir_gestion_personal)
+        self.gestion_personal.boton_volver.clicked.connect( self.volver_dashboard_admin)
+        self.gestion_personal.boton_crear.clicked.connect(self.crear_personal)
+        self.admin.boton_gestion_usuarios.clicked.connect(self.ir_gestion_usuarios)
+        self.gestion_usuarios.boton_volver.clicked.connect(self.volver_dashboard_admin)
+        self.gestion_usuarios.boton_bloquear.clicked.connect(self.bloquear_usuario)
+        self.gestion_usuarios.boton_desbloquear.clicked.connect(self.desbloquear_usuario)
 
         self.reserva_sombrilla.fecha.dateChanged.connect(self.actualizar_sombrillas_disponibles)
         
@@ -720,3 +733,225 @@ class VentanaPrincipal(QWidget):
             )
 
             self.actualizar_sombrillas_disponibles()
+
+    def ir_gestion_personal(self):
+
+        if self.usuario_actual is None:
+            return
+
+        if self.usuario_actual["rol"] != "ADMINISTRADOR":
+            return
+
+        self.paginas.setCurrentWidget(self.gestion_personal)
+
+    def volver_dashboard_admin(self):
+
+        self.paginas.setCurrentWidget(self.admin)
+
+    def crear_personal(self):
+
+        if self.usuario_actual is None:
+            return
+
+        if self.usuario_actual["rol"] != "ADMINISTRADOR":
+            return
+
+        administrador_id = self.usuario_actual["id"]
+
+        nombre = self.gestion_personal.nombre.text()
+
+        apellidos = self.gestion_personal.apellidos.text()
+
+        dni = self.gestion_personal.dni.text()
+
+        telefono = self.gestion_personal.telefono.text()
+
+        correo = self.gestion_personal.correo.text()
+
+        contrasena = self.gestion_personal.contrasena.text()
+
+        rol = self.gestion_personal.rol.currentData()
+
+        torre = self.gestion_personal.torre.currentText()
+
+        resultado = self.usuario_controller.crear_personal(
+            administrador_id,
+            nombre,
+            apellidos,
+            dni,
+            telefono,
+            correo,
+            contrasena,
+            rol,
+            torre
+        )
+        if resultado is True:
+            QMessageBox.information(
+                self,
+                "Usuario creado",
+                "El nuevo usuario se ha registrado correctamente."
+            )
+
+            self.gestion_personal.limpiar_campos()
+
+            self.volver_dashboard_admin()
+
+        elif resultado == "SIN_PERMISOS":
+            QMessageBox.warning(
+                self,
+                "Error",
+                "No tienes permisos para crear personal."
+            )
+
+        elif resultado == "DNI_INVALIDO":
+            QMessageBox.warning(
+                self,
+                "Error",
+                "El DNI introducido no es válido."
+            )
+
+        elif resultado == "TELEFONO_INVALIDO":
+            QMessageBox.warning(
+                self,
+                "Error",
+                "El teléfono debe tener 9 números."
+            )
+
+        elif resultado == "CORREO_EXISTENTE":
+            QMessageBox.warning(
+                self,
+                "Error",
+                "Ya existe un usuario con ese correo."
+            )
+
+        elif resultado == "DNI_EXISTENTE":
+            QMessageBox.warning(
+                self,
+                "Error",
+                "Ya existe un usuario con ese DNI."
+            )
+
+        elif resultado == "ROL_NO_PERMITIDO":
+            QMessageBox.warning(
+                self,
+                "Error",
+                "El rol seleccionado no está permitido."
+            )
+
+        else:
+            QMessageBox.warning(
+                self,
+                "Error",
+                "Comprueba que todos los datos estén completos."
+            )
+
+    def ir_gestion_usuarios(self):
+
+        if self.usuario_actual is None:
+            return
+
+        if self.usuario_actual["rol"] != "ADMINISTRADOR":
+            return
+
+        usuarios = self.usuario_controller.obtener_usuarios(self.usuario_actual["id"])
+
+        if usuarios == "SIN_PERMISOS":
+
+            QMessageBox.warning(
+                self,
+                "Error",
+                "No tienes permisos para consultar usuarios."
+            )
+
+            return
+
+        self.gestion_usuarios.actualizar_usuarios(usuarios)
+
+        self.paginas.setCurrentWidget(self.gestion_usuarios)
+
+    def bloquear_usuario(self):
+
+        self.cambiar_estado_usuario("BLOQUEADO")
+
+    def desbloquear_usuario(self):
+
+        self.cambiar_estado_usuario("ACTIVO")
+
+    def cambiar_estado_usuario(self, nuevo_estado):
+
+        if self.usuario_actual is None:
+            return
+
+        usuario_id = (self.gestion_usuarios.obtener_usuario_seleccionado())
+
+        if usuario_id is None:
+            QMessageBox.warning(
+                self,
+                "Error",
+                "Selecciona un usuario de la tabla."
+            )
+
+            return
+
+        respuesta = QMessageBox.question(
+            self,
+            "Confirmar operación",
+            f"¿Quieres cambiar el estado de {usuario_id} a {nuevo_estado}?",
+            QMessageBox.StandardButton.Yes
+            | QMessageBox.StandardButton.No
+        )
+
+        if respuesta != QMessageBox.StandardButton.Yes:
+            return
+
+        resultado = self.usuario_controller.cambiar_estado_usuario(
+            self.usuario_actual["id"],
+            usuario_id,
+            nuevo_estado
+        )
+
+        if resultado is True:
+            QMessageBox.information(
+                self,
+                "Operación realizada",
+                "El estado del usuario se ha actualizado correctamente."
+            )
+
+            usuarios = self.usuario_controller.obtener_usuarios(self.usuario_actual["id"])
+
+            self.gestion_usuarios.actualizar_usuarios(usuarios)
+
+        elif resultado == "MISMO_USUARIO":
+            QMessageBox.warning(
+                self,
+                "Error",
+                "No puedes modificar el estado de tu propia cuenta."
+            )
+
+        elif resultado == "MISMO_ESTADO":
+            QMessageBox.information(
+                self,
+                "Información",
+                "El usuario ya tiene ese estado."
+            )
+
+        elif resultado == "SIN_PERMISOS":
+            QMessageBox.warning(
+                self,
+                "Error",
+                "No tienes permisos para realizar esta operación."
+            )
+
+        elif resultado == "USUARIO_NO_EXISTE":
+            QMessageBox.warning(
+                self,
+                "Error",
+                "El usuario seleccionado no existe."
+            )
+
+        else:
+            QMessageBox.warning(
+                self,
+                "Error",
+                "No se ha podido modificar el estado del usuario."
+            )

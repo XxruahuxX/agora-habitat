@@ -1,6 +1,7 @@
 from PyQt6.QtWidgets import (
     QWidget,
     QLabel,
+    QPushButton,
     QVBoxLayout,
     QGroupBox
 )
@@ -53,6 +54,14 @@ class PaginaAdmin(QWidget):
         layout.addWidget(self.titulo)
 
         layout.addWidget(grupo_estadisticas)
+
+        self.boton_gestion_personal = QPushButton("Gestionar Personal")
+
+        self.boton_gestion_usuarios = QPushButton("Gestionar Usuarios")
+
+        layout.addWidget(self.boton_gestion_personal)
+
+        layout.addWidget(self.boton_gestion_usuarios)
 
         layout.addStretch()
 
