@@ -91,5 +91,40 @@
     "sombrilla_id": "s04",
     "desde": "10:00",
     "hasta": "20:00"
+  },
+  {
+    "id": "r009",
+    "tipo": "SOMBRILLA",
+    "usuario_id": "u006",
+    "dia": "2026-12-12",
+    "estado": "CONFIRMADA",
+    "fecha_creacion": "2026-12-12T17:06:45",
+    "sombrilla_id": "s01",
+    "desde": "10:00",
+    "hasta": "20:00"
+  },
+  {
+    "id": "r010",
+    "tipo": "ACCESO",
+    "usuario_id": "u006",
+    "dia": "2026-12-16",
+    "estado": "CONFIRMADA",
+    "fecha_creacion": "2026-12-12T17:07:10",
+    "personas": 8,
+    "hora_prevista": "12:00",
+    "hora_real": null,
+    "hora_salida": null
+  },
+  {
+    "id": "r011",
+    "tipo": "ACCESO",
+    "usuario_id": "u006",
+    "dia": "2026-12-22",
+    "estado": "CONFIRMADA",
+    "fecha_creacion": "2026-12-12T17:36:07",
+    "personas": 3,
+    "hora_prevista": "10:00",
+    "hora_real": null,
+    "hora_salida": null
   }
 ]

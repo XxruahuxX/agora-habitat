@@ -166,5 +166,29 @@
     "nivel": "ROJA",
     "origen": "REGLA_AUTOMATICA",
     "autor_id": null
+  },
+  {
+    "id": "a022",
+    "hora": "2026-12-12T12:35:13",
+    "descripcion": "Viento 11.5 km/h: cierre automático de sombrillas",
+    "nivel": "ROJA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a023",
+    "hora": "2026-12-12T12:43:54",
+    "descripcion": "Viento 13.3 km/h: cierre automático de sombrillas",
+    "nivel": "ROJA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a024",
+    "hora": "2026-12-12T17:06:59",
+    "descripcion": "Viento 10.2 km/h: cierre automático de sombrillas",
+    "nivel": "ROJA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
   }
 ]

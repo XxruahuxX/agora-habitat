@@ -3,9 +3,15 @@ from PyQt6.QtWidgets import (
     QLabel,
     QPushButton,
     QVBoxLayout,
-    QGroupBox,
-    QTextEdit
+    QHBoxLayout,
+    QGridLayout,
+    QFrame,
+    QTextEdit,
+    QScrollArea,
+    QSizePolicy
 )
+
+from PyQt6.QtCore import Qt
 
 
 class PaginaUsuario(QWidget):
@@ -13,84 +19,336 @@ class PaginaUsuario(QWidget):
     def __init__(self):
         super().__init__()
 
-        layout_principal = QVBoxLayout()
+        self.setObjectName("paginaUsuario")
+
+        # ESTILOS GENERALES
+
+        self.setStyleSheet("""
+            QWidget#paginaUsuario {
+                background-color: #FBF8F1;
+            }
+
+            QScrollArea#scrollUsuario {
+                background-color: #FBF8F1;
+                border: none;
+            }
+
+            QWidget#contenedorUsuario {
+                background-color: #FBF8F1;
+            }
+
+            QLabel#tituloUsuario {
+                color: #08769B;
+                font-size: 30px;
+                font-weight: bold;
+                background: transparent;
+            }
+
+            QLabel#subtituloUsuario {
+                color: #607D8B;
+                font-size: 15px;
+                background: transparent;
+            }
+
+            QLabel#tituloSeccion {
+                color: #0B2A43;
+                font-size: 19px;
+                font-weight: bold;
+                background: transparent;
+            }
+
+            QFrame#tarjeta {
+                background-color: #FFFFFF;
+                border: 1px solid #E5DDD0;
+                border-radius: 15px;
+            }
+
+            QLabel#tituloTarjeta {
+                color: #08769B;
+                font-size: 18px;
+                font-weight: bold;
+                background: transparent;
+            }
+
+            QLabel#datoTarjeta {
+                color: #34495E;
+                font-size: 15px;
+                background: transparent;
+            }
+
+            QLabel#estadoTiempoReal {
+                background-color: #E3F5ED;
+                color: #237A57;
+                border-radius: 10px;
+                padding: 8px 15px;
+                font-size: 13px;
+                font-weight: bold;
+            }
+
+            QTextEdit#listaReservas {
+                background-color: #FFFFFF;
+                color: #34495E;
+                border: none;
+                font-size: 14px;
+                padding: 5px;
+            }
+        """)
+
+        # LAYOUT PRINCIPAL
+
+        layout_principal = QVBoxLayout(self)
+        layout_principal.setContentsMargins(0, 0, 0, 0)
+
+        # SCROLL
+
+        scroll = QScrollArea()
+        scroll.setObjectName("scrollUsuario")
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+
+        scroll.setHorizontalScrollBarPolicy(
+            Qt.ScrollBarPolicy.ScrollBarAlwaysOff
+        )
+
+        # CONTENEDOR
+
+        contenedor = QWidget()
+        contenedor.setObjectName("contenedorUsuario")
+
+        layout = QVBoxLayout(contenedor)
+        layout.setContentsMargins(35, 30, 35, 35)
+        layout.setSpacing(25)
+
+        # CABECERA
+
+        cabecera = QHBoxLayout()
+        cabecera.setSpacing(15)
+
+        textos_cabecera = QVBoxLayout()
+        textos_cabecera.setSpacing(8)
 
         self.titulo = QLabel("Bienvenido")
+        self.titulo.setObjectName("tituloUsuario")
 
-        # ESTADO DE LA PLAYA
-      
-        grupo_playa = QGroupBox("Estado de la Playa")
+        self.subtitulo = QLabel(
+            "Consulta el estado de la playa y gestiona tus reservas"
+        )
 
-        layout_playa = QVBoxLayout()
+        self.subtitulo.setObjectName("subtituloUsuario")
+        self.subtitulo.setWordWrap(True)
+
+        textos_cabecera.addWidget(self.titulo)
+        textos_cabecera.addWidget(self.subtitulo)
+
+        cabecera.addLayout(textos_cabecera)
+        cabecera.addStretch()
+
+        # INDICADOR DE TIEMPO REAL
+
+        self.indicador = QLabel("● Datos en tiempo real")
+        self.indicador.setObjectName("estadoTiempoReal")
+
+        cabecera.addWidget(
+            self.indicador,
+            alignment=Qt.AlignmentFlag.AlignTop
+        )
+
+        layout.addLayout(cabecera)
+
+        # TITULO DE SECCION
+
+        titulo_estado = QLabel("Resumen de la playa")
+        titulo_estado.setObjectName("tituloSeccion")
+
+        layout.addWidget(titulo_estado)
+
+        # CUADRICULA DE TARJETAS
+
+        self.grid_tarjetas = QGridLayout()
+        self.grid_tarjetas.setSpacing(20)
+
+        self.grid_tarjetas.setColumnStretch(0, 1)
+        self.grid_tarjetas.setColumnStretch(1, 1)
+
+        # ==================================================
+        # TARJETA ESTADO DE LA PLAYA
+        # ==================================================
+
+        tarjeta_playa = QFrame()
+        tarjeta_playa.setObjectName("tarjeta")
+
+        layout_playa = QVBoxLayout(tarjeta_playa)
+        layout_playa.setContentsMargins(25, 22, 25, 22)
+        layout_playa.setSpacing(14)
+
+        titulo_playa = QLabel("Estado de la playa")
+        titulo_playa.setObjectName("tituloTarjeta")
 
         self.bandera = QLabel("Bandera: -")
         self.aforo = QLabel("Aforo: -")
         self.viento = QLabel("Viento: -")
         self.luz = QLabel("Luz: -")
 
-        layout_playa.addWidget(self.bandera)
-        layout_playa.addWidget(self.aforo)
-        layout_playa.addWidget(self.viento)
-        layout_playa.addWidget(self.luz)
+        layout_playa.addWidget(titulo_playa)
 
-        grupo_playa.setLayout(layout_playa)
+        for dato in [
+            self.bandera,
+            self.aforo,
+            self.viento,
+            self.luz
+        ]:
+            dato.setObjectName("datoTarjeta")
+            layout_playa.addWidget(dato)
 
-     
-        # SOMBRILLAS
-    
-        grupo_sombrillas = QGroupBox("Sombrillas")
-        layout_sombrillas = QVBoxLayout()
+        layout_playa.addStretch()
+
+        # ==================================================
+        # TARJETA SOMBRILLAS
+        # ==================================================
+
+        tarjeta_sombrillas = QFrame()
+        tarjeta_sombrillas.setObjectName("tarjeta")
+
+        layout_sombrillas = QVBoxLayout(tarjeta_sombrillas)
+        layout_sombrillas.setContentsMargins(25, 22, 25, 22)
+        layout_sombrillas.setSpacing(14)
+
+        titulo_sombrillas = QLabel("Sombrillas")
+        titulo_sombrillas.setObjectName("tituloTarjeta")
+
         self.libres = QLabel("Sombrillas libres: 0")
         self.reservadas = QLabel("Sombrillas reservadas: 0")
         self.cerradas = QLabel("Sombrillas cerradas: 0")
 
-        layout_sombrillas.addWidget(self.libres)
-        layout_sombrillas.addWidget(self.reservadas)
-        layout_sombrillas.addWidget(self.cerradas)
+        layout_sombrillas.addWidget(titulo_sombrillas)
 
-        grupo_sombrillas.setLayout(layout_sombrillas)
+        for dato in [
+            self.libres,
+            self.reservadas,
+            self.cerradas
+        ]:
+            dato.setObjectName("datoTarjeta")
+            layout_sombrillas.addWidget(dato)
 
-        # APARCAMIENTO
+        layout_sombrillas.addStretch()
 
-        grupo_plazas = QGroupBox("Aparcamiento")
+        # ==================================================
+        # TARJETA APARCAMIENTO
+        # ==================================================
 
-        layout_plazas = QVBoxLayout()
+        tarjeta_aparcamiento = QFrame()
+        tarjeta_aparcamiento.setObjectName("tarjeta")
+
+        layout_aparcamiento = QVBoxLayout(tarjeta_aparcamiento)
+        layout_aparcamiento.setContentsMargins(25, 22, 25, 22)
+        layout_aparcamiento.setSpacing(14)
+
+        titulo_aparcamiento = QLabel("Aparcamiento")
+        titulo_aparcamiento.setObjectName("tituloTarjeta")
 
         self.plazas_libres = QLabel("Plazas libres: 0")
         self.plazas_ocupadas = QLabel("Plazas ocupadas: 0")
         self.plazas_reservadas = QLabel("Plazas reservadas: 0")
 
-        layout_plazas.addWidget(self.plazas_libres)
-        layout_plazas.addWidget(self.plazas_ocupadas)
-        layout_plazas.addWidget(self.plazas_reservadas)
+        layout_aparcamiento.addWidget(titulo_aparcamiento)
 
-        grupo_plazas.setLayout(layout_plazas)
+        for dato in [
+            self.plazas_libres,
+            self.plazas_ocupadas,
+            self.plazas_reservadas
+        ]:
+            dato.setObjectName("datoTarjeta")
+            layout_aparcamiento.addWidget(dato)
 
-        # FAROLAS
+        layout_aparcamiento.addStretch()
 
-        grupo_farolas = QGroupBox("Farolas")
+        # ==================================================
+        # TARJETA FAROLAS
+        # ==================================================
 
-        layout_farolas = QVBoxLayout()
+        tarjeta_farolas = QFrame()
+        tarjeta_farolas.setObjectName("tarjeta")
+
+        layout_farolas = QVBoxLayout(tarjeta_farolas)
+        layout_farolas.setContentsMargins(25, 22, 25, 22)
+        layout_farolas.setSpacing(14)
+
+        titulo_farolas = QLabel("Iluminación de la playa")
+        titulo_farolas.setObjectName("tituloTarjeta")
 
         self.estado_farolas = QLabel("Estado: APAGADAS")
+        self.estado_farolas.setObjectName("datoTarjeta")
 
+        descripcion_farolas = QLabel(
+            "Estado actual de las farolas inteligentes"
+        )
+
+        descripcion_farolas.setObjectName("datoTarjeta")
+        descripcion_farolas.setWordWrap(True)
+
+        layout_farolas.addWidget(titulo_farolas)
         layout_farolas.addWidget(self.estado_farolas)
+        layout_farolas.addWidget(descripcion_farolas)
+        layout_farolas.addStretch()
 
-        grupo_farolas.setLayout(layout_farolas)
+        # AÑADIR TARJETAS A LA CUADRICULA
 
-        # RESERVAS
-   
-        grupo_reservas = QGroupBox("Mis Reservas")
-        layout_reservas = QVBoxLayout()
+        self.grid_tarjetas.addWidget(
+            tarjeta_playa, 0, 0
+        )
+
+        self.grid_tarjetas.addWidget(
+            tarjeta_sombrillas, 0, 1
+        )
+
+        self.grid_tarjetas.addWidget(
+            tarjeta_aparcamiento, 1, 0
+        )
+
+        self.grid_tarjetas.addWidget(
+            tarjeta_farolas, 1, 1
+        )
+
+        layout.addLayout(self.grid_tarjetas)
+
+        # ==================================================
+        # SECCION MIS RESERVAS
+        # ==================================================
+
+        titulo_reservas = QLabel("Mis próximas reservas")
+        titulo_reservas.setObjectName("tituloSeccion")
+
+        layout.addWidget(titulo_reservas)
+
+        tarjeta_reservas = QFrame()
+        tarjeta_reservas.setObjectName("tarjeta")
+
+        layout_reservas = QVBoxLayout(tarjeta_reservas)
+        layout_reservas.setContentsMargins(20, 15, 20, 15)
 
         self.lista_reservas = QTextEdit()
+        self.lista_reservas.setObjectName("listaReservas")
         self.lista_reservas.setReadOnly(True)
 
-        layout_reservas.addWidget( self.lista_reservas)
-        grupo_reservas.setLayout(layout_reservas)
+        self.lista_reservas.setPlaceholderText(
+            "Todavía no tienes reservas."
+        )
 
-        # BOTONES
-     
+        self.lista_reservas.setMinimumHeight(140)
+
+        layout_reservas.addWidget(self.lista_reservas)
+
+        layout.addWidget(tarjeta_reservas)
+
+        layout.addStretch()
+
+        # ==================================================
+        # BOTONES ANTIGUOS OCULTOS
+        # ==================================================
+
+        # Se conservan porque VentanaPrincipal
+        # sigue utilizando sus conexiones.
+
         self.boton_reservas = QPushButton("Mis Reservas")
         self.boton_acceso = QPushButton("Reservar Acceso a la Playa")
         self.boton_sombrilla = QPushButton("Reservar Sombrilla")
@@ -99,58 +357,130 @@ class PaginaUsuario(QWidget):
         self.boton_perfil = QPushButton("Perfil")
         self.boton_notificaciones = QPushButton("Mis Notificaciones")
 
-        # LAYOUT
-        layout_principal.addWidget(self.titulo)
-        layout_principal.addWidget(grupo_playa)
-        layout_principal.addWidget(grupo_sombrillas)
-        layout_principal.addWidget(grupo_plazas)
-        layout_principal.addWidget(grupo_farolas)
-        layout_principal.addWidget(grupo_reservas)
-        layout_principal.addStretch()
-        layout_principal.addWidget(self.boton_reservas)
-        layout_principal.addWidget(self.boton_acceso)
-        layout_principal.addWidget(self.boton_sombrilla)
-        layout_principal.addWidget(self.boton_aparcamiento)
-        layout_principal.addWidget(self.boton_estado_playa)
-        layout_principal.addWidget(self.boton_perfil)
-        layout_principal.addWidget(self.boton_notificaciones)
+        self.botones_ocultos = [
+            self.boton_reservas,
+            self.boton_acceso,
+            self.boton_sombrilla,
+            self.boton_aparcamiento,
+            self.boton_estado_playa,
+            self.boton_perfil,
+            self.boton_notificaciones
+        ]
 
-        self.setLayout(layout_principal)
+        for boton in self.botones_ocultos:
+            boton.setParent(self)
+            boton.hide()
 
-    def actualizar_usuario( self,usuario):
-        
-        self.titulo.setText(f"Bienvenido {usuario['nombre']}")
+        # FINALIZAR
 
-    def actualizar_estado_playa(self,bandera, aforo,viento,luz):
+        scroll.setWidget(contenedor)
+        layout_principal.addWidget(scroll)
 
-        self.bandera.setText(f"Bandera: {bandera}")
+    # ==================================================
+    # ACTUALIZAR USUARIO
+    # ==================================================
 
-        self.aforo.setText(f"Aforo: {aforo}")
+    def actualizar_usuario(self, usuario):
 
-        self.viento.setText(f"Viento: {viento} km/h")
+        self.titulo.setText(
+            f"Bienvenido, {usuario['nombre']}"
+        )
 
-        self.luz.setText( f"Luz: {luz} lux")
+    # ==================================================
+    # ACTUALIZAR ESTADO PLAYA
+    # ==================================================
 
-    def actualizar_sombrillas(self,libres,reservadas,cerradas):
+    def actualizar_estado_playa(
+        self,
+        bandera,
+        aforo,
+        viento,
+        luz
+    ):
 
-        self.libres.setText(f"Sombrillas libres: {libres}")
+        self.bandera.setText(
+            f"Bandera: {bandera}"
+        )
 
-        self.reservadas.setText( f"Sombrillas reservadas: {reservadas}")
+        self.aforo.setText(
+            f"Aforo: {aforo}"
+        )
 
-        self.cerradas.setText(f"Sombrillas cerradas: {cerradas}")
+        self.viento.setText(
+            f"Viento: {viento} km/h"
+        )
 
-    def actualizar_plazas(self,libres,ocupadas,reservadas):
+        self.luz.setText(
+            f"Luz: {luz} lux"
+        )
 
-        self.plazas_libres.setText(f"Plazas libres: {libres}")
+    # ==================================================
+    # ACTUALIZAR SOMBRILLAS
+    # ==================================================
 
-        self.plazas_ocupadas.setText(f"Plazas ocupadas: {ocupadas}")
+    def actualizar_sombrillas(
+        self,
+        libres,
+        reservadas,
+        cerradas
+    ):
 
-        self.plazas_reservadas.setText( f"Plazas reservadas: {reservadas}")
+        self.libres.setText(
+            f"Sombrillas libres: {libres}"
+        )
 
-    def actualizar_reservas(self,reservas):
+        self.reservadas.setText(
+            f"Sombrillas reservadas: {reservadas}"
+        )
+
+        self.cerradas.setText(
+            f"Sombrillas cerradas: {cerradas}"
+        )
+
+    # ==================================================
+    # ACTUALIZAR APARCAMIENTO
+    # ==================================================
+
+    def actualizar_plazas(
+        self,
+        libres,
+        ocupadas,
+        reservadas
+    ):
+
+        self.plazas_libres.setText(
+            f"Plazas libres: {libres}"
+        )
+
+        self.plazas_ocupadas.setText(
+            f"Plazas ocupadas: {ocupadas}"
+        )
+
+        self.plazas_reservadas.setText(
+            f"Plazas reservadas: {reservadas}"
+        )
+
+    # ==================================================
+    # ACTUALIZAR FAROLAS
+    # ==================================================
+
+    def actualizar_farolas(self, estado):
+
+        self.estado_farolas.setText(
+            f"Estado: {estado}"
+        )
+
+    # ==================================================
+    # ACTUALIZAR RESERVAS
+    # ==================================================
+
+    def actualizar_reservas(self, reservas):
 
         if not reservas:
-            self.lista_reservas.setText("No tienes reservas.")
+
+            self.lista_reservas.setText(
+                "No tienes reservas."
+            )
 
             return
 
@@ -158,30 +488,27 @@ class PaginaUsuario(QWidget):
 
         for reserva in reservas:
 
-            texto += (f"ID: {reserva['id']}\n")
-
-            texto += (f"Tipo: {reserva['tipo']}\n")
-
-            texto += (f"Estado: {reserva['estado']}\n")
-
-            texto += (f"Fecha: {reserva['dia']}\n\n")
+            texto += f"ID: {reserva['id']}\n"
+            texto += f"Tipo: {reserva['tipo']}\n"
+            texto += f"Estado: {reserva['estado']}\n"
+            texto += f"Fecha: {reserva['dia']}\n\n"
 
         self.lista_reservas.setText(texto)
 
+    # ==================================================
+    # ACTUALIZAR NOTIFICACIONES
+    # ==================================================
+
     def actualizar_notificaciones(self, cantidad):
+
         if cantidad > 0:
-            self.boton_notificaciones.setText(f"Mis Notificaciones ({cantidad} sin leer)")
+
+            self.boton_notificaciones.setText(
+                f"Mis Notificaciones ({cantidad} sin leer)"
+            )
 
         else:
 
             self.boton_notificaciones.setText(
                 "Mis Notificaciones"
             )
-    def actualizar_farolas(
-        self,
-        estado
-    ):
-
-        self.estado_farolas.setText(
-            f"Estado: {estado}"
-        )

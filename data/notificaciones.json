@@ -12,5 +12,12 @@
     "mensaje": "Bandera amarilla por viento: las sombrillas pueden cerrarse.",
     "fecha": "2026-11-13T09:15:00",
     "leida": true
+  },
+  {
+    "id": "n003",
+    "usuario_id": "u006",
+    "mensaje": "Tu sombrilla se ha cerrado por viento fuerte.",
+    "fecha": "2026-12-12T17:06:59",
+    "leida": true
   }
 ]
