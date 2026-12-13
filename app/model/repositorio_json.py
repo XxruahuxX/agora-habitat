@@ -9,6 +9,7 @@ import json
 import os
 import re
 import tempfile
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -31,7 +32,14 @@ class RepositorioJSON:
     def __init__(self, ruta: Path | str | None = None) -> None:
         # Por defecto: <raíz del proyecto>/data (este fichero está en app/model/)
         if ruta is None:
-            ruta = Path(__file__).resolve().parents[2] / "data"
+
+            if getattr(sys, "frozen", False):
+
+                ruta = Path(sys.executable).parent / "data"
+
+            else:
+
+                ruta = Path(__file__).resolve().parents[2] / "data"
         self._ruta = Path(ruta)
         self._ruta.mkdir(parents=True, exist_ok=True)
 
