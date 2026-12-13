@@ -1,0 +1,14 @@
+{
+  "id": "playa01",
+
+  "estado": {
+    "bandera": "VERDE",
+    "aforo_actual": 87
+  },
+
+  "configuracion": {
+    "modo_sombrillas": "AUTOMATICO"
+  },
+
+  "ultima_actualizacion": "2026-12-04T01:30:00"
+}
