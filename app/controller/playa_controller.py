@@ -29,15 +29,17 @@ class PlayaController:
 
         self.simulador_viento = SimuladorViento(ultimo_viento)
         self.simulador_luz = SimuladorLuz()
-
+        
     def evaluar_viento(self) -> float:
         """Lee el sensor, guarda la medida y aplica el cierre automático."""
         viento = self.simulador_viento.leer()
         self._guardar_medida(viento)
         self.sombrillas.cierre_automatico(viento)
+        self.bandera_por_viento(viento)
 
         return viento
-    
+
+
     def viento_hoy(self) -> list[dict]:
         """Medidas de viento de hoy, para la gráfica de la vista del socorrista."""
         hoy = date.today().isoformat()
@@ -97,8 +99,36 @@ class PlayaController:
         playa = self.repo.cargar_objeto("playa")
         return playa["estado"]
 
-    def cambiar_bandera(self,nueva_bandera):
 
+    def cambiar_bandera(self, nueva_bandera, motivo=None, autor_id=None, origen="SOCORRISTA_MANUAL"):
+        if nueva_bandera not in ("VERDE", "AMARILLA", "ROJA"):
+            raise ValueError(f"Bandera no válida: {nueva_bandera!r}")
         playa = self.repo.cargar_objeto("playa")
-        playa["estado"]["bandera"] = (nueva_bandera)
-        self.repo.guardar_objeto("playa",playa)
+        playa["estado"]["bandera"] = nueva_bandera
+        self.repo.guardar_objeto("playa", playa)
+        if motivo:
+            self.generar_alerta(motivo, nueva_bandera, origen, autor_id)
+
+    def generar_alerta(self, descripcion, nivel, origen, autor_id=None):
+        alertas = self.repo.cargar("alertas")
+        alertas.append({
+            "id": self.repo.siguiente_id("a"),
+            "hora": datetime.now().isoformat(timespec="seconds"),
+            "descripcion": descripcion,
+            "nivel": nivel,
+            "origen": origen,
+            "autor_id": autor_id,
+        })
+        self.repo.guardar("alertas", alertas)
+
+    def alertas_hoy(self):
+        hoy = date.today().isoformat()
+        return [a for a in self.repo.cargar("alertas") if a["hora"].startswith(hoy)]
+
+    def bandera_por_viento(self, viento):
+        """Roja automática al 100 % del umbral (HU09). Devuelve el % del umbral."""
+        conf = self.repo.cargar_objeto("configuracion")
+        pct = viento / conf["umbral_viento_kmh"] * 100
+        if pct >= conf["pct_roja_auto"] and self.obtener_estado_playa()["bandera"] != "ROJA":
+            self.cambiar_bandera("ROJA", f"Viento al {pct:.0f} % del umbral", origen="REGLA_AUTOMATICA")
+        return pct
