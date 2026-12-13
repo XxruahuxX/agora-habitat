@@ -23,6 +23,7 @@ from app.view.pagina_reservas import PaginaReservas
 from app.view.pagina_notificaciones import PaginaNotificaciones
 from app.view.pagina_reserva_acceso import PaginaReservaAcceso
 from app.view.pagina_reserva_sombrilla import PaginaReservaSombrilla
+from app.view.pagina_reserva_aparcamiento import PaginaReservaAparcamiento
 from app.view.pagina_gestion_personal import PaginaGestionPersonal
 from app.view.pagina_gestion_usuarios import PaginaGestionUsuarios
 from app.view.barra_lateral import BarraLateral
@@ -110,6 +111,7 @@ class VentanaPrincipal(QWidget):
         self.reservas = PaginaReservas()
         self.reserva_acceso = PaginaReservaAcceso()
         self.reserva_sombrilla = PaginaReservaSombrilla()
+        self.reserva_aparcamiento = PaginaReservaAparcamiento()
         self.notificaciones = PaginaNotificaciones()
 
         # AÑADIR PAGINAS
@@ -131,6 +133,7 @@ class VentanaPrincipal(QWidget):
         self.paginas.addWidget(self.reservas)
         self.paginas.addWidget(self.reserva_acceso)
         self.paginas.addWidget(self.reserva_sombrilla)
+        self.paginas.addWidget(self.reserva_aparcamiento)
         self.paginas.addWidget(self.notificaciones)
 
         layout.addWidget(self.paginas, 1)
@@ -157,7 +160,7 @@ class VentanaPrincipal(QWidget):
 
         self.usuario.boton_reservas.clicked.connect(self.ir_reservas)
         self.reservas.boton_volver.clicked.connect(
-            self.volver_dashboard_usuario
+            self.volver_dashboard
         )
 
         self.usuario.boton_notificaciones.clicked.connect(
@@ -203,6 +206,21 @@ class VentanaPrincipal(QWidget):
         self.reserva_sombrilla.fecha.dateChanged.connect(
             self.actualizar_sombrillas_disponibles
         )
+
+        # RESERVA APARCAMIENTO (usuario y socorrista)
+
+        self.reserva_aparcamiento.boton_volver.clicked.connect(
+            self.volver_dashboard
+        )
+
+        self.reserva_aparcamiento.boton_reservar.clicked.connect(
+            self.confirmar_reserva_aparcamiento
+        )
+
+        self.reserva_aparcamiento.fecha.dateChanged.connect(
+            self.actualizar_plazas_disponibles
+        )
+
         # SOCORRISTA
 
         self.alertas_socorrista.boton_generar_alerta.clicked.connect(
@@ -353,12 +371,8 @@ class VentanaPrincipal(QWidget):
                 self.ir_perfil
             )
 
-            # APARCAMIENTO PENDIENTE
-
-            botones["aparcamiento"].setEnabled(False)
-
-            botones["aparcamiento"].setToolTip(
-                "Funcionalidad pendiente de integrar"
+            botones["aparcamiento"].clicked.connect(
+                self.ir_reserva_aparcamiento
             )
 
         # OPCIONES ADMINISTRADOR
@@ -395,6 +409,14 @@ class VentanaPrincipal(QWidget):
 
             botones["alertas"].clicked.connect(
                 self.ir_alertas_socorrista
+            )
+
+            botones["aparcamiento"].clicked.connect(
+                self.ir_reserva_aparcamiento
+            )
+
+            botones["reservas"].clicked.connect(
+                self.ir_reservas
             )
 
         # CERRAR SESION
@@ -444,6 +466,19 @@ class VentanaPrincipal(QWidget):
     def ir_registro(self):
 
         self.paginas.setCurrentWidget(self.registro)
+
+    # VOLVER AL INICIO SEGUN EL ROL
+
+    def volver_dashboard(self):
+
+        if (
+            self.usuario_actual is not None
+            and self.usuario_actual["rol"] == "SOCORRISTA"
+        ):
+            self.volver_dashboard_socorrista()
+
+        else:
+            self.volver_dashboard_usuario()
 
     # NAVEGACION USUARIO
 
@@ -1285,6 +1320,125 @@ class VentanaPrincipal(QWidget):
             )
 
             self.actualizar_sombrillas_disponibles()
+
+    # RESERVAR APARCAMIENTO
+
+    def ir_reserva_aparcamiento(self):
+
+        if self.usuario_actual is None:
+            return
+
+        self.reserva_aparcamiento.fecha.setMinimumDate(
+            QDate.currentDate()
+        )
+
+        self.reserva_aparcamiento.fecha.setDate(
+            QDate.currentDate()
+        )
+
+        self.reserva_aparcamiento.matricula.setText(
+            self.usuario_actual.get("matricula") or ""
+        )
+
+        self.actualizar_plazas_disponibles()
+
+        self.paginas.setCurrentWidget(
+            self.reserva_aparcamiento
+        )
+
+        self.marcar_menu("aparcamiento")
+
+    def actualizar_plazas_disponibles(self):
+
+        dia = self.reserva_aparcamiento.fecha.date().toString(
+            "yyyy-MM-dd"
+        )
+
+        self.reserva_aparcamiento.actualizar_plazas(
+            self.reserva_controller.plazas_disponibles(dia)
+        )
+
+    def confirmar_reserva_aparcamiento(self):
+
+        if self.usuario_actual is None:
+            return
+
+        plaza_id = self.reserva_aparcamiento.plaza.currentData()
+
+        if plaza_id is None:
+
+            self.notificacion_visual.mostrar(
+                "No hay plazas disponibles para la fecha seleccionada.",
+                "advertencia"
+            )
+
+            return
+
+        dia = self.reserva_aparcamiento.fecha.date().toString(
+            "yyyy-MM-dd"
+        )
+
+        resultado = self.reserva_controller.reservar_aparcamiento(
+            self.usuario_actual["id"],
+            plaza_id,
+            self.reserva_aparcamiento.matricula.text(),
+            dia
+        )
+
+        if resultado is True:
+
+            reservas = self.reserva_controller.reservas_usuario(
+                self.usuario_actual["id"]
+            )
+
+            self.reservas.actualizar_reservas(reservas)
+            self.usuario.actualizar_reservas(reservas)
+
+            self.refrescar_dashboard()
+
+            self.volver_dashboard()
+
+            self.notificacion_visual.mostrar(
+                "La plaza de aparcamiento se ha reservado correctamente.",
+                "exito"
+            )
+
+        elif resultado == "MATRICULA_INVALIDA":
+
+            self.notificacion_visual.mostrar(
+                "La matrícula no es válida. Usa el formato 1234ABC.",
+                "advertencia"
+            )
+
+        elif resultado == "RESERVA_DUPLICADA":
+
+            self.notificacion_visual.mostrar(
+                "Ya tienes una reserva de aparcamiento para ese día.",
+                "advertencia"
+            )
+
+        elif resultado == "PLAZA_NO_DISPONIBLE":
+
+            self.notificacion_visual.mostrar(
+                "La plaza ya no está disponible para ese día.",
+                "error"
+            )
+
+            self.actualizar_plazas_disponibles()
+
+        elif resultado == "FECHA_INVALIDA":
+
+            self.notificacion_visual.mostrar(
+                "No puedes reservar aparcamiento para una fecha anterior.",
+                "error"
+            )
+
+        else:
+
+            self.notificacion_visual.mostrar(
+                "No se ha podido realizar la reserva. Comprueba los datos.",
+                "error"
+            )
 
     # NAVEGACION ADMINISTRADOR
 
