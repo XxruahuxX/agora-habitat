@@ -190,5 +190,109 @@
     "nivel": "ROJA",
     "origen": "REGLA_AUTOMATICA",
     "autor_id": null
+  },
+  {
+    "id": "a025",
+    "hora": "2026-12-13T12:28:19",
+    "descripcion": "Viento 12.2 km/h: cierre automático de sombrillas",
+    "nivel": "ROJA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a026",
+    "hora": "2026-12-13T12:29:29",
+    "descripcion": "Viento 11.6 km/h: cierre automático de sombrillas",
+    "nivel": "ROJA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a027",
+    "hora": "2026-12-13T12:29:39",
+    "descripcion": "Viento 10.4 km/h: cierre automático de sombrillas",
+    "nivel": "ROJA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a028",
+    "hora": "2026-12-13T13:03:41",
+    "descripcion": "Viento al 597 % del umbral",
+    "nivel": "ROJA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a029",
+    "hora": "2026-12-13T13:04:30",
+    "descripcion": "no hay vientp",
+    "nivel": "VERDE",
+    "origen": "SOCORRISTA_MANUAL",
+    "autor_id": "u002"
+  },
+  {
+    "id": "a030",
+    "hora": "2026-12-13T13:04:31",
+    "descripcion": "Viento al 638 % del umbral",
+    "nivel": "ROJA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a031",
+    "hora": "2026-12-13T13:04:48",
+    "descripcion": "Cierre manual de sombrillas: s01, s02, s03, s04, s05, s06",
+    "nivel": "ROJA",
+    "origen": "SOCORRISTA_MANUAL",
+    "autor_id": "u002"
+  },
+  {
+    "id": "a032",
+    "hora": "2026-12-13T13:25:27",
+    "descripcion": "viento fuerte",
+    "nivel": "AMARILLA",
+    "origen": "SOCORRISTA_MANUAL",
+    "autor_id": "u002"
+  },
+  {
+    "id": "a033",
+    "hora": "2026-12-13T13:25:28",
+    "descripcion": "Viento al 648 % del umbral",
+    "nivel": "ROJA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a034",
+    "hora": "2026-12-13T13:26:10",
+    "descripcion": "Cierre manual de sombrillas: s01, s02, s03, s04, s05, s06",
+    "nivel": "ROJA",
+    "origen": "SOCORRISTA_MANUAL",
+    "autor_id": "u002"
+  },
+  {
+    "id": "a035",
+    "hora": "2026-12-13T13:26:34",
+    "descripcion": "Cierre manual de sombrillas: s01, s02, s03, s04, s05, s06",
+    "nivel": "ROJA",
+    "origen": "SOCORRISTA_MANUAL",
+    "autor_id": "u002"
+  },
+  {
+    "id": "a036",
+    "hora": "2026-12-13T13:26:41",
+    "descripcion": "Cierre manual de sombrillas: s02, s03, s04",
+    "nivel": "ROJA",
+    "origen": "SOCORRISTA_MANUAL",
+    "autor_id": "u002"
+  },
+  {
+    "id": "a037",
+    "hora": "2026-12-13T13:26:46",
+    "descripcion": "Cierre manual de sombrillas: s01, s02, s03",
+    "nivel": "ROJA",
+    "origen": "SOCORRISTA_MANUAL",
+    "autor_id": "u002"
   }
 ]

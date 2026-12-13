@@ -15,6 +15,8 @@ from app.view.pagina_login import PaginaLogin
 from app.view.pagina_registro import PaginaRegistro
 from app.view.pagina_admin import PaginaAdmin
 from app.view.pagina_socorrista import PaginaSocorrista
+from app.view.pagina_control_sombrillas import PaginaControlSombrillas
+from app.view.pagina_alertas import PaginaAlertas
 from app.view.pagina_usuario import PaginaUsuario
 from app.view.pagina_perfil import PaginaPerfil
 from app.view.pagina_reservas import PaginaReservas
@@ -95,7 +97,8 @@ class VentanaPrincipal(QWidget):
         self.inicio = PaginaInicio()
         self.login = PaginaLogin()
         self.registro = PaginaRegistro()
-
+        self.control_sombrillas = PaginaControlSombrillas()
+        self.alertas_socorrista = PaginaAlertas()
         self.admin = PaginaAdmin()
         self.socorrista = PaginaSocorrista()
         self.usuario = PaginaUsuario()
@@ -120,6 +123,8 @@ class VentanaPrincipal(QWidget):
         self.paginas.addWidget(self.gestion_usuarios)
 
         self.paginas.addWidget(self.socorrista)
+        self.paginas.addWidget(self.control_sombrillas)
+        self.paginas.addWidget(self.alertas_socorrista)
         self.paginas.addWidget(self.usuario)
 
         self.paginas.addWidget(self.perfil)
@@ -198,27 +203,26 @@ class VentanaPrincipal(QWidget):
         self.reserva_sombrilla.fecha.dateChanged.connect(
             self.actualizar_sombrillas_disponibles
         )
-
         # SOCORRISTA
 
-        self.socorrista.boton_verde.clicked.connect(
-            self.bandera_verde
+        self.alertas_socorrista.boton_generar_alerta.clicked.connect(
+            self.generar_alerta_socorrista
         )
 
-        self.socorrista.boton_amarilla.clicked.connect(
-            self.bandera_amarilla
+        self.control_sombrillas.boton_forzar_cierre.clicked.connect(
+            lambda: self.forzar_sombrillas("CERRAR")
         )
 
-        self.socorrista.boton_roja.clicked.connect(
-            self.bandera_roja
+        self.control_sombrillas.boton_forzar_apertura.clicked.connect(
+            lambda: self.forzar_sombrillas("ABRIR")
         )
 
-        self.socorrista.boton_cerrar_todas.clicked.connect(
-            self.cerrar_todas_sombrillas
+        self.control_sombrillas.boton_automatico.clicked.connect(
+            lambda: self.cambiar_modo_sombrillas("AUTOMATICO")
         )
 
-        self.socorrista.boton_abrir_todas.clicked.connect(
-            self.abrir_todas_sombrillas
+        self.control_sombrillas.boton_manual.clicked.connect(
+            lambda: self.cambiar_modo_sombrillas("MANUAL")
         )
 
         # ADMINISTRADOR
@@ -522,18 +526,15 @@ class VentanaPrincipal(QWidget):
 
         self.paginas.setCurrentWidget(self.socorrista)
         self.marcar_menu("estado_playa")
-
     def ir_control_sombrillas(self):
-
-        self.paginas.setCurrentWidget(self.socorrista)
+        self.refrescar_socorrista()
+        self.paginas.setCurrentWidget(self.control_sombrillas)
         self.marcar_menu("sombrillas")
 
     def ir_alertas_socorrista(self):
-
-        self.paginas.setCurrentWidget(self.socorrista)
+        self.refrescar_socorrista()
+        self.paginas.setCurrentWidget(self.alertas_socorrista)
         self.marcar_menu("alertas")
-
-    # LOGIN
 
     def validar_login(self):
 
@@ -582,6 +583,7 @@ class VentanaPrincipal(QWidget):
                 self.paginas.setCurrentWidget(self.admin)
 
             # SOCORRISTA
+            
 
             elif rol == "SOCORRISTA":
 
@@ -948,44 +950,93 @@ class VentanaPrincipal(QWidget):
             estado_farolas
         )
 
+        # CONTROL DE SOMBRILLAS
+
+        conf = self.repo.cargar_objeto("configuracion")
+
+        viento_hoy = [
+            m["valor"] for m in self.playa_controller.viento_hoy()
+        ]
+
+        self.control_sombrillas.actualizar_sombrillas(sombrillas)
+
+        self.control_sombrillas.actualizar_modo(
+            playa["configuracion"]["modo_sombrillas"]
+        )
+
+        self.control_sombrillas.grafica.actualizar(
+            viento_hoy[-200:],
+            conf["umbral_viento_kmh"]
+        )
+
+        # ALERTAS Y BANDERAS
+
+        self.alertas_socorrista.actualizar_bandera(
+            playa["estado"]["bandera"]
+        )
+
+        self.alertas_socorrista.actualizar_alertas(
+            self.playa_controller.alertas_hoy()
+        )
+
     # CONTROL SOCORRISTA
 
-    def bandera_verde(self):
-
-        self.playa_controller.cambiar_bandera("VERDE")
-        self.refrescar_socorrista()
-
-    def bandera_amarilla(self):
-
-        self.playa_controller.cambiar_bandera("AMARILLA")
-        self.refrescar_socorrista()
-
-    def bandera_roja(self):
-
-        self.playa_controller.cambiar_bandera("ROJA")
-        self.refrescar_socorrista()
-
-    def cerrar_todas_sombrillas(self):
+    def generar_alerta_socorrista(self):
 
         if self.usuario_actual is None:
             return
 
-        self.sombrilla_controller.forzar(
-            "CERRAR",
-            "TODAS",
+        bandera = self.alertas_socorrista.bandera_seleccionada
+        motivo = self.alertas_socorrista.motivo.text().strip()
+
+        if bandera is None:
+            self.mostrar_advertencia("Elige una bandera.")
+            return
+
+        if not motivo:
+            self.mostrar_advertencia("Escribe el motivo de la alerta.")
+            return
+
+        self.playa_controller.cambiar_bandera(
+            bandera,
+            motivo,
             self.usuario_actual["id"]
         )
 
+        self.alertas_socorrista.limpiar()
+        self.mostrar_exito("Alerta generada correctamente.")
         self.refrescar_socorrista()
 
-    def abrir_todas_sombrillas(self):
+    def forzar_sombrillas(self, accion):
 
         if self.usuario_actual is None:
             return
 
-        self.sombrilla_controller.forzar(
-            "ABRIR",
-            "TODAS",
+        ambito = self.control_sombrillas.ambito()
+
+        if ambito == []:
+            self.mostrar_advertencia("Selecciona al menos una sombrilla.")
+            return
+
+        try:
+            self.sombrilla_controller.forzar(
+                accion,
+                ambito,
+                self.usuario_actual["id"]
+            )
+        except (PermissionError, ValueError) as error:
+            self.mostrar_error(str(error))
+            return
+
+        self.refrescar_socorrista()
+
+    def cambiar_modo_sombrillas(self, modo):
+
+        if self.usuario_actual is None:
+            return
+
+        self.sombrilla_controller.cambiar_modo(
+            modo,
             self.usuario_actual["id"]
         )
 
