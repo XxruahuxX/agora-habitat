@@ -1,10 +1,10 @@
 from PyQt6.QtWidgets import (
     QWidget,
     QLabel,
+    QPushButton,
     QVBoxLayout,
     QGroupBox
 )
-
 
 class PaginaSocorrista(QWidget):
 
@@ -30,6 +30,12 @@ class PaginaSocorrista(QWidget):
 
         self.luz = QLabel( "Luz: -")
 
+        self.boton_verde = QPushButton("Bandera Verde")
+
+        self.boton_amarilla = QPushButton("Bandera Amarilla")
+
+        self.boton_roja = QPushButton("Bandera Roja")
+
         layout_playa.addWidget(self.bandera)
 
         layout_playa.addWidget( self.aforo)
@@ -37,6 +43,12 @@ class PaginaSocorrista(QWidget):
         layout_playa.addWidget(self.viento)
 
         layout_playa.addWidget(self.luz)
+
+        layout_playa.addWidget(self.boton_verde)
+
+        layout_playa.addWidget(self.boton_amarilla)
+
+        layout_playa.addWidget(self.boton_roja)
 
         grupo_playa.setLayout(layout_playa)
 
@@ -52,11 +64,20 @@ class PaginaSocorrista(QWidget):
 
         self.cerradas = QLabel("Cerradas: 0")
 
+        self.boton_cerrar_todas = QPushButton("Cerrar todas")
+
+        self.boton_abrir_todas = QPushButton("Abrir todas")
+
+
         layout_sombrillas.addWidget(self.libres)
 
         layout_sombrillas.addWidget(self.reservadas)
 
         layout_sombrillas.addWidget(self.cerradas)
+
+        layout_sombrillas.addWidget(self.boton_cerrar_todas)
+
+        layout_sombrillas.addWidget(self.boton_abrir_todas)
 
         grupo_sombrillas.setLayout(layout_sombrillas)
      
@@ -76,6 +97,16 @@ class PaginaSocorrista(QWidget):
 
         grupo_alertas.setLayout(layout_alertas)
 
+        grupo_farolas = QGroupBox("Farolas")
+
+        layout_farolas = QVBoxLayout()
+
+        self.estado_farolas = QLabel("Estado: APAGADAS")
+
+        layout_farolas.addWidget(self.estado_farolas)
+
+        grupo_farolas.setLayout(layout_farolas)
+
         layout.addWidget(self.titulo)
 
         layout.addWidget(grupo_playa)
@@ -83,6 +114,8 @@ class PaginaSocorrista(QWidget):
         layout.addWidget(grupo_sombrillas)
 
         layout.addWidget(grupo_alertas)
+
+        layout.addWidget(grupo_farolas)
 
         layout.addStretch()
 
@@ -135,3 +168,44 @@ class PaginaSocorrista(QWidget):
         self.total_alertas.setText(f"Alertas: {total}")
 
         self.ultima_alerta.setText(f"Última alerta: {ultima}")
+
+    def actualizar_farolas(
+        self,
+        estado
+    ):
+
+        self.estado_farolas.setText(
+            f"Estado: {estado}"
+        )
+    def cambiar_bandera(self, nueva_bandera, motivo=None, autor_id=None, origen="SOCORRISTA_MANUAL"):
+        if nueva_bandera not in ("VERDE", "AMARILLA", "ROJA"):
+            raise ValueError(f"Bandera no válida: {nueva_bandera!r}")
+        playa = self.repo.cargar_objeto("playa")
+        playa["estado"]["bandera"] = nueva_bandera
+        self.repo.guardar_objeto("playa", playa)
+        if motivo:
+            self.generar_alerta(motivo, nueva_bandera, origen, autor_id)
+
+    def generar_alerta(self, descripcion, nivel, origen, autor_id=None):
+        alertas = self.repo.cargar("alertas")
+        alertas.append({
+            "id": self.repo.siguiente_id("a"),
+            "hora": datetime.now().isoformat(timespec="seconds"),
+            "descripcion": descripcion,
+            "nivel": nivel,
+            "origen": origen,
+            "autor_id": autor_id,
+        })
+        self.repo.guardar("alertas", alertas)
+
+    def alertas_hoy(self):
+        hoy = date.today().isoformat()
+        return [a for a in self.repo.cargar("alertas") if a["hora"].startswith(hoy)]
+
+    def bandera_por_viento(self, viento):
+        """Roja automática al 100 % del umbral (HU09). Devuelve el % del umbral."""
+        conf = self.repo.cargar_objeto("configuracion")
+        pct = viento / conf["umbral_viento_kmh"] * 100
+        if pct >= conf["pct_roja_auto"] and self.obtener_estado_playa()["bandera"] != "ROJA":
+            self.cambiar_bandera("ROJA", f"Viento al {pct:.0f} % del umbral", origen="REGLA_AUTOMATICA")
+        return pct
