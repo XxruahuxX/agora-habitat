@@ -86,7 +86,7 @@
     "tipo": "SOMBRILLA",
     "usuario_id": "u006",
     "dia": "2026-12-17",
-    "estado": "PENDIENTE",
+    "estado": "CANCELADA",
     "fecha_creacion": "2026-12-12T00:11:59",
     "sombrilla_id": "s04",
     "desde": "10:00",
@@ -126,5 +126,16 @@
     "hora_prevista": "10:00",
     "hora_real": null,
     "hora_salida": null
+  },
+  {
+    "id": "r012",
+    "tipo": "SOMBRILLA",
+    "usuario_id": "u006",
+    "dia": "2026-12-24",
+    "estado": "CONFIRMADA",
+    "fecha_creacion": "2026-12-14T12:24:55",
+    "sombrilla_id": "s01",
+    "desde": "10:00",
+    "hasta": "20:00"
   }
 ]

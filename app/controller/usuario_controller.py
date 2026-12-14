@@ -240,8 +240,140 @@ class UsuarioController:
 
                 usuario["estado"] = nuevo_estado
 
-                self.repositorio.guardar( "usuarios",usuario)
+                self.repositorio.guardar( "usuarios",usuarios)
 
                 return True
 
         return "USUARIO_NO_EXISTE"
+
+    def actualizar_perfil(
+        self,
+        usuario_id,
+        nombre,
+        apellidos,
+        correo,
+        telefono,
+        matricula
+    ):
+
+        usuarios = self.cargar_usuarios()
+
+        usuario_actual = None
+
+        for usuario in usuarios:
+
+            if usuario["id"] == usuario_id:
+                usuario_actual = usuario
+                break
+
+        if usuario_actual is None:
+            return "USUARIO_NO_EXISTE"
+
+        if usuario_actual["estado"] != "ACTIVO":
+            return "USUARIO_BLOQUEADO"
+
+        # LIMPIAR DATOS
+
+        nombre = nombre.strip()
+        apellidos = apellidos.strip()
+        correo = correo.strip().lower()
+        telefono = telefono.strip()
+        matricula = (matricula or "").strip().upper()
+
+        # VALIDACIONES
+
+        if not nombre or not apellidos or not correo:
+            return "DATOS_INCOMPLETOS"
+
+        if not self.validar_telefono(telefono):
+            return "TELEFONO_INVALIDO"
+
+        if (
+            correo.count("@") != 1
+            or "." not in correo.split("@")[-1]
+            or any(c.isspace() for c in correo)
+        ):
+            return "CORREO_INVALIDO"
+
+        # COMPROBAR CORREO DUPLICADO
+
+        for usuario in usuarios:
+
+            if usuario["id"] != usuario_id:
+
+                if usuario["correo"].lower() == correo:
+                    return "CORREO_EXISTENTE"
+
+        # ACTUALIZAR DATOS
+
+        usuario_actual["nombre"] = nombre
+        usuario_actual["apellidos"] = apellidos
+        usuario_actual["correo"] = correo
+        usuario_actual["telefono"] = telefono
+        usuario_actual["matricula"] = matricula
+
+        # GUARDAR CAMBIOS
+
+        self.repositorio.guardar(
+            "usuarios",
+            usuarios
+        )
+
+        return usuario_actual.copy()
+
+    def cambiar_contrasena(
+        self,
+        usuario_id,
+        contrasena_actual,
+        nueva_contrasena,
+        repetir_contrasena
+    ):
+
+        usuarios = self.cargar_usuarios()
+
+        usuario_actual = None
+
+        for usuario in usuarios:
+
+            if usuario["id"] == usuario_id:
+                usuario_actual = usuario
+                break
+
+        if usuario_actual is None:
+            return "USUARIO_NO_EXISTE"
+
+        if usuario_actual["estado"] != "ACTIVO":
+            return "USUARIO_BLOQUEADO"
+
+        # COMPROBAR CONTRASEÑA ACTUAL
+
+        hash_actual = hashlib.sha256(
+            contrasena_actual.encode()
+        ).hexdigest()
+
+        if usuario_actual["contrasena_hash"] != hash_actual:
+            return "CONTRASENA_INCORRECTA"
+
+        # COMPROBAR NUEVA CONTRASEÑA
+
+        if len(nueva_contrasena) < 8:
+            return "CONTRASENA_CORTA"
+
+        if nueva_contrasena != repetir_contrasena:
+            return "CONTRASENAS_NO_COINCIDEN"
+
+        if contrasena_actual == nueva_contrasena:
+            return "MISMA_CONTRASENA"
+
+        # GUARDAR NUEVA CONTRASEÑA
+
+        usuario_actual["contrasena_hash"] = hashlib.sha256(
+            nueva_contrasena.encode()
+        ).hexdigest()
+
+        self.repositorio.guardar(
+            "usuarios",
+            usuarios
+        )
+
+        return True

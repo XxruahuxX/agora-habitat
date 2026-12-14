@@ -97,6 +97,16 @@ class ReservaController:
         if dia is None:
             dia = date.today().isoformat()
 
+          # VALIDAR FECHA DE RESERVA
+        try:
+            fecha_reserva = date.fromisoformat(dia)
+
+        except (ValueError, TypeError):
+            return False
+
+        if fecha_reserva < date.today():
+            return False
+
         if not self._existe_usuario(usuario_id):
             raise ValueError(f"El usuario {usuario_id} no existe")
 
