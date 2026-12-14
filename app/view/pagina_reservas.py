@@ -24,7 +24,7 @@ class PaginaReservas(QWidget):
         self.setObjectName("paginaReservas")
 
         self.lista_reservas = []
-        self.filtro_actual = "Todas"
+        self.filtro_actual = "Activas"
 
         # LAYOUT PRINCIPAL
 
@@ -66,7 +66,6 @@ class PaginaReservas(QWidget):
 
         self.filtro = QComboBox()
         self.filtro.addItems([
-            "Todas",
             "Activas",
             "Historial"
         ])

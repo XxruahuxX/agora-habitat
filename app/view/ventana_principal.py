@@ -154,6 +154,10 @@ class VentanaPrincipal(QWidget):
         # NAVEGACION USUARIO
 
         self.usuario.boton_perfil.clicked.connect(self.ir_perfil)
+        # EDITAR PERFIL
+        self.perfil.boton_guardar.clicked.connect(self.guardar_cambios_perfil)
+    
+        self.perfil.boton_guardar_contrasena.clicked.connect(self.guardar_nueva_contrasena)
         self.perfil.boton_volver.clicked.connect(
             self.volver_dashboard_usuario
         )
@@ -504,6 +508,155 @@ class VentanaPrincipal(QWidget):
         self.paginas.setCurrentWidget(self.perfil)
         self.marcar_menu("perfil")
 
+
+    # GUARDAR CAMBIOS DEL PERFIL
+    def guardar_cambios_perfil(self):
+
+        if self.usuario_actual is None:
+            return
+
+        resultado = self.usuario_controller.actualizar_perfil(
+            self.usuario_actual["id"],
+            self.perfil.nombre.text(),
+            self.perfil.apellidos.text(),
+            self.perfil.correo.text(),
+            self.perfil.telefono.text(),
+            self.perfil.matricula.text()
+        )
+
+        # CAMBIOS GUARDADOS
+
+        if isinstance(resultado, dict):
+
+            # ACTUALIZAR USUARIO EN SESION
+
+            self.usuario_actual = resultado
+
+            # ACTUALIZAR DATOS DEL PERFIL
+
+            self.perfil.actualizar_usuario(resultado)
+
+            # ACTUALIZAR BIENVENIDA DEL DASHBOARD
+
+            self.usuario.actualizar_usuario(resultado)
+
+            # NOTIFICACION
+
+            self.mostrar_exito(
+                "Los datos de tu perfil se han actualizado correctamente."
+            )
+
+        elif resultado == "DATOS_INCOMPLETOS":
+
+            self.mostrar_advertencia(
+                "Completa los campos obligatorios."
+            )
+
+        elif resultado == "TELEFONO_INVALIDO":
+
+            self.mostrar_error(
+                "El teléfono debe contener 9 números."
+            )
+
+        elif resultado == "CORREO_INVALIDO":
+
+            self.mostrar_error(
+                "Introduce un correo electrónico válido."
+            )
+
+        elif resultado == "CORREO_EXISTENTE":
+
+            self.mostrar_error(
+                "Ya existe otra cuenta con ese correo electrónico."
+            )
+
+        elif resultado == "USUARIO_BLOQUEADO":
+
+            self.mostrar_error(
+                "Tu cuenta está bloqueada y no puedes modificarla."
+            )
+
+        elif resultado == "USUARIO_NO_EXISTE":
+
+            self.mostrar_error(
+                "No se ha encontrado tu cuenta."
+            )
+
+        else:
+
+            self.mostrar_error(
+                "No se han podido guardar los cambios."
+            )
+
+
+    # CAMBIAR CONTRASEÑA
+    def guardar_nueva_contrasena(self):
+
+        if self.usuario_actual is None:
+            return
+
+        resultado = self.usuario_controller.cambiar_contrasena(
+            self.usuario_actual["id"],
+            self.perfil.contrasena_actual.text(),
+            self.perfil.nueva_contrasena.text(),
+            self.perfil.repetir_contrasena.text()
+        )
+
+        # CONTRASEÑA ACTUALIZADA
+
+        if resultado is True:
+
+            # CERRAR FORMULARIO Y LIMPIAR CONTRASEÑAS
+
+            self.perfil.ocultar_cambio_contrasena()
+
+            # NOTIFICACION
+
+            self.mostrar_exito(
+                "Tu contraseña se ha actualizado correctamente."
+            )
+
+        elif resultado == "CONTRASENA_INCORRECTA":
+
+            self.mostrar_error(
+                "La contraseña actual es incorrecta."
+            )
+
+        elif resultado == "CONTRASENA_CORTA":
+
+            self.mostrar_advertencia(
+                "La nueva contraseña debe tener al menos 8 caracteres."
+            )
+
+        elif resultado == "CONTRASENAS_NO_COINCIDEN":
+
+            self.mostrar_error(
+                "Las nuevas contraseñas no coinciden."
+            )
+
+        elif resultado == "MISMA_CONTRASENA":
+
+            self.mostrar_advertencia(
+                "La nueva contraseña debe ser diferente de la actual."
+            )
+
+        elif resultado == "USUARIO_BLOQUEADO":
+
+            self.mostrar_error(
+                "Tu cuenta está bloqueada."
+            )
+
+        elif resultado == "USUARIO_NO_EXISTE":
+
+            self.mostrar_error(
+                "No se ha encontrado tu cuenta."
+            )
+
+        else:
+
+            self.mostrar_error(
+                "No se ha podido actualizar la contraseña."
+            )
     def ir_reservas(self):
 
         if self.usuario_actual is None:
@@ -1250,7 +1403,7 @@ class VentanaPrincipal(QWidget):
 
         sombrillas = self.repo.cargar("sombrillas")
 
-        disponibles = []
+        sombrillas_mapa = []
 
         for sombrilla in sombrillas:
 
@@ -1259,16 +1412,30 @@ class VentanaPrincipal(QWidget):
                 dia
             )
 
-            if dia == QDate.currentDate().toString("yyyy-MM-dd"):
+            cerrada_hoy = (
+                dia == QDate.currentDate().toString("yyyy-MM-dd")
+                and sombrilla["estado"] == "CERRADA"
+            )
 
-                if sombrilla["estado"] == "CERRADA":
-                    disponible = False
+            if cerrada_hoy:
 
-            if disponible:
-                disponibles.append(sombrilla)
+                estado_visual = "CERRADA"
+
+            elif not disponible:
+
+                estado_visual = "RESERVADA"
+
+            else:
+
+                estado_visual = "LIBRE"
+
+            datos = sombrilla.copy()
+            datos["estado_visual"] = estado_visual
+
+            sombrillas_mapa.append(datos)
 
         self.reserva_sombrilla.actualizar_sombrillas(
-            disponibles
+            sombrillas_mapa
         )
 
     def confirmar_reserva_sombrilla(self):
@@ -1276,13 +1443,14 @@ class VentanaPrincipal(QWidget):
         if self.usuario_actual is None:
             return
 
-        sombrilla_id = self.reserva_sombrilla.sombrilla.currentData()
+        sombrilla_id = (
+            self.reserva_sombrilla.obtener_sombrilla_seleccionada()
+        )
 
         if sombrilla_id is None:
 
-            self.notificacion_visual.mostrar(
-                "No hay sombrillas disponibles para la fecha seleccionada.",
-                "advertencia"
+            self.mostrar_advertencia(
+                "Selecciona una sombrilla disponible."
             )
 
             return
@@ -1304,19 +1472,20 @@ class VentanaPrincipal(QWidget):
             )
 
             self.usuario.actualizar_reservas(reservas)
+            self.reservas.actualizar_reservas(reservas)
 
             self.volver_dashboard_usuario()
 
-            self.notificacion_visual.mostrar(
-            "La sombrilla se ha reservado correctamente.",
-            "exito"
-           )
+            self.mostrar_exito(
+                f"La sombrilla {sombrilla_id.upper()} "
+                "se ha reservado correctamente."
+            )
 
         else:
 
-            self.notificacion_visual.mostrar(
-                "La sombrilla ya está reservada para ese día.",
-                "error"
+            self.mostrar_error(
+                "La sombrilla ya no está disponible "
+                "para la fecha seleccionada."
             )
 
             self.actualizar_sombrillas_disponibles()
