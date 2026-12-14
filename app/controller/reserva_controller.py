@@ -1,3 +1,4 @@
+import re
 from datetime import date, datetime
 from app.model.repositorio_json import RepositorioJSON
 
@@ -96,6 +97,16 @@ class ReservaController:
         if dia is None:
             dia = date.today().isoformat()
 
+          # VALIDAR FECHA DE RESERVA
+        try:
+            fecha_reserva = date.fromisoformat(dia)
+
+        except (ValueError, TypeError):
+            return False
+
+        if fecha_reserva < date.today():
+            return False
+
         if not self._existe_usuario(usuario_id):
             raise ValueError(f"El usuario {usuario_id} no existe")
 
@@ -137,6 +148,130 @@ class ReservaController:
         reservas.append(nueva_reserva)
 
         self.repo.guardar("reservas",reservas)
+
+        return True
+
+        # RESERVAR APARCAMIENTO
+
+    def plaza_disponible(self, plaza_id, dia=None):
+
+        if dia is None:
+            dia = date.today().isoformat()
+
+        plazas = self.repo.cargar("plazas")
+
+        plaza = None
+
+        for p in plazas:
+
+            if p["id"] == plaza_id:
+                plaza = p
+
+        if plaza is None:
+            return False
+
+        reservas = self.repo.cargar("reservas")
+
+        for reserva in reservas:
+
+            if (
+                reserva["tipo"] == "APARCAMIENTO"
+                and reserva.get("plaza_id") == plaza_id
+                and reserva["dia"] == dia
+                and reserva["estado"] in ("CONFIRMADA", "PENDIENTE")
+            ):
+                return False
+
+        # Para hoy tambien cuenta el estado real de la plaza (OCUPADA...)
+
+        if dia == date.today().isoformat():
+
+            if plaza["estado"] != "LIBRE":
+                return False
+
+        return True
+
+    def plazas_disponibles(self, dia=None):
+
+        plazas = self.repo.cargar("plazas")
+
+        return [
+            p for p in plazas
+            if self.plaza_disponible(p["id"], dia)
+        ]
+
+    def reservar_aparcamiento(self, usuario_id, plaza_id, matricula, dia=None, hora_llegada=None):
+
+        if dia is None:
+            dia = date.today().isoformat()
+
+        if not self._existe_usuario(usuario_id):
+            return "USUARIO_NO_EXISTE"
+
+        try:
+            fecha_reserva = date.fromisoformat(dia)
+
+        except (ValueError, TypeError):
+            return "DATOS_INVALIDOS"
+
+        if fecha_reserva < date.today():
+            return "FECHA_INVALIDA"
+
+        matricula = (matricula or "").upper().replace(" ", "").replace("-", "")
+
+        if not re.fullmatch(r"\d{4}[A-Z]{3}", matricula):
+            return "MATRICULA_INVALIDA"
+
+        plazas = self.repo.cargar("plazas")
+
+        if not any(p["id"] == plaza_id for p in plazas):
+            return "PLAZA_NO_EXISTE"
+
+        reservas = self.repo.cargar("reservas")
+
+        for reserva in reservas:
+
+            if (
+                reserva["tipo"] == "APARCAMIENTO"
+                and reserva["usuario_id"] == usuario_id
+                and reserva["dia"] == dia
+                and reserva["estado"] in ("CONFIRMADA", "PENDIENTE")
+            ):
+                return "RESERVA_DUPLICADA"
+
+        if not self.plaza_disponible(plaza_id, dia):
+            return "PLAZA_NO_DISPONIBLE"
+
+        nueva_reserva = {
+            "id": self.repo.siguiente_id("r"),
+            "tipo": "APARCAMIENTO",
+            "usuario_id": usuario_id,
+            "dia": dia,
+            "estado": "CONFIRMADA",
+            "fecha_creacion": datetime.now().isoformat(
+                timespec="seconds"
+            ),
+            "plaza_id": plaza_id,
+            "matricula": matricula,
+            "hora_llegada": hora_llegada,
+            "hora_entrada": None,
+            "hora_salida": None
+        }
+
+        reservas.append(nueva_reserva)
+
+        self.repo.guardar("reservas", reservas)
+
+        # Si es para hoy, la plaza pasa a RESERVADA (el dashboard cuenta por estado)
+
+        if dia == date.today().isoformat():
+
+            for plaza in plazas:
+
+                if plaza["id"] == plaza_id:
+                    plaza["estado"] = "RESERVADA"
+
+            self.repo.guardar("plazas", plazas)
 
         return True
 

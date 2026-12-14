@@ -2,8 +2,10 @@ from PyQt6.QtWidgets import (
     QWidget,
     QLabel,
     QPushButton,
+    QLineEdit,
     QVBoxLayout,
     QHBoxLayout,
+    QFormLayout,
     QFrame,
     QScrollArea,
     QSizePolicy
@@ -19,12 +21,16 @@ class PaginaPerfil(QWidget):
 
         self.setObjectName("paginaPerfil")
 
+        # GUARDAR DATOS ORIGINALES
+
+        self.datos_usuario = {}
+
         # LAYOUT PRINCIPAL
 
         layout_principal = QVBoxLayout(self)
         layout_principal.setContentsMargins(0, 0, 0, 0)
 
-        # AREA DESPLAZABLE
+        # SCROLL
 
         self.scroll = QScrollArea()
         self.scroll.setWidgetResizable(True)
@@ -34,8 +40,6 @@ class PaginaPerfil(QWidget):
             Qt.ScrollBarPolicy.ScrollBarAlwaysOff
         )
 
-        # CONTENEDOR
-
         self.contenedor = QWidget()
         self.contenedor.setObjectName("contenedorPerfil")
 
@@ -43,13 +47,13 @@ class PaginaPerfil(QWidget):
         layout.setContentsMargins(25, 30, 25, 30)
         layout.setSpacing(20)
 
-        # TITULO
+        # CABECERA
 
         self.titulo = QLabel("Mi perfil")
         self.titulo.setObjectName("tituloPagina")
 
         descripcion = QLabel(
-            "Consulta la información asociada a tu cuenta."
+            "Consulta y administra la información de tu cuenta."
         )
         descripcion.setObjectName("descripcionPagina")
         descripcion.setWordWrap(True)
@@ -57,7 +61,7 @@ class PaginaPerfil(QWidget):
         layout.addWidget(self.titulo)
         layout.addWidget(descripcion)
 
-        # PANEL CENTRAL
+        # PANEL PRINCIPAL
 
         self.panel = QFrame()
         self.panel.setObjectName("panelPerfil")
@@ -69,52 +73,211 @@ class PaginaPerfil(QWidget):
 
         layout_panel = QVBoxLayout(self.panel)
         layout_panel.setContentsMargins(30, 30, 30, 30)
-        layout_panel.setSpacing(15)
+        layout_panel.setSpacing(18)
 
-        # TITULO DEL PANEL
+        titulo_datos = QLabel("Información personal")
+        titulo_datos.setObjectName("tituloPanel")
 
-        titulo_panel = QLabel("Información personal")
-        titulo_panel.setObjectName("tituloPanel")
+        layout_panel.addWidget(titulo_datos)
 
-        layout_panel.addWidget(titulo_panel)
+        # FORMULARIO
 
-        # DATOS PERSONALES
+        formulario = QFormLayout()
+        formulario.setSpacing(15)
 
-        self.nombre = QLabel("Nombre: -")
-        self.apellidos = QLabel("Apellidos: -")
-        self.dni = QLabel("DNI: -")
-        self.correo = QLabel("Correo: -")
-        self.telefono = QLabel("Teléfono: -")
-        self.matricula = QLabel("Matrícula: -")
+        self.nombre = QLineEdit()
+        self.apellidos = QLineEdit()
+        self.dni = QLineEdit()
+        self.correo = QLineEdit()
+        self.telefono = QLineEdit()
+        self.matricula = QLineEdit()
+        # TEXTO CUANDO NO HAY MATRICULA
+        self.matricula.setPlaceholderText("Sin matrícula registrada")
 
-        datos = [
+        self.dni.setReadOnly(True)
+
+        self.campos_perfil = [
             self.nombre,
             self.apellidos,
-            self.dni,
             self.correo,
             self.telefono,
             self.matricula
         ]
 
-        for dato in datos:
+        for campo in self.campos_perfil:
+            campo.setMinimumHeight(45)
+            campo.setReadOnly(True)
 
-            dato.setObjectName("datoPerfil")
-            dato.setWordWrap(True)
+        self.dni.setMinimumHeight(45)
 
-            layout_panel.addWidget(dato)
+        # ETIQUETAS DEL FORMULARIO
 
-        # BOTONES
+        etiquetas = [
+            ("Nombre:", self.nombre),
+            ("Apellidos:", self.apellidos),
+            ("DNI:", self.dni),
+            ("Correo electrónico:", self.correo),
+            ("Teléfono:", self.telefono),
+            ("Matrícula:", self.matricula)
+        ]
 
-        botones = QHBoxLayout()
-        botones.addStretch()
+        for texto, campo in etiquetas:
 
-        self.boton_volver = QPushButton("Volver")
+            etiqueta = QLabel(texto)
+            etiqueta.setObjectName("labelCampo")
+
+            formulario.addRow(etiqueta, campo)
+
+        layout_panel.addLayout(formulario)
+
+        # BOTONES DE EDICION
+
+        botones_edicion = QHBoxLayout()
+        botones_edicion.addStretch()
+
+        self.boton_editar = QPushButton("Editar perfil")
+        self.boton_editar.setObjectName("botonPrincipal")
+
+        self.boton_guardar = QPushButton("Guardar cambios")
+        self.boton_guardar.setObjectName("botonPrincipal")
+
+        self.boton_cancelar = QPushButton("Cancelar")
+        self.boton_cancelar.setObjectName("botonSecundario")
+
+        self.boton_guardar.hide()
+        self.boton_cancelar.hide()
+
+        botones_edicion.addWidget(self.boton_cancelar)
+        botones_edicion.addWidget(self.boton_editar)
+        botones_edicion.addWidget(self.boton_guardar)
+
+        layout_panel.addLayout(botones_edicion)
+
+        # SEPARADOR
+
+        separador = QFrame()
+        separador.setFrameShape(QFrame.Shape.HLine)
+        separador.setObjectName("separador")
+
+        layout_panel.addWidget(separador)
+
+        # SEGURIDAD
+
+        titulo_seguridad = QLabel("Seguridad de la cuenta")
+        titulo_seguridad.setObjectName("tituloPanel")
+
+        layout_panel.addWidget(titulo_seguridad)
+
+        descripcion_seguridad = QLabel(
+            "Actualiza tu contraseña para mantener "
+            "tu cuenta protegida."
+        )
+
+        descripcion_seguridad.setObjectName("descripcionPagina")
+        descripcion_seguridad.setWordWrap(True)
+
+        layout_panel.addWidget(descripcion_seguridad)
+
+        self.boton_cambiar_contrasena = QPushButton(
+            "Cambiar contraseña"
+        )
+
+        self.boton_cambiar_contrasena.setObjectName(
+            "botonSecundario"
+        )
+
+        layout_panel.addWidget(
+            self.boton_cambiar_contrasena,
+            alignment=Qt.AlignmentFlag.AlignLeft
+        )
+
+        # FORMULARIO CONTRASEÑA
+
+        self.panel_contrasena = QWidget()
+
+        layout_contrasena = QVBoxLayout(
+            self.panel_contrasena
+        )
+
+        layout_contrasena.setContentsMargins(0, 10, 0, 0)
+        layout_contrasena.setSpacing(12)
+
+        self.contrasena_actual = QLineEdit()
+        self.nueva_contrasena = QLineEdit()
+        self.repetir_contrasena = QLineEdit()
+
+        for campo in [
+            self.contrasena_actual,
+            self.nueva_contrasena,
+            self.repetir_contrasena
+        ]:
+
+            campo.setEchoMode(
+                QLineEdit.EchoMode.Password
+            )
+
+            campo.setMinimumHeight(45)
+
+        self.contrasena_actual.setPlaceholderText(
+            "Contraseña actual"
+        )
+
+        self.nueva_contrasena.setPlaceholderText(
+            "Nueva contraseña"
+        )
+
+        self.repetir_contrasena.setPlaceholderText(
+            "Repite la nueva contraseña"
+        )
+
+        layout_contrasena.addWidget(self.contrasena_actual)
+        layout_contrasena.addWidget(self.nueva_contrasena)
+        layout_contrasena.addWidget(self.repetir_contrasena)
+
+        botones_contrasena = QHBoxLayout()
+        botones_contrasena.addStretch()
+
+        self.boton_cancelar_contrasena = QPushButton(
+            "Cancelar"
+        )
+
+        self.boton_cancelar_contrasena.setObjectName(
+            "botonSecundario"
+        )
+
+        self.boton_guardar_contrasena = QPushButton(
+            "Actualizar contraseña"
+        )
+
+        self.boton_guardar_contrasena.setObjectName(
+            "botonPrincipal"
+        )
+
+        botones_contrasena.addWidget(
+            self.boton_cancelar_contrasena
+        )
+
+        botones_contrasena.addWidget(
+            self.boton_guardar_contrasena
+        )
+
+        layout_contrasena.addLayout(botones_contrasena)
+
+        self.panel_contrasena.hide()
+
+        layout_panel.addWidget(self.panel_contrasena)
+
+        # VOLVER
+
+        botones_finales = QHBoxLayout()
+        botones_finales.addStretch()
+
+        self.boton_volver = QPushButton("Volver al inicio")
         self.boton_volver.setObjectName("botonSecundario")
-        self.boton_volver.setMinimumHeight(45)
 
-        botones.addWidget(self.boton_volver)
+        botones_finales.addWidget(self.boton_volver)
 
-        layout_panel.addLayout(botones)
+        layout_panel.addLayout(botones_finales)
 
         # AÑADIR PANEL
 
@@ -127,6 +290,24 @@ class PaginaPerfil(QWidget):
 
         self.scroll.setWidget(self.contenedor)
         layout_principal.addWidget(self.scroll)
+
+        # CONEXIONES VISUALES
+
+        self.boton_editar.clicked.connect(
+            self.activar_edicion
+        )
+
+        self.boton_cancelar.clicked.connect(
+            self.cancelar_edicion
+        )
+
+        self.boton_cambiar_contrasena.clicked.connect(
+            self.mostrar_cambio_contrasena
+        )
+
+        self.boton_cancelar_contrasena.clicked.connect(
+            self.ocultar_cambio_contrasena
+        )
 
         # ESTILOS
 
@@ -142,6 +323,12 @@ class PaginaPerfil(QWidget):
                 border: none;
             }
 
+            QFrame#panelPerfil {
+                background-color: #FFFFFF;
+                border: 1px solid #E5DDD0;
+                border-radius: 16px;
+            }
+
             QLabel#tituloPagina {
                 color: #08769B;
                 font-size: 28px;
@@ -155,12 +342,6 @@ class PaginaPerfil(QWidget):
                 background: transparent;
             }
 
-            QFrame#panelPerfil {
-                background-color: #FFFFFF;
-                border: 1px solid #E5DDD0;
-                border-radius: 16px;
-            }
-
             QLabel#tituloPanel {
                 color: #0B2A43;
                 font-size: 20px;
@@ -168,12 +349,41 @@ class PaginaPerfil(QWidget):
                 background: transparent;
             }
 
-            QLabel#datoPerfil {
-                color: #34495E;
-                font-size: 15px;
-                background: transparent;
+            QLineEdit {
+                background-color: #FFFFFF;
+                color: #0B2A43;
+                border: 1px solid #D8D2C7;
+                border-radius: 8px;
                 padding: 10px;
-                border-bottom: 1px solid #E5DDD0;
+                font-size: 14px;
+            }
+
+            QLineEdit:read-only {
+                background-color: #F5F7F8;
+                color: #34495E;
+            }
+
+            QLineEdit:focus {
+                border: 2px solid #2FB8B0;
+            }
+
+            QFrame#separador {
+                background-color: #E5DDD0;
+                border: none;
+                max-height: 1px;
+            }
+
+            QPushButton#botonPrincipal {
+                background-color: #08769B;
+                color: #FFFFFF;
+                border: none;
+                border-radius: 10px;
+                padding: 12px 20px;
+                font-weight: bold;
+            }
+
+            QPushButton#botonPrincipal:hover {
+                background-color: #065F7D;
             }
 
             QPushButton#botonSecundario {
@@ -182,24 +392,28 @@ class PaginaPerfil(QWidget):
                 border: 1px solid #08769B;
                 border-radius: 10px;
                 padding: 12px 20px;
-                font-size: 14px;
-                font-weight: bold;
             }
 
             QPushButton#botonSecundario:hover {
                 background-color: #E7F3F8;
+            }
+            QLabel#labelCampo {
+                color: #0B2A43;
+                font-size: 14px;
+                font-weight: bold;
+                background-color: transparent;
+                border: none;
             }
 
         """)
 
         self.actualizar_tamano_panel()
 
-    # ADAPTAR PANEL A LA VENTANA
+    # ADAPTAR TAMAÑO
 
     def resizeEvent(self, event):
 
         super().resizeEvent(event)
-
         self.actualizar_tamano_panel()
 
     def actualizar_tamano_panel(self):
@@ -215,34 +429,70 @@ class PaginaPerfil(QWidget):
         else:
             nuevo_ancho = ancho - 70
 
-        nuevo_ancho = max(1, nuevo_ancho)
+        self.panel.setFixedWidth(
+            max(1, nuevo_ancho)
+        )
 
-        self.panel.setFixedWidth(nuevo_ancho)
-
-    # ACTUALIZAR DATOS DEL USUARIO
+    # ACTUALIZAR USUARIO
 
     def actualizar_usuario(self, usuario):
 
-        self.nombre.setText(
-            f"Nombre: {usuario['nombre']}"
-        )
+        self.datos_usuario = usuario.copy()
 
-        self.apellidos.setText(
-            f"Apellidos: {usuario['apellidos']}"
-        )
-
-        self.dni.setText(
-            f"DNI: {usuario['dni']}"
-        )
-
-        self.correo.setText(
-            f"Correo: {usuario['correo']}"
-        )
-
-        self.telefono.setText(
-            f"Teléfono: {usuario['telefono']}"
-        )
-
+        self.nombre.setText(usuario.get("nombre", ""))
+        self.apellidos.setText(usuario.get("apellidos", ""))
+        self.dni.setText(usuario.get("dni", ""))
+        self.correo.setText(usuario.get("correo", ""))
+        self.telefono.setText(usuario.get("telefono", ""))
         self.matricula.setText(
-            f"Matrícula: {usuario['matricula']}"
+            usuario.get("matricula") or ""
         )
+
+        self.cancelar_edicion()
+        self.ocultar_cambio_contrasena()
+
+    # EDITAR PERFIL
+
+
+    def activar_edicion(self):
+
+        for campo in self.campos_perfil:
+            campo.setReadOnly(False)
+
+        self.boton_editar.hide()
+        self.boton_guardar.show()
+        self.boton_cancelar.show()
+
+    def cancelar_edicion(self):
+
+        usuario = self.datos_usuario
+
+        self.nombre.setText(usuario.get("nombre", ""))
+        self.apellidos.setText(usuario.get("apellidos", ""))
+        self.correo.setText(usuario.get("correo", ""))
+        self.telefono.setText(usuario.get("telefono", ""))
+        self.matricula.setText(
+            usuario.get("matricula") or ""
+        )
+
+        for campo in self.campos_perfil:
+            campo.setReadOnly(True)
+
+        self.boton_guardar.hide()
+        self.boton_cancelar.hide()
+        self.boton_editar.show()
+
+    # CONTRASEÑA
+    def mostrar_cambio_contrasena(self):
+
+        self.panel_contrasena.show()
+        self.boton_cambiar_contrasena.hide()
+
+    def ocultar_cambio_contrasena(self):
+
+        self.contrasena_actual.clear()
+        self.nueva_contrasena.clear()
+        self.repetir_contrasena.clear()
+
+        self.panel_contrasena.hide()
+        self.boton_cambiar_contrasena.show()

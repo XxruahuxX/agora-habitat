@@ -8,10 +8,12 @@ from PyQt6.QtWidgets import (
     QFrame,
     QTextEdit,
     QScrollArea,
-    QSizePolicy
+    QSizePolicy,
+    QLayout
 )
 
 from PyQt6.QtCore import Qt
+from datetime import date
 
 
 class PaginaUsuario(QWidget):
@@ -92,6 +94,44 @@ class PaginaUsuario(QWidget):
                 font-size: 14px;
                 padding: 5px;
             }
+            QWidget#contenedorProximasReservas {
+                background-color: transparent;
+            }
+
+            QFrame#tarjetaProximaReserva {
+                background-color: #FFFFFF;
+                border: 1px solid #E5DDD0;
+                border-radius: 14px;
+            }
+
+            QLabel#tipoProximaReserva {
+                color: #08769B;
+                font-size: 17px;
+                font-weight: bold;
+                background: transparent;
+            }
+
+            QLabel#datoProximaReserva {
+                color: #34495E;
+                font-size: 14px;
+                background: transparent;
+            }
+
+            QLabel#estadoProximaReserva {
+                font-size: 12px;
+                font-weight: bold;
+                border-radius: 8px;
+                padding: 7px 10px;
+            }
+
+            QLabel#sinProximasReservas {
+                background-color: #FFFFFF;
+                color: #607D8B;
+                border: 1px solid #E5DDD0;
+                border-radius: 14px;
+                padding: 25px;
+                font-size: 15px;
+            }
         """)
 
         # LAYOUT PRINCIPAL
@@ -170,9 +210,7 @@ class PaginaUsuario(QWidget):
         self.grid_tarjetas.setColumnStretch(0, 1)
         self.grid_tarjetas.setColumnStretch(1, 1)
 
-        # ==================================================
         # TARJETA ESTADO DE LA PLAYA
-        # ==================================================
 
         tarjeta_playa = QFrame()
         tarjeta_playa.setObjectName("tarjeta")
@@ -202,9 +240,7 @@ class PaginaUsuario(QWidget):
 
         layout_playa.addStretch()
 
-        # ==================================================
         # TARJETA SOMBRILLAS
-        # ==================================================
 
         tarjeta_sombrillas = QFrame()
         tarjeta_sombrillas.setObjectName("tarjeta")
@@ -232,9 +268,7 @@ class PaginaUsuario(QWidget):
 
         layout_sombrillas.addStretch()
 
-        # ==================================================
         # TARJETA APARCAMIENTO
-        # ==================================================
 
         tarjeta_aparcamiento = QFrame()
         tarjeta_aparcamiento.setObjectName("tarjeta")
@@ -262,9 +296,7 @@ class PaginaUsuario(QWidget):
 
         layout_aparcamiento.addStretch()
 
-        # ==================================================
         # TARJETA FAROLAS
-        # ==================================================
 
         tarjeta_farolas = QFrame()
         tarjeta_farolas.setObjectName("tarjeta")
@@ -311,43 +343,40 @@ class PaginaUsuario(QWidget):
 
         layout.addLayout(self.grid_tarjetas)
 
-        # ==================================================
-        # SECCION MIS RESERVAS
-        # ==================================================
+
+        # MIS PROXIMAS RESERVAS
+
+        cabecera_reservas = QHBoxLayout()
 
         titulo_reservas = QLabel("Mis próximas reservas")
         titulo_reservas.setObjectName("tituloSeccion")
 
-        layout.addWidget(titulo_reservas)
+        cabecera_reservas.addWidget(titulo_reservas)
+        cabecera_reservas.addStretch()
 
-        tarjeta_reservas = QFrame()
-        tarjeta_reservas.setObjectName("tarjeta")
+        # CONTENEDOR DE TARJETAS
 
-        layout_reservas = QVBoxLayout(tarjeta_reservas)
-        layout_reservas.setContentsMargins(20, 15, 20, 15)
-
-        self.lista_reservas = QTextEdit()
-        self.lista_reservas.setObjectName("listaReservas")
-        self.lista_reservas.setReadOnly(True)
-
-        self.lista_reservas.setPlaceholderText(
-            "Todavía no tienes reservas."
+        self.contenedor_reservas = QWidget()
+        self.contenedor_reservas.setObjectName(
+            "contenedorProximasReservas"
         )
 
-        self.lista_reservas.setMinimumHeight(140)
+        self.layout_reservas = QGridLayout(
+            self.contenedor_reservas
+             )
 
-        layout_reservas.addWidget(self.lista_reservas)
+        self.layout_reservas.setContentsMargins(0, 0, 0, 0)
+        self.layout_reservas.setSpacing(15)
 
-        layout.addWidget(tarjeta_reservas)
+        layout.addLayout(cabecera_reservas)
+        layout.addWidget(self.contenedor_reservas)
+
+        # GUARDAR RESERVAS PARA REORGANIZARLAS
+        self.proximas_reservas = []
+        self.disposicion_reservas = "horizontal"
 
         layout.addStretch()
 
-        # ==================================================
-        # BOTONES ANTIGUOS OCULTOS
-        # ==================================================
-
-        # Se conservan porque VentanaPrincipal
-        # sigue utilizando sus conexiones.
 
         self.boton_reservas = QPushButton("Mis Reservas")
         self.boton_acceso = QPushButton("Reservar Acceso a la Playa")
@@ -376,9 +405,8 @@ class PaginaUsuario(QWidget):
         scroll.setWidget(contenedor)
         layout_principal.addWidget(scroll)
 
-    # ==================================================
     # ACTUALIZAR USUARIO
-    # ==================================================
+
 
     def actualizar_usuario(self, usuario):
 
@@ -386,9 +414,8 @@ class PaginaUsuario(QWidget):
             f"Bienvenido, {usuario['nombre']}"
         )
 
-    # ==================================================
+
     # ACTUALIZAR ESTADO PLAYA
-    # ==================================================
 
     def actualizar_estado_playa(
         self,
@@ -414,9 +441,7 @@ class PaginaUsuario(QWidget):
             f"Luz: {luz} lux"
         )
 
-    # ==================================================
     # ACTUALIZAR SOMBRILLAS
-    # ==================================================
 
     def actualizar_sombrillas(
         self,
@@ -437,9 +462,7 @@ class PaginaUsuario(QWidget):
             f"Sombrillas cerradas: {cerradas}"
         )
 
-    # ==================================================
     # ACTUALIZAR APARCAMIENTO
-    # ==================================================
 
     def actualizar_plazas(
         self,
@@ -460,9 +483,7 @@ class PaginaUsuario(QWidget):
             f"Plazas reservadas: {reservadas}"
         )
 
-    # ==================================================
     # ACTUALIZAR FAROLAS
-    # ==================================================
 
     def actualizar_farolas(self, estado):
 
@@ -470,34 +491,216 @@ class PaginaUsuario(QWidget):
             f"Estado: {estado}"
         )
 
-    # ==================================================
     # ACTUALIZAR RESERVAS
+
+    # ==================================================
+    # ACTUALIZAR PROXIMAS RESERVAS
     # ==================================================
 
     def actualizar_reservas(self, reservas):
 
-        if not reservas:
+        hoy = date.today()
 
-            self.lista_reservas.setText(
-                "No tienes reservas."
-            )
-
-            return
-
-        texto = ""
+        proximas = []
 
         for reserva in reservas:
 
-            texto += f"ID: {reserva['id']}\n"
-            texto += f"Tipo: {reserva['tipo']}\n"
-            texto += f"Estado: {reserva['estado']}\n"
-            texto += f"Fecha: {reserva['dia']}\n\n"
+            estado = str(
+                reserva.get("estado", "")
+            ).upper()
 
-        self.lista_reservas.setText(texto)
+            if estado not in ("CONFIRMADA", "PENDIENTE"):
+                continue
 
-    # ==================================================
+            try:
+                fecha = date.fromisoformat(
+                    reserva["dia"]
+                )
+
+            except (ValueError, TypeError, KeyError):
+                continue
+
+            if fecha < hoy:
+                continue
+
+            proximas.append(reserva)
+
+        # ORDENAR POR FECHA
+
+        proximas.sort(
+            key=lambda r: r["dia"]
+        )
+
+        # MOSTRAR MAXIMO 3
+
+        self.proximas_reservas = proximas[:3]
+
+        self.mostrar_tarjetas_reservas()
+
+    # CREAR TARJETA INDIVIDUAL
+
+    def crear_tarjeta_reserva(self, reserva):
+
+        tarjeta = QFrame()
+        tarjeta.setObjectName("tarjetaProximaReserva")
+
+        tarjeta.setMinimumHeight(150)
+
+        layout = QVBoxLayout(tarjeta)
+        layout.setContentsMargins(20, 18, 20, 18)
+        layout.setSpacing(10)
+
+        tipo = reserva.get("tipo", "")
+        fecha = reserva.get("dia", "-")
+        estado = reserva.get("estado", "")
+
+        # TITULO
+
+        nombres = {
+            "ACCESO": "Acceso a la playa",
+            "SOMBRILLA": "Reserva de sombrilla",
+            "APARCAMIENTO": "Reserva de aparcamiento"
+        }
+
+        titulo = QLabel(
+            nombres.get(tipo, tipo.replace("_", " ").title())
+        )
+
+        titulo.setObjectName("tipoProximaReserva")
+        titulo.setWordWrap(True)
+
+        layout.addWidget(titulo)
+
+        # FECHA
+
+        fecha_texto = fecha
+
+        try:
+            fecha_objeto = date.fromisoformat(fecha)
+            fecha_texto = fecha_objeto.strftime("%d/%m/%Y")
+        except (ValueError, TypeError):
+            pass
+
+        label_fecha = QLabel(f"Fecha: {fecha_texto}")
+        label_fecha.setObjectName("datoProximaReserva")
+
+        layout.addWidget(label_fecha)
+
+        # INFORMACION ESPECIFICA
+
+        if tipo == "SOMBRILLA":
+
+            detalle = QLabel(
+                f"Sombrilla: {reserva.get('sombrilla_id', '-')}"
+            )
+
+            detalle.setObjectName("datoProximaReserva")
+            layout.addWidget(detalle)
+
+        elif tipo == "APARCAMIENTO":
+
+            detalle = QLabel(
+                f"Plaza: {reserva.get('plaza_id', '-')}"
+            )
+
+            detalle.setObjectName("datoProximaReserva")
+            layout.addWidget(detalle)
+
+        elif tipo == "ACCESO":
+
+            detalle = QLabel(
+                f"Personas: {reserva.get('personas', '-')}"
+            )
+
+            detalle.setObjectName("datoProximaReserva")
+            layout.addWidget(detalle)
+
+        layout.addStretch()
+
+        # ESTADO
+
+        label_estado = QLabel(estado)
+        label_estado.setObjectName("estadoProximaReserva")
+
+        if estado == "CONFIRMADA":
+
+            fondo = "#E3F5ED"
+            texto = "#237A57"
+
+        else:
+
+            fondo = "#FFF4DD"
+            texto = "#8A5A12"
+
+        label_estado.setStyleSheet(f"""
+            background-color: {fondo};
+            color: {texto};
+            border-radius: 8px;
+            padding: 7px 10px;
+            font-size: 12px;
+            font-weight: bold;
+        """)
+
+        layout.addWidget(
+            label_estado,
+            alignment=Qt.AlignmentFlag.AlignLeft
+        )
+
+        return tarjeta
+
+    # MOSTRAR TARJETAS
+    def mostrar_tarjetas_reservas(self):
+
+        while self.layout_reservas.count():
+
+            elemento = self.layout_reservas.takeAt(0)
+
+            widget = elemento.widget()
+
+            if widget is not None:
+                widget.deleteLater()
+
+        if not self.proximas_reservas:
+
+            mensaje = QLabel("No tienes próximas reservas.")
+            mensaje.setObjectName("sinProximasReservas")
+            mensaje.setAlignment(Qt.AlignmentFlag.AlignCenter)
+
+            self.layout_reservas.addWidget(mensaje, 0, 0)
+            return
+
+        columnas = 1 if self.width() < 850 else 3
+
+        for indice, reserva in enumerate(self.proximas_reservas):
+
+            tarjeta = self.crear_tarjeta_reserva(reserva)
+
+            fila = indice // columnas
+            columna = indice % columnas
+
+            self.layout_reservas.addWidget(
+                tarjeta,
+                fila,
+                columna
+            )
+
+        for columna in range(columnas):
+            self.layout_reservas.setColumnStretch(columna, 1)
+
+    def resizeEvent(self, event):
+
+        super().resizeEvent(event)
+
+        nueva_disposicion = (
+            "vertical" if self.width() < 850 else "horizontal"
+        )
+
+        if nueva_disposicion != self.disposicion_reservas:
+
+            self.disposicion_reservas = nueva_disposicion
+            self.mostrar_tarjetas_reservas()
+            
     # ACTUALIZAR NOTIFICACIONES
-    # ==================================================
 
     def actualizar_notificaciones(self, cantidad):
 

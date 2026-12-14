@@ -2,11 +2,14 @@ from PyQt6.QtWidgets import (
     QWidget,
     QLabel,
     QPushButton,
-    QTextEdit,
     QVBoxLayout,
     QHBoxLayout,
-    QFrame
+    QFrame,
+    QScrollArea
 )
+
+from PyQt6.QtCore import Qt
+from datetime import datetime
 
 
 class PaginaNotificaciones(QWidget):
@@ -16,62 +19,86 @@ class PaginaNotificaciones(QWidget):
 
         self.setObjectName("paginaNotificaciones")
 
-        layout = QVBoxLayout(self)
+        # LAYOUT PRINCIPAL
+
+        layout_principal = QVBoxLayout(self)
+        layout_principal.setContentsMargins(0, 0, 0, 0)
+
+        # SCROLL
+
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+
+        contenedor = QWidget()
+        contenedor.setObjectName("contenedorNotificaciones")
+
+        layout = QVBoxLayout(contenedor)
         layout.setContentsMargins(35, 30, 35, 30)
         layout.setSpacing(20)
 
-        # TITULO
+        # CABECERA
 
         self.titulo = QLabel("Mis notificaciones")
         self.titulo.setObjectName("tituloPagina")
 
         descripcion = QLabel(
-            "Consulta las alertas y avisos relacionados "
+            "Consulta los avisos y novedades relacionados "
             "con la playa y tus reservas."
         )
+
         descripcion.setObjectName("descripcionPagina")
         descripcion.setWordWrap(True)
 
         layout.addWidget(self.titulo)
         layout.addWidget(descripcion)
 
-        # PANEL
+        # CONTENEDOR DE TARJETAS
 
-        panel = QFrame()
-        panel.setObjectName("panelNotificaciones")
+        self.contenedor_tarjetas = QWidget()
+        self.contenedor_tarjetas.setObjectName(
+            "contenedorTarjetas"
+        )
 
-        layout_panel = QVBoxLayout(panel)
-        layout_panel.setContentsMargins(25, 25, 25, 25)
-        layout_panel.setSpacing(15)
+        self.layout_tarjetas = QVBoxLayout(
+            self.contenedor_tarjetas
+        )
 
-        titulo_panel = QLabel("Centro de notificaciones")
-        titulo_panel.setObjectName("tituloPanel")
+        self.layout_tarjetas.setContentsMargins(0, 0, 0, 0)
+        self.layout_tarjetas.setSpacing(15)
 
-        layout_panel.addWidget(titulo_panel)
+        layout.addWidget(self.contenedor_tarjetas)
 
-        self.notificaciones = QTextEdit()
-        self.notificaciones.setObjectName("textoNotificaciones")
-        self.notificaciones.setReadOnly(True)
-
-        layout_panel.addWidget(self.notificaciones)
+        layout.addStretch()
 
         # BOTON VOLVER
 
         botones = QHBoxLayout()
         botones.addStretch()
 
-        self.boton_volver = QPushButton("Volver")
-        self.boton_volver.setObjectName("botonSecundario")
+        self.boton_volver = QPushButton("Volver al inicio")
+        self.boton_volver.setObjectName("botonVolver")
 
         botones.addWidget(self.boton_volver)
 
-        layout_panel.addLayout(botones)
+        layout.addLayout(botones)
 
-        layout.addWidget(panel)
+        scroll.setWidget(contenedor)
+        layout_principal.addWidget(scroll)
+
+        # ESTILOS
 
         self.setStyleSheet("""
-            QWidget#paginaNotificaciones {
+
+            QWidget#paginaNotificaciones,
+            QWidget#contenedorNotificaciones,
+            QWidget#contenedorTarjetas {
                 background-color: #FBF8F1;
+            }
+
+            QScrollArea {
+                background-color: #FBF8F1;
+                border: none;
             }
 
             QLabel#tituloPagina {
@@ -87,57 +114,178 @@ class PaginaNotificaciones(QWidget):
                 background: transparent;
             }
 
-            QFrame#panelNotificaciones {
-                background-color: white;
+            QFrame#tarjetaNotificacion {
+                background-color: #FFFFFF;
                 border: 1px solid #E5DDD0;
-                border-radius: 16px;
+                border-radius: 14px;
             }
 
-            QLabel#tituloPanel {
+            QLabel#mensajeNotificacion {
                 color: #0B2A43;
-                font-size: 18px;
+                font-size: 15px;
                 font-weight: bold;
                 background: transparent;
             }
 
-            QTextEdit#textoNotificaciones {
-                background-color: #F8FAFC;
-                color: #0B2A43;
-                border: 1px solid #D8D2C7;
-                border-radius: 10px;
-                padding: 15px;
-                font-size: 14px;
+            QLabel#fechaNotificacion {
+                color: #78909C;
+                font-size: 13px;
+                background: transparent;
             }
 
-            QPushButton#botonSecundario {
-                background-color: white;
+            QLabel#estadoNotificacion {
+                color: #237A57;
+                background-color: #E3F5ED;
+                border-radius: 8px;
+                padding: 6px 10px;
+                font-size: 12px;
+                font-weight: bold;
+            }
+
+            QLabel#sinNotificaciones {
+                background-color: #FFFFFF;
+                color: #607D8B;
+                border: 1px solid #E5DDD0;
+                border-radius: 14px;
+                padding: 30px;
+                font-size: 15px;
+            }
+
+            QPushButton#botonVolver {
+                background-color: #FFFFFF;
                 color: #08769B;
                 border: 1px solid #08769B;
                 border-radius: 10px;
                 padding: 12px 20px;
+                font-weight: bold;
             }
 
-            QPushButton#botonSecundario:hover {
+            QPushButton#botonVolver:hover {
                 background-color: #E7F3F8;
             }
+
         """)
+
+    # ==================================================
+    # ACTUALIZAR NOTIFICACIONES
+    # ==================================================
 
     def actualizar_notificaciones(self, notificaciones):
 
+        # LIMPIAR TARJETAS ANTERIORES
+
+        while self.layout_tarjetas.count():
+
+            elemento = self.layout_tarjetas.takeAt(0)
+
+            widget = elemento.widget()
+
+            if widget is not None:
+                widget.deleteLater()
+
+        # SIN NOTIFICACIONES
+
         if not notificaciones:
 
-            self.notificaciones.setText(
-                "No tienes notificaciones."
+            mensaje = QLabel(
+                "No tienes notificaciones por el momento."
             )
+
+            mensaje.setObjectName("sinNotificaciones")
+            mensaje.setAlignment(
+                Qt.AlignmentFlag.AlignCenter
+            )
+
+            self.layout_tarjetas.addWidget(mensaje)
+
             return
 
-        texto = ""
+        # MOSTRAR MAS RECIENTES PRIMERO
 
-        for notificacion in notificaciones:
+        notificaciones_ordenadas = sorted(
+            notificaciones,
+            key=lambda n: n.get("fecha", ""),
+            reverse=True
+        )
 
-            texto += f"ID: {notificacion['id']}\n"
-            texto += f"Fecha: {notificacion['fecha']}\n"
-            texto += f"Mensaje: {notificacion['mensaje']}\n"
-            texto += "\n------------------\n\n"
+        # CREAR TARJETAS
 
-        self.notificaciones.setText(texto)
+        for notificacion in notificaciones_ordenadas:
+
+            tarjeta = self.crear_tarjeta(notificacion)
+
+            self.layout_tarjetas.addWidget(tarjeta)
+
+    # ==================================================
+    # CREAR TARJETA
+    # ==================================================
+
+    def crear_tarjeta(self, notificacion):
+
+        tarjeta = QFrame()
+        tarjeta.setObjectName("tarjetaNotificacion")
+
+        layout = QVBoxLayout(tarjeta)
+        layout.setContentsMargins(25, 20, 25, 20)
+        layout.setSpacing(12)
+
+        # MENSAJE
+
+        mensaje = QLabel(
+            notificacion.get("mensaje", "")
+        )
+
+        mensaje.setObjectName("mensajeNotificacion")
+        mensaje.setWordWrap(True)
+
+        layout.addWidget(mensaje)
+
+        # FECHA
+
+        fecha_original = notificacion.get("fecha", "")
+        fecha_texto = fecha_original
+
+        try:
+
+            fecha_objeto = datetime.fromisoformat(
+                fecha_original
+            )
+
+            fecha_texto = fecha_objeto.strftime(
+                "%d/%m/%Y · %H:%M"
+            )
+
+        except (ValueError, TypeError):
+            pass
+
+        fecha = QLabel(f"Fecha: {fecha_texto}")
+        fecha.setObjectName("fechaNotificacion")
+
+        layout.addWidget(fecha)
+
+        # ESTADO
+
+        leida = notificacion.get("leida", False)
+
+        estado = QLabel(
+            "Leída" if leida else "Sin leer"
+        )
+
+        estado.setObjectName("estadoNotificacion")
+
+        if not leida:
+
+            estado.setStyleSheet("""
+                background-color: #E7F3F8;
+                color: #08769B;
+                border-radius: 8px;
+                padding: 6px 10px;
+                font-weight: bold;
+            """)
+
+        layout.addWidget(
+            estado,
+            alignment=Qt.AlignmentFlag.AlignLeft
+        )
+
+        return tarjeta

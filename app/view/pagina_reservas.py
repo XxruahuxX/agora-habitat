@@ -24,7 +24,7 @@ class PaginaReservas(QWidget):
         self.setObjectName("paginaReservas")
 
         self.lista_reservas = []
-        self.filtro_actual = "Todas"
+        self.filtro_actual = "Activas"
 
         # LAYOUT PRINCIPAL
 
@@ -66,7 +66,6 @@ class PaginaReservas(QWidget):
 
         self.filtro = QComboBox()
         self.filtro.addItems([
-            "Todas",
             "Activas",
             "Historial"
         ])
@@ -361,7 +360,19 @@ class PaginaReservas(QWidget):
         label_id = QLabel(f"Identificador: {reserva_id}")
         label_fecha = QLabel(f"Fecha: {fecha}")
 
-        for etiqueta in [label_id, label_fecha]:
+        etiquetas = [label_id, label_fecha]
+
+        if tipo == "APARCAMIENTO":
+
+            etiquetas.append(
+                QLabel(f"Plaza: {reserva.get('plaza_id', '-')}")
+            )
+
+            etiquetas.append(
+                QLabel(f"Matrícula: {reserva.get('matricula', '-')}")
+            )
+
+        for etiqueta in etiquetas:
 
             etiqueta.setObjectName("datoReserva")
             etiqueta.setWordWrap(True)
