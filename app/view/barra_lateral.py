@@ -204,7 +204,9 @@ class BarraLateral(QWidget):
                 ("inicio", "Inicio"),
                 ("estado_playa", "Estado de la playa"),
                 ("sombrillas", "Control de sombrillas"),
-                ("alertas", "Alertas")
+                ("alertas", "Alertas"),
+                ("aparcamiento", "Reservar aparcamiento"),
+                ("reservas", "Mis reservas")
             ]
 
         else:
