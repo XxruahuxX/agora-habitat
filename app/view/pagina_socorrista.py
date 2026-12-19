@@ -1,211 +1,269 @@
+
 from PyQt6.QtWidgets import (
     QWidget,
     QLabel,
-    QPushButton,
     QVBoxLayout,
-    QGroupBox
+    QHBoxLayout,
+    QGridLayout,
+    QFrame
 )
+from PyQt6.QtCore import Qt
+
 
 class PaginaSocorrista(QWidget):
 
     def __init__(self):
-
         super().__init__()
 
-        layout = QVBoxLayout()
+        self.setStyleSheet("""
+            QWidget {
+                background-color: #F4F7FA;
+                color: #17324D;
+                font-family: Arial;
+            }
+            QLabel {
+                background-color: transparent;
+            }
 
-        self.titulo = QLabel("Dashboard Socorrista")
+            QFrame#tarjeta {
+                background-color: #F4F7FA;
+                border: 1px solid #E1E8EF;
+                border-radius: 14px;
+            }
 
-        # ESTADO PLAYA
+            QLabel#titulo {
+                color: #17324D;
+                font-size: 27px;
+                font-weight: bold;
+            }
 
-        grupo_playa = QGroupBox("Estado Playa")
+            QLabel#subtitulo {
+                color: #718096;
+                font-size: 13px;
+            }
 
-        layout_playa = QVBoxLayout()
+            QLabel#seccion {
+                color: #17324D;
+                font-size: 17px;
+                font-weight: bold;
+            }
 
-        self.bandera = QLabel("Bandera: -")
+            QLabel#etiqueta {
+                color: #718096;
+                font-size: 12px;
+                font-weight: bold;
+            }
 
-        self.aforo = QLabel("Aforo: -")
+            QLabel#valor {
+                color: #17324D;
+                font-size: 25px;
+                font-weight: bold;
+            }
+        """)
 
-        self.viento = QLabel("Viento: -")
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(25, 22, 25, 22)
+        layout.setSpacing(14)
 
-        self.luz = QLabel( "Luz: -")
+        # CABECERA
 
-        self.boton_verde = QPushButton("Bandera Verde")
+        self.titulo = QLabel("Estado de la playa")
+        self.titulo.setObjectName("titulo")
 
-        self.boton_amarilla = QPushButton("Bandera Amarilla")
-
-        self.boton_roja = QPushButton("Bandera Roja")
-
-        layout_playa.addWidget(self.bandera)
-
-        layout_playa.addWidget( self.aforo)
-
-        layout_playa.addWidget(self.viento)
-
-        layout_playa.addWidget(self.luz)
-
-        layout_playa.addWidget(self.boton_verde)
-
-        layout_playa.addWidget(self.boton_amarilla)
-
-        layout_playa.addWidget(self.boton_roja)
-
-        grupo_playa.setLayout(layout_playa)
-
-        # SOMBRILLAS
-       
-        grupo_sombrillas = QGroupBox("Sombrillas")
-
-        layout_sombrillas = QVBoxLayout()
-
-        self.libres = QLabel("Libres: 0")
-
-        self.reservadas = QLabel("Reservadas: 0")
-
-        self.cerradas = QLabel("Cerradas: 0")
-
-        self.boton_cerrar_todas = QPushButton("Cerrar todas")
-
-        self.boton_abrir_todas = QPushButton("Abrir todas")
-
-
-        layout_sombrillas.addWidget(self.libres)
-
-        layout_sombrillas.addWidget(self.reservadas)
-
-        layout_sombrillas.addWidget(self.cerradas)
-
-        layout_sombrillas.addWidget(self.boton_cerrar_todas)
-
-        layout_sombrillas.addWidget(self.boton_abrir_todas)
-
-        grupo_sombrillas.setLayout(layout_sombrillas)
-     
-        # ALERTAS
-       
-        grupo_alertas = QGroupBox("Alertas")
-
-        layout_alertas = QVBoxLayout()
-
-        self.total_alertas = QLabel("Alertas: 0")
-
-        self.ultima_alerta = QLabel("Última alerta: -")
-
-        layout_alertas.addWidget(self.total_alertas)
-
-        layout_alertas.addWidget(self.ultima_alerta)
-
-        grupo_alertas.setLayout(layout_alertas)
-
-        grupo_farolas = QGroupBox("Farolas")
-
-        layout_farolas = QVBoxLayout()
-
-        self.estado_farolas = QLabel("Estado: APAGADAS")
-
-        layout_farolas.addWidget(self.estado_farolas)
-
-        grupo_farolas.setLayout(layout_farolas)
+        self.subtitulo = QLabel(
+            "Panel de supervisión y control de las instalaciones"
+        )
+        self.subtitulo.setObjectName("subtitulo")
 
         layout.addWidget(self.titulo)
+        layout.addWidget(self.subtitulo)
 
-        layout.addWidget(grupo_playa)
+        # ESTADO DE LA PLAYA
 
-        layout.addWidget(grupo_sombrillas)
+        seccion = QLabel("Condiciones de la playa")
+        seccion.setObjectName("seccion")
+        layout.addWidget(seccion)
 
-        layout.addWidget(grupo_alertas)
+        grid = QGridLayout()
+        grid.setSpacing(12)
 
-        layout.addWidget(grupo_farolas)
+        self.bandera = self.crear_tarjeta(
+            grid, 0, 0, "BANDERA", "SIN DATOS"
+        )
 
+        self.aforo = self.crear_tarjeta(
+            grid, 0, 1, "AFORO ACTUAL", "0"
+        )
+
+        self.viento = self.crear_tarjeta(
+            grid, 1, 0, "VELOCIDAD DEL VIENTO", "0 km/h"
+        )
+
+        self.luz = self.crear_tarjeta(
+            grid, 1, 1, "NIVEL DE LUZ", "0 lux"
+        )
+
+        layout.addLayout(grid)
+
+        # SOMBRILLAS
+
+        seccion_sombrillas = QLabel("Control de sombrillas")
+        seccion_sombrillas.setObjectName("seccion")
+        layout.addWidget(seccion_sombrillas)
+
+        fila = QHBoxLayout()
+        fila.setSpacing(12)
+
+        self.libres = self.crear_tarjeta_horizontal(
+            fila, "LIBRES", "0"
+        )
+
+        self.reservadas = self.crear_tarjeta_horizontal(
+            fila, "RESERVADAS", "0"
+        )
+
+        self.cerradas = self.crear_tarjeta_horizontal(
+            fila, "CERRADAS", "0"
+        )
+
+        layout.addLayout(fila)
+
+        # ALERTAS Y FAROLAS
+
+        fila_inferior = QHBoxLayout()
+        fila_inferior.setSpacing(12)
+
+        tarjeta_alertas = QFrame()
+        tarjeta_alertas.setObjectName("tarjeta")
+
+        contenido_alertas = QVBoxLayout(tarjeta_alertas)
+        contenido_alertas.setContentsMargins(16, 14, 16, 14)
+
+        titulo_alertas = QLabel("Alertas registradas")
+        titulo_alertas.setObjectName("seccion")
+
+        self.total_alertas = QLabel("0")
+        self.total_alertas.setObjectName("valor")
+
+        self.ultima_alerta = QLabel("Última alerta: -")
+        self.ultima_alerta.setWordWrap(True)
+
+        contenido_alertas.addWidget(titulo_alertas)
+        contenido_alertas.addWidget(self.total_alertas)
+        contenido_alertas.addWidget(self.ultima_alerta)
+
+        tarjeta_farolas = QFrame()
+        tarjeta_farolas.setObjectName("tarjeta")
+
+        contenido_farolas = QVBoxLayout(tarjeta_farolas)
+        contenido_farolas.setContentsMargins(16, 14, 16, 14)
+
+        titulo_farolas = QLabel("Iluminación")
+        titulo_farolas.setObjectName("seccion")
+
+        self.estado_farolas = QLabel("APAGADAS")
+        self.estado_farolas.setObjectName("valor")
+
+        contenido_farolas.addWidget(titulo_farolas)
+        contenido_farolas.addWidget(self.estado_farolas)
+
+        fila_inferior.addWidget(tarjeta_alertas)
+        fila_inferior.addWidget(tarjeta_farolas)
+
+        layout.addLayout(fila_inferior)
         layout.addStretch()
 
-        self.setLayout(layout)
+    # CREAR TARJETAS
 
-    def actualizar_usuario(
-        self,
-        usuario
-    ):
+    def crear_tarjeta(self, grid, fila, columna, titulo, valor):
 
+        tarjeta = QFrame()
+        tarjeta.setObjectName("tarjeta")
+        tarjeta.setMinimumHeight(100)
+
+        contenido = QVBoxLayout(tarjeta)
+        contenido.setContentsMargins(16, 12, 16, 12)
+        contenido.setSpacing(8)
+
+        etiqueta = QLabel(titulo)
+        etiqueta.setObjectName("etiqueta")
+
+        dato = QLabel(valor)
+        dato.setObjectName("valor")
+        dato.setWordWrap(True)
+
+        contenido.addWidget(etiqueta)
+        contenido.addWidget(dato)
+
+        grid.addWidget(tarjeta, fila, columna)
+
+        return dato
+
+    def crear_tarjeta_horizontal(self, layout, titulo, valor):
+
+        tarjeta = QFrame()
+        tarjeta.setObjectName("tarjeta")
+        tarjeta.setMinimumHeight(85)
+
+        contenido = QVBoxLayout(tarjeta)
+        contenido.setContentsMargins(14, 12, 14, 12)
+        contenido.setSpacing(7)
+
+        etiqueta = QLabel(titulo)
+        etiqueta.setObjectName("etiqueta")
+
+        dato = QLabel(valor)
+        dato.setObjectName("valor")
+
+        contenido.addWidget(etiqueta)
+        contenido.addWidget(dato)
+
+        layout.addWidget(tarjeta)
+
+        return dato
+
+    # ACTUALIZAR DATOS
+
+    def actualizar_usuario(self, usuario):
         self.titulo.setText(
-            f"Bienvenido {usuario['nombre']}"
+            f"Bienvenido, {usuario['nombre']}"
         )
 
-    def actualizar_estado(
-        self,
-        bandera,
-        aforo,
-        viento,
-        luz
-    ):
+    def actualizar_estado(self, bandera, aforo, viento, luz):
 
-        self.bandera.setText(f"Bandera: {bandera}")
+        self.bandera.setText(str(bandera))
+        self.aforo.setText(str(aforo))
+        self.viento.setText(f"{viento} km/h")
+        self.luz.setText(f"{luz} lux")
 
-        self.aforo.setText(f"Aforo: {aforo}")
+        colores = {
+            "VERDE": "#23845B",
+            "AMARILLA": "#D99A20",
+            "ROJA": "#D94343"
+        }
 
-        self.viento.setText(f"Viento: {viento} km/h")
-
-        self.luz.setText(f"Luz: {luz} lux")
-
-    def actualizar_sombrillas(
-        self,
-        libres,
-        reservadas,
-        cerradas
-    ):
-
-        self.libres.setText(f"Libres: {libres}")
-
-        self.reservadas.setText(f"Reservadas: {reservadas}")
-
-        self.cerradas.setText(f"Cerradas: {cerradas}")
-
-    def actualizar_alertas(
-        self,
-        total,
-        ultima
-    ):
-
-        self.total_alertas.setText(f"Alertas: {total}")
-
-        self.ultima_alerta.setText(f"Última alerta: {ultima}")
-
-    def actualizar_farolas(
-        self,
-        estado
-    ):
-
-        self.estado_farolas.setText(
-            f"Estado: {estado}"
+        color = colores.get(
+            str(bandera).upper(),
+            "#17324D"
         )
-    def cambiar_bandera(self, nueva_bandera, motivo=None, autor_id=None, origen="SOCORRISTA_MANUAL"):
-        if nueva_bandera not in ("VERDE", "AMARILLA", "ROJA"):
-            raise ValueError(f"Bandera no válida: {nueva_bandera!r}")
-        playa = self.repo.cargar_objeto("playa")
-        playa["estado"]["bandera"] = nueva_bandera
-        self.repo.guardar_objeto("playa", playa)
-        if motivo:
-            self.generar_alerta(motivo, nueva_bandera, origen, autor_id)
 
-    def generar_alerta(self, descripcion, nivel, origen, autor_id=None):
-        alertas = self.repo.cargar("alertas")
-        alertas.append({
-            "id": self.repo.siguiente_id("a"),
-            "hora": datetime.now().isoformat(timespec="seconds"),
-            "descripcion": descripcion,
-            "nivel": nivel,
-            "origen": origen,
-            "autor_id": autor_id,
-        })
-        self.repo.guardar("alertas", alertas)
+        self.bandera.setStyleSheet(
+            f"color: {color}; font-size: 25px; font-weight: bold;"
+        )
 
-    def alertas_hoy(self):
-        hoy = date.today().isoformat()
-        return [a for a in self.repo.cargar("alertas") if a["hora"].startswith(hoy)]
+    def actualizar_sombrillas(self, libres, reservadas, cerradas):
 
-    def bandera_por_viento(self, viento):
-        """Roja automática al 100 % del umbral (HU09). Devuelve el % del umbral."""
-        conf = self.repo.cargar_objeto("configuracion")
-        pct = viento / conf["umbral_viento_kmh"] * 100
-        if pct >= conf["pct_roja_auto"] and self.obtener_estado_playa()["bandera"] != "ROJA":
-            self.cambiar_bandera("ROJA", f"Viento al {pct:.0f} % del umbral", origen="REGLA_AUTOMATICA")
-        return pct
+        self.libres.setText(str(libres))
+        self.reservadas.setText(str(reservadas))
+        self.cerradas.setText(str(cerradas))
+
+    def actualizar_alertas(self, total, ultima):
+
+        self.total_alertas.setText(str(total))
+        self.ultima_alerta.setText(
+            f"Última alerta: {ultima}"
+        )
+
+    def actualizar_farolas(self, estado):
+
+        self.estado_farolas.setText(str(estado))

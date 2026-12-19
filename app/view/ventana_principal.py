@@ -399,10 +399,6 @@ class VentanaPrincipal(QWidget):
 
         elif rol == "SOCORRISTA":
 
-            botones["inicio"].clicked.connect(
-                self.volver_dashboard_socorrista
-            )
-
             botones["estado_playa"].clicked.connect(
                 self.ir_estado_playa_socorrista
             )
@@ -429,7 +425,10 @@ class VentanaPrincipal(QWidget):
             self.cerrar_sesion
         )
 
-        self.marcar_menu("inicio")
+        if rol == "SOCORRISTA":
+            self.marcar_menu("estado_playa")
+        else:
+            self.marcar_menu("inicio")
 
     def marcar_menu(self, opcion):
 
