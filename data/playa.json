@@ -5,9 +5,9 @@
     "aforo_actual": 87
   },
   "configuracion": {
-    "modo_sombrillas": "AUTOMATICO",
+    "modo_sombrillas": "MANUAL",
     "modo_bandera": "AUTOMATICO",
     "bandera_manual": null
   },
-  "ultima_actualizacion": "2026-12-19T15:04:32"
+  "ultima_actualizacion": "2026-12-19T21:24:19"
 }

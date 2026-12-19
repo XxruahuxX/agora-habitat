@@ -174,6 +174,19 @@ class VentanaPrincipal(QWidget):
         self.notificaciones.boton_volver.clicked.connect(
             self.volver_dashboard_usuario
         )
+        # GESTIÓN DE NOTIFICACIONES
+
+        self.notificaciones.marcar_leida_solicitada.connect(
+            self.marcar_notificacion_leida
+        )
+
+        self.notificaciones.eliminar_solicitada.connect(
+            self.eliminar_notificacion
+        )
+
+        self.notificaciones.marcar_todas_solicitada.connect(
+            self.marcar_todas_notificaciones
+        )
 
         self.reservas.cancelar_solicitada.connect(
             self.cancelar_reserva_usuario
@@ -678,32 +691,125 @@ class VentanaPrincipal(QWidget):
         if self.usuario_actual is None:
             return
 
-        notificaciones = self.repo.cargar("notificaciones")
+        self.actualizar_centro_notificaciones()
 
-        for notificacion in notificaciones:
+        self.paginas.setCurrentWidget(self.notificaciones)
+        self.marcar_menu("notificaciones")
 
-            if notificacion["usuario_id"] == self.usuario_actual["id"]:
+    def actualizar_centro_notificaciones(self):
 
-                notificacion["leida"] = True
+        if self.usuario_actual is None:
+            return
 
-        self.repo.guardar("notificaciones", notificaciones)
+        usuario_id = self.usuario_actual["id"]
+        notificaciones = self.repo.cargar("notificaciones") or []
 
-        notificaciones_usuario = [
-            n for n in notificaciones
-            if n["usuario_id"] == self.usuario_actual["id"]
-        ]
+        notificaciones_usuario = []
+
+        for indice, notificacion in enumerate(notificaciones):
+
+            if notificacion.get("usuario_id") == usuario_id:
+
+                datos = notificacion.copy()
+                datos["_indice_repo"] = indice
+                notificaciones_usuario.append(datos)
 
         self.notificaciones.actualizar_notificaciones(
             notificaciones_usuario
         )
 
-        self.usuario.actualizar_notificaciones(0)
+        sin_leer = sum(
+            not n.get("leida", False)
+            for n in notificaciones_usuario
+        )
+
+        self.usuario.actualizar_notificaciones(sin_leer)
 
         if self.barra_lateral is not None:
-         self.barra_lateral.actualizar_notificaciones(0)
+            self.barra_lateral.actualizar_notificaciones(sin_leer)
 
-        self.paginas.setCurrentWidget(self.notificaciones)
-        self.marcar_menu("notificaciones")
+    def marcar_notificacion_leida(self, indice):
+
+        if self.usuario_actual is None:
+            return
+
+        notificaciones = self.repo.cargar("notificaciones") or []
+
+        if not 0 <= indice < len(notificaciones):
+            return
+
+        if notificaciones[indice].get("usuario_id") != self.usuario_actual["id"]:
+            return
+
+        if notificaciones[indice].get("leida", False):
+            return
+
+        notificaciones[indice]["leida"] = True
+
+        self.repo.guardar("notificaciones", notificaciones)
+
+        self.actualizar_centro_notificaciones()
+
+    def marcar_todas_notificaciones(self):
+
+        if self.usuario_actual is None:
+            return
+
+        notificaciones = self.repo.cargar("notificaciones") or []
+        modificadas = False
+
+        for notificacion in notificaciones:
+
+            if (
+                notificacion.get("usuario_id") == self.usuario_actual["id"]
+                and not notificacion.get("leida", False)
+            ):
+                notificacion["leida"] = True
+                modificadas = True
+
+        if modificadas:
+
+            self.repo.guardar("notificaciones", notificaciones)
+
+            self.mostrar_exito(
+                "Todas las notificaciones se han marcado como leídas."
+            )
+
+        self.actualizar_centro_notificaciones()
+
+    def eliminar_notificacion(self, indice):
+
+        if self.usuario_actual is None:
+            return
+
+        notificaciones = self.repo.cargar("notificaciones") or []
+
+        if not 0 <= indice < len(notificaciones):
+            return
+
+        if notificaciones[indice].get("usuario_id") != self.usuario_actual["id"]:
+            return
+
+        respuesta = QMessageBox.question(
+            self,
+            "Eliminar notificación",
+            "¿Quieres eliminar esta notificación?",
+            QMessageBox.StandardButton.Yes
+            | QMessageBox.StandardButton.No
+        )
+
+        if respuesta != QMessageBox.StandardButton.Yes:
+            return
+
+        del notificaciones[indice]
+
+        self.repo.guardar("notificaciones", notificaciones)
+
+        self.actualizar_centro_notificaciones()
+
+        self.mostrar_exito(
+            "La notificación se ha eliminado correctamente."
+        )
 
     # NAVEGACION SOCORRISTA
 
@@ -875,13 +981,14 @@ class VentanaPrincipal(QWidget):
 
     # REFRESCAR DASHBOARD USUARIO
 
+     # REFRESCAR DASHBOARD USUARIO
+
     def refrescar_dashboard(self):
 
         if self.usuario_actual is None:
             return
 
         if self.usuario_actual["rol"] == "SOCORRISTA":
-
             self.refrescar_socorrista()
             return
 
@@ -984,17 +1091,16 @@ class VentanaPrincipal(QWidget):
 
         # NOTIFICACIONES
 
-        notificaciones = self.repo.cargar("notificaciones")
+        notificaciones = self.repo.cargar("notificaciones") or []
 
         sin_leer = 0
 
         for notificacion in notificaciones:
 
             if (
-                notificacion["usuario_id"] == self.usuario_actual["id"]
-                and not notificacion["leida"]
+                notificacion.get("usuario_id") == self.usuario_actual["id"]
+                and not notificacion.get("leida", False)
             ):
-
                 sin_leer += 1
 
         self.usuario.actualizar_notificaciones(
@@ -1009,7 +1115,13 @@ class VentanaPrincipal(QWidget):
                 sin_leer
             )
 
-         # ACTUALIZAR RESERVAS DEL USUARIO
+        # ACTUALIZAR PÁGINA DE NOTIFICACIONES
+
+        if self.paginas.currentWidget() == self.notificaciones:
+
+            self.actualizar_centro_notificaciones()
+
+        # ACTUALIZAR RESERVAS DEL USUARIO
 
         reservas = self.reserva_controller.reservas_usuario(
             self.usuario_actual["id"]
@@ -1017,7 +1129,7 @@ class VentanaPrincipal(QWidget):
 
         self.usuario.actualizar_reservas(reservas)
 
-        # ACTUALIZAR LA PAGINA MIS RESERVAS
+        # ACTUALIZAR PÁGINA MIS RESERVAS
 
         if self.paginas.currentWidget() == self.reservas:
 

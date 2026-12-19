@@ -2,31 +2,37 @@
   {
     "id": "s01",
     "fila": 1,
-    "estado": "LIBRE"
+    "estado": "CERRADA",
+    "estado_previo": "LIBRE"
   },
   {
     "id": "s02",
     "fila": 1,
-    "estado": "RESERVADA"
+    "estado": "CERRADA",
+    "estado_previo": "RESERVADA"
   },
   {
     "id": "s03",
     "fila": 1,
-    "estado": "LIBRE"
+    "estado": "CERRADA",
+    "estado_previo": "LIBRE"
   },
   {
     "id": "s04",
     "fila": 2,
-    "estado": "LIBRE"
+    "estado": "CERRADA",
+    "estado_previo": "LIBRE"
   },
   {
     "id": "s05",
     "fila": 2,
-    "estado": "LIBRE"
+    "estado": "CERRADA",
+    "estado_previo": "LIBRE"
   },
   {
     "id": "s06",
     "fila": 2,
-    "estado": "LIBRE"
+    "estado": "CERRADA",
+    "estado_previo": "LIBRE"
   }
 ]
