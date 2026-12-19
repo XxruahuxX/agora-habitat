@@ -294,5 +294,133 @@
     "nivel": "ROJA",
     "origen": "SOCORRISTA_MANUAL",
     "autor_id": "u002"
+  },
+  {
+    "id": "a038",
+    "hora": "2026-12-19T14:45:08",
+    "descripcion": "No es tanto para poner bandera roja, se puede bañar con precaucion",
+    "nivel": "AMARILLA",
+    "origen": "SOCORRISTA_MANUAL",
+    "autor_id": "u002"
+  },
+  {
+    "id": "a039",
+    "hora": "2026-12-19T14:53:07",
+    "descripcion": "Cambio automático por viento: 7.5 km/h",
+    "nivel": "AMARILLA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a040",
+    "hora": "2026-12-19T14:53:17",
+    "descripcion": "Cambio automático por viento: 8.6 km/h",
+    "nivel": "ROJA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a041",
+    "hora": "2026-12-19T14:53:27",
+    "descripcion": "Viento 10.1 km/h: cierre automático de sombrillas",
+    "nivel": "ROJA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a042",
+    "hora": "2026-12-19T14:54:22",
+    "descripcion": "Cambio automático por viento: 7.9 km/h",
+    "nivel": "AMARILLA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a043",
+    "hora": "2026-12-19T14:56:12",
+    "descripcion": "Cambio automático por viento: 8.0 km/h",
+    "nivel": "ROJA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a044",
+    "hora": "2026-12-19T14:56:32",
+    "descripcion": "Viento 10.2 km/h: cierre automático de sombrillas",
+    "nivel": "ROJA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a045",
+    "hora": "2026-12-19T14:56:56",
+    "descripcion": "Cambio automático por viento: 1.0 km/h",
+    "nivel": "AMARILLA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a046",
+    "hora": "2026-12-19T14:57:36",
+    "descripcion": "Cambio automático por viento: 8.5 km/h",
+    "nivel": "ROJA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a047",
+    "hora": "2026-12-19T14:58:11",
+    "descripcion": "Cambio automático por viento: 7.8 km/h",
+    "nivel": "AMARILLA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a048",
+    "hora": "2026-12-19T15:01:14",
+    "descripcion": "Cambio automático por viento: 8.9 km/h",
+    "nivel": "ROJA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a049",
+    "hora": "2026-12-19T15:01:29",
+    "descripcion": "Viento 10.0 km/h: cierre automático de sombrillas",
+    "nivel": "ROJA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a050",
+    "hora": "2026-12-19T15:01:49",
+    "descripcion": "Cambio automático por viento: 7.7 km/h",
+    "nivel": "AMARILLA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a051",
+    "hora": "2026-12-19T15:03:52",
+    "descripcion": "Cambio automático por viento: 1.1 km/h",
+    "nivel": "VERDE",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a052",
+    "hora": "2026-12-19T15:04:22",
+    "descripcion": "Cambio automático por viento: 6.6 km/h",
+    "nivel": "AMARILLA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a053",
+    "hora": "2026-12-19T15:04:32",
+    "descripcion": "Cambio automático por viento: 8.7 km/h",
+    "nivel": "ROJA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
   }
 ]

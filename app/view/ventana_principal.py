@@ -230,6 +230,9 @@ class VentanaPrincipal(QWidget):
         self.alertas_socorrista.boton_generar_alerta.clicked.connect(
             self.generar_alerta_socorrista
         )
+        self.alertas_socorrista.boton_bandera_automatica.clicked.connect(
+            self.activar_bandera_automatica
+        )
 
         self.control_sombrillas.boton_forzar_cierre.clicked.connect(
             lambda: self.forzar_sombrillas("CERRAR")
@@ -1161,6 +1164,12 @@ class VentanaPrincipal(QWidget):
         self.alertas_socorrista.actualizar_bandera(
             playa["estado"]["bandera"]
         )
+        control = self.playa_controller.obtener_control_bandera()
+
+        self.alertas_socorrista.actualizar_modo_bandera(
+            control["modo_bandera"],
+            control["bandera_manual"]
+        )
 
         self.alertas_socorrista.actualizar_alertas(
             self.playa_controller.alertas_hoy()
@@ -1193,6 +1202,26 @@ class VentanaPrincipal(QWidget):
         self.alertas_socorrista.limpiar()
         self.mostrar_exito("Alerta generada correctamente.")
         self.refrescar_socorrista()
+
+
+    def activar_bandera_automatica(self):
+
+        if self.usuario_actual is None:
+            return
+
+        if self.usuario_actual["rol"] != "SOCORRISTA":
+            return
+
+        bandera = self.playa_controller.activar_control_automatico(
+            self.usuario_actual["id"]
+        )
+
+        self.mostrar_exito(
+            f"Control automático activado. Bandera actual: {bandera}"
+        )
+
+        self.refrescar_socorrista()
+    
 
     def forzar_sombrillas(self, accion):
 
