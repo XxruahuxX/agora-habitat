@@ -6,7 +6,7 @@ from PyQt6.QtWidgets import (
     QFrame, QScrollArea, QSizePolicy, QProgressBar, QGraphicsDropShadowEffect
 )
 from app.view.bandera_animada import BanderaAnimada
-
+from app.view.mapa_playa import MapaPlaya
 
 class IconoFarola(QWidget):
     """Icono vectorial de farola; se ilumina al encenderse."""
@@ -174,10 +174,23 @@ class PaginaUsuario(QWidget):
         self.paneles = [playa, servicios]
         self.grid_paneles.addWidget(playa, 0, 0)
         self.grid_paneles.addWidget(servicios, 1, 0)
+        # MAPA ISOMÉTRICO INTERACTIVO
+
         self.zona_hexagono = QFrame()
         self.zona_hexagono.setObjectName('zonaHexagono')
         self.zona_hexagono.setMinimumWidth(0)
-        self.grid_paneles.addWidget(self.zona_hexagono, 0, 1, 2, 1)
+
+        layout_mapa = QVBoxLayout(self.zona_hexagono)
+        layout_mapa.setContentsMargins(0, 0, 0, 0)
+        layout_mapa.setSpacing(10)
+
+        self.mapa_playa = MapaPlaya('USUARIO_REGISTRADO')
+
+        layout_mapa.addWidget(self.mapa_playa)
+
+        self.grid_paneles.addWidget(
+            self.zona_hexagono, 0, 1, 2, 1
+        )
         layout.addLayout(self.grid_paneles)
         layout.addStretch()
 

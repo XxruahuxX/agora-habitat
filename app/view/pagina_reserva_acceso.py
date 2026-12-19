@@ -355,6 +355,12 @@ class PaginaReservaAcceso(QWidget):
 
         self.scroll.setWidget(self.contenedor)
         principal.addWidget(self.scroll)
+        # DETECTAR CAMBIOS REALES DEL AREA VISIBLE
+
+        self.scroll.viewport().installEventFilter(self)
+
+        self._reajuste_pendiente = False
+
         self._temporizador_estado = QTimer(self)
         self._temporizador_estado.setSingleShot(True)
         self._temporizador_estado.timeout.connect(self._finalizar_actualizacion)
@@ -508,22 +514,57 @@ class PaginaReservaAcceso(QWidget):
         animacion.start()
 
     def eventFilter(self, objeto, evento):
+
+        # REAJUSTAR CUANDO CAMBIE EL VIEWPORT
+
+        if (
+            objeto is self.scroll.viewport()
+            and evento.type() == QEvent.Type.Resize
+        ):
+            if hasattr(self, '_reajuste_pendiente'):
+                self.solicitar_reajuste()
+
+        # ANIMACIONES DE LAS TARJETAS DE CONSEJOS
+
         if objeto in self._sombras_consejos:
-            if evento.type() in (QEvent.Type.Enter, QEvent.Type.Leave):
-                objetivo = 27 if evento.type() == QEvent.Type.Enter else 10
+
+            if evento.type() in (
+                QEvent.Type.Enter,
+                QEvent.Type.Leave
+            ):
+
+                objetivo = (
+                    27 if evento.type() == QEvent.Type.Enter
+                    else 10
+                )
+
                 sombra = self._sombras_consejos[objeto]
+
                 anterior = self._animaciones.get(objeto)
+
                 if anterior is not None:
                     anterior.stop()
+
                 if self._usar_reduccion_movimiento:
                     sombra.setBlurRadius(objetivo)
+
                 else:
-                    animacion = QPropertyAnimation(sombra, b'blurRadius', self)
-                    animacion.setStartValue(sombra.blurRadius())
+                    animacion = QPropertyAnimation(
+                        sombra,
+                        b'blurRadius',
+                        self
+                    )
+
+                    animacion.setStartValue(
+                        sombra.blurRadius()
+                    )
+
                     animacion.setEndValue(objetivo)
                     animacion.setDuration(220)
+
                     self._animaciones[objeto] = animacion
                     animacion.start()
+
         return super().eventFilter(objeto, evento)
 
     def _organizar_paneles(self, vertical):
@@ -532,29 +573,110 @@ class PaginaReservaAcceso(QWidget):
         )
         self._disposicion = 'vertical' if vertical else 'horizontal'
 
+     # ADAPTAR PAGINA AL TAMAÑO REAL
+
     def actualizar_tamano_panel(self):
+
+        if not hasattr(self, 'scroll'):
+            return
+
         ancho = self.scroll.viewport().width()
-        self.contenido_centrado.setFixedWidth(max(250, min(1450, ancho - 28)))
+
+        if ancho <= 0:
+            return
+
+        # ANCHO DEL CONTENIDO
+
+        nuevo_ancho = max(
+            250,
+            min(1450, ancho - 28)
+        )
+
+        if self.contenido_centrado.width() != nuevo_ancho:
+            self.contenido_centrado.setFixedWidth(nuevo_ancho)
+
+        # DISTRIBUCION DE PANELES
+
         vertical = ancho < 850
         nueva = 'vertical' if vertical else 'horizontal'
+
         if nueva != self._disposicion:
             self._organizar_paneles(vertical)
+
+        # TARJETAS DE CONSEJOS
+
         self.fila_consejos.setDirection(
-            QBoxLayout.Direction.TopToBottom if ancho < 750 else QBoxLayout.Direction.LeftToRight
+            QBoxLayout.Direction.TopToBottom
+            if ancho < 750
+            else QBoxLayout.Direction.LeftToRight
         )
+
+        # ETAPAS DEL PROCESO
+
         self.fila_etapas.setDirection(
-            QBoxLayout.Direction.TopToBottom if ancho < 620 else QBoxLayout.Direction.LeftToRight
+            QBoxLayout.Direction.TopToBottom
+            if ancho < 620
+            else QBoxLayout.Direction.LeftToRight
         )
-        # Campos de ancho reducido y animación al lado; en estrecho ocupa una columna.
-        if ancho < 650:
-            self.indicador_personas.hide()
-        else:
-            self.indicador_personas.show()
-        ancho_campos = 365 if ancho >= 650 else 16777215
-        for campo in (self.fecha, self.personas, self.hora):
+
+        # INDICADOR ANIMADO
+
+        self.indicador_personas.setVisible(
+            ancho >= 650
+        )
+
+        # ANCHO DE LOS CAMPOS
+
+        ancho_campos = (
+            365 if ancho >= 650 else 16777215
+        )
+
+        for campo in (
+            self.fecha,
+            self.personas,
+            self.hora
+        ):
             campo.setMaximumWidth(ancho_campos)
 
-    def resizeEvent(self, event):
-        super().resizeEvent(event)
-        if hasattr(self, 'fila_paneles') and hasattr(self, 'fila_consejos'):
+        # ACTUALIZAR DISTRIBUCION
+
+        if self.contenido_centrado.layout():
+            self.contenido_centrado.layout().activate()
+
+     # SOLICITAR REAJUSTE SIN REPETIR EVENTOS
+
+    def solicitar_reajuste(self):
+
+        if self._reajuste_pendiente:
+            return
+
+        self._reajuste_pendiente = True
+
+        QTimer.singleShot(
+            0,
+            self._aplicar_reajuste
+        )
+
+    def _aplicar_reajuste(self):
+
+        self._reajuste_pendiente = False
+
+        if self.isVisible():
             self.actualizar_tamano_panel()
+
+    # AL MOSTRAR LA PAGINA
+
+    def showEvent(self, event):
+
+        super().showEvent(event)
+
+        self.solicitar_reajuste()
+
+    # AL CAMBIAR SU TAMAÑO
+
+    def resizeEvent(self, event):
+
+        super().resizeEvent(event)
+
+        if hasattr(self, '_reajuste_pendiente'):
+            self.solicitar_reajuste()

@@ -2,6 +2,8 @@ import sys
 
 from PyQt6.QtCore import QDate, QTimer
 
+from PyQt6.QtWidgets import QScrollArea
+
 from PyQt6.QtWidgets import (
     QApplication,
     QWidget,
@@ -170,6 +172,11 @@ class VentanaPrincipal(QWidget):
         self.usuario.boton_notificaciones.clicked.connect(
             self.ir_notificaciones
         )
+        # NAVEGACIÓN DEL MAPA INTERACTIVO
+
+        self.usuario.mapa_playa.zona_seleccionada.connect(
+            self.navegar_desde_mapa
+        )
 
         self.notificaciones.boton_volver.clicked.connect(
             self.volver_dashboard_usuario
@@ -297,20 +304,36 @@ class VentanaPrincipal(QWidget):
 
         self.paginas.setCurrentWidget(self.inicio)
 
+        # REAJUSTAR DISEÑO AL CAMBIAR DE PÁGINA
+
+        self.paginas.currentChanged.connect(
+            self.reajustar_pagina_actual
+        )
+
         # NOTIFICACIONES VISUALES
 
         self.notificacion_visual = NotificacionEmergente(self)
 
 
 
+    # CAMBIO DE TAMAÑO DE LA VENTANA
+
     def resizeEvent(self, event):
 
         super().resizeEvent(event)
+
+        # RECOLOCAR NOTIFICACIONES EMERGENTES
 
         if hasattr(self, "notificacion_visual"):
 
             if self.notificacion_visual.isVisible():
                 self.notificacion_visual.recolocar()
+
+        # REAJUSTAR PÁGINA ACTUAL
+
+        if hasattr(self, "paginas"):
+
+            self.reajustar_pagina_actual()
 
      # NOTIFICACIONES DE EXITO
 
@@ -523,6 +546,95 @@ class VentanaPrincipal(QWidget):
         self.paginas.setCurrentWidget(self.perfil)
         self.marcar_menu("perfil")
 
+     # REAJUSTAR PÁGINA ACTUAL
+
+    def reajustar_pagina_actual(self, indice=None):
+
+        QTimer.singleShot(
+            0,
+            self.aplicar_diseno_pagina_actual
+        )
+
+    # APLICAR DISEÑO ADAPTABLE
+
+    def aplicar_diseno_pagina_actual(self):
+
+        if not hasattr(self, "paginas"):
+            return
+
+        pagina = self.paginas.currentWidget()
+
+        if pagina is None:
+            return
+
+        # ACTUALIZAR LAYOUT PRINCIPAL
+
+        if pagina.layout() is not None:
+            pagina.layout().activate()
+
+        # ACTUALIZAR ÁREAS DE SCROLL
+
+        for scroll in pagina.findChildren(QScrollArea):
+
+            if scroll.widget() is not None:
+
+                contenido = scroll.widget()
+
+                if contenido.layout() is not None:
+                    contenido.layout().activate()
+
+        # DASHBOARD DE USUARIO
+
+        if pagina == self.usuario:
+
+            ancho = pagina.width()
+            columnas = 2 if ancho < 980 else 4
+
+            if columnas != pagina._columnas_metricas:
+
+                pagina._columnas_metricas = columnas
+                pagina._organizar_metricas(columnas)
+
+            pagina.zona_hexagono.setVisible(
+                ancho >= 850
+            )
+
+            pagina.grid_paneles.setColumnStretch(0, 1)
+            pagina.grid_paneles.setColumnStretch(
+                1,
+                1 if ancho >= 850 else 0
+            )
+
+        # PÁGINA DE RESERVAS
+
+        elif pagina == self.reservas:
+
+            pagina.actualizar_tamano_panel()
+
+        # RESERVA DE SOMBRILLA
+
+        elif pagina == self.reserva_sombrilla:
+
+            pagina.actualizar_tamano_panel()
+
+        # PERFIL
+
+        elif pagina == self.perfil:
+
+            pagina.actualizar_tamano_panel()
+
+        # NOTIFICACIONES
+
+        elif pagina == self.notificaciones:
+
+            pagina.actualizar_tamano_panel()
+
+        # ACTUALIZAR LA GEOMETRÍA
+
+        if pagina.layout() is not None:
+            pagina.layout().activate()
+
+        pagina.update()
 
     # GUARDAR CAMBIOS DEL PERFIL
     def guardar_cambios_perfil(self):
@@ -603,6 +715,75 @@ class VentanaPrincipal(QWidget):
                 "No se han podido guardar los cambios."
             )
 
+    # NAVEGACIÓN DESDE EL MAPA
+
+    def navegar_desde_mapa(self, zona):
+
+        if self.usuario_actual is None:
+            return
+
+        rol = self.usuario_actual["rol"]
+
+        if rol == "USUARIO_REGISTRADO":
+
+            if zona == "sombrillas":
+                self.ir_reserva_sombrilla()
+
+            elif zona == "aparcamiento":
+                self.ir_reserva_aparcamiento()
+
+            elif zona == "playa":
+                self.ir_reserva_acceso()
+
+        elif rol == "SOCORRISTA":
+
+            if zona == "sombrillas":
+                self.ir_control_sombrillas()
+
+            elif zona == "aparcamiento":
+                self.ir_reserva_aparcamiento()
+
+            elif zona in ("bandera", "torres"):
+                self.ir_alertas_socorrista()
+
+        elif rol == "ADMINISTRADOR":
+
+            # El administrador tendrá opciones
+            # informativas, sin modificar instalaciones.
+            pass
+
+    # ACTUALIZAR ESTADO DEL MAPA
+
+    def actualizar_mapa_playa(self):
+
+        if self.usuario_actual is None:
+            return
+
+        datos = self.reserva_controller.estados_mapa()
+
+        playa = self.repo.cargar_objeto("playa")
+        farolas = self.repo.cargar("farolas") or []
+
+        bandera = playa["estado"]["bandera"]
+
+        estado_farolas = (
+            "ENCENDIDAS"
+            if any(f.get("encendida", False) for f in farolas)
+            else "APAGADAS"
+        )
+
+        rol = self.usuario_actual["rol"]
+
+        if rol == "USUARIO_REGISTRADO":
+
+            mapa = self.usuario.mapa_playa
+
+            mapa.actualizar_datos(
+                sombrillas=datos["sombrillas"],
+                plazas=datos["plazas"],
+                bandera=bandera,
+                farolas=estado_farolas
+            )
 
     # CAMBIAR CONTRASEÑA
     def guardar_nueva_contrasena(self):
@@ -1126,6 +1307,9 @@ class VentanaPrincipal(QWidget):
         reservas = self.reserva_controller.reservas_usuario(
             self.usuario_actual["id"]
         )
+         # ACTUALIZAR MAPA ISOMÉTRICO
+
+        self.actualizar_mapa_playa()
 
         self.usuario.actualizar_reservas(reservas)
 

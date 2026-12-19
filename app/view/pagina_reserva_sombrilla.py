@@ -1,10 +1,8 @@
 import math
-from PyQt6.QtCore import Qt, QDate, QTimer, QVariantAnimation, QPropertyAnimation, QEasingCurve
+from PyQt6.QtCore import Qt, QDate, QTimer, QEvent, QVariantAnimation, QPropertyAnimation, QEasingCurve
 from PyQt6.QtGui import QColor, QPainter, QPainterPath, QPen
-from PyQt6.QtWidgets import (QWidget, QLabel, QPushButton, QVBoxLayout, QHBoxLayout,
-    QBoxLayout, QGridLayout, QFrame, QDateEdit, QScrollArea, QProgressBar,
-    QGraphicsDropShadowEffect, QSizePolicy)
-
+from PyQt6.QtWidgets import (QWidget, QLabel, QPushButton, QVBoxLayout, QHBoxLayout, QBoxLayout,
+    QGridLayout, QFrame, QDateEdit, QScrollArea, QProgressBar, QGraphicsDropShadowEffect, QSizePolicy)
 
 ESTILOS = '''
 QWidget#paginaReservaSombrilla, QWidget#contenedorSombrilla {background:#FBF8F1;}
@@ -43,7 +41,7 @@ QPushButton#botonPrincipal:disabled {background:#B8C9D0;}
 QPushButton#botonSecundario {background:white;color:#08769B;border:1px solid #08769B;border-radius:10px;padding:12px 20px;font-weight:bold;}
 QPushButton#botonSecundario:hover {background:#E7F3F8;}
 '''
-    
+
 class OlasAnimadas(QWidget):
     def __init__(self):
         super().__init__()
@@ -68,6 +66,7 @@ class OlasAnimadas(QWidget):
                 ruta.lineTo(x, base + 3 * math.sin(x / 38 + self.fase + numero))
             p.setPen(QPen(QColor(color), 2.5))
             p.drawPath(ruta)
+        p.end()
 
 
 class PaginaReservaSombrilla(QWidget):
@@ -82,10 +81,12 @@ class PaginaReservaSombrilla(QWidget):
         self._disposicion = None
         self._animaciones = {}
         self._esperando = True
+        self._reajuste_pendiente = False
 
         principal = QVBoxLayout(self)
         principal.setContentsMargins(0, 0, 0, 0)
         self.scroll = QScrollArea()
+        self.scroll.setObjectName('scrollSombrilla')
         self.scroll.setWidgetResizable(True)
         self.scroll.setFrameShape(QFrame.Shape.NoFrame)
         self.scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
@@ -114,9 +115,9 @@ class PaginaReservaSombrilla(QWidget):
         self.fecha.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
         self.boton_hoy = QPushButton('Hoy')
         self.boton_manana = QPushButton('Mañana')
-        for b in (self.boton_hoy, self.boton_manana):
-            b.setObjectName('botonFecha')
-            b.setMinimumHeight(48)
+        for boton in (self.boton_hoy, self.boton_manana):
+            boton.setObjectName('botonFecha')
+            boton.setMinimumHeight(48)
         self.boton_hoy.clicked.connect(lambda: self.fecha.setDate(QDate.currentDate()))
         self.boton_manana.clicked.connect(lambda: self.fecha.setDate(QDate.currentDate().addDays(1)))
         self.fila_fecha.addWidget(self.fecha, 1)
@@ -191,36 +192,37 @@ class PaginaReservaSombrilla(QWidget):
         self.scroll.setWidget(self.contenedor)
         principal.addWidget(self.scroll)
         self.setStyleSheet(ESTILOS)
+        self.scroll.viewport().installEventFilter(self)
         self.fecha.dateChanged.connect(self._fecha_cambiada)
-        QTimer.singleShot(0, self.actualizar_tamano_panel)
+        QTimer.singleShot(0, self.solicitar_reajuste)
 
     def _label(self, texto, nombre):
-        l = QLabel(texto)
-        l.setObjectName(nombre)
-        l.setWordWrap(True)
-        return l
+        etiqueta = QLabel(texto)
+        etiqueta.setObjectName(nombre)
+        etiqueta.setWordWrap(True)
+        return etiqueta
 
     def _tarjeta(self):
-        f = QFrame()
-        f.setObjectName('tarjeta')
-        sombra = QGraphicsDropShadowEffect(f)
+        frame = QFrame()
+        frame.setObjectName('tarjeta')
+        sombra = QGraphicsDropShadowEffect(frame)
         sombra.setBlurRadius(22)
         sombra.setOffset(0, 5)
         sombra.setColor(QColor(11, 42, 67, 18))
-        f.setGraphicsEffect(sombra)
-        layout = QVBoxLayout(f)
+        frame.setGraphicsEffect(sombra)
+        layout = QVBoxLayout(frame)
         layout.setContentsMargins(24, 22, 24, 22)
         layout.setSpacing(14)
-        return f, layout
+        return frame, layout
 
     def _dato(self, layout, nombre, texto):
-        f = QFrame()
-        f.setObjectName('bloqueResumen')
-        v = QVBoxLayout(f)
-        v.addWidget(self._label(nombre, 'etiquetaResumen'))
+        frame = QFrame()
+        frame.setObjectName('bloqueResumen')
+        vertical = QVBoxLayout(frame)
+        vertical.addWidget(self._label(nombre, 'etiquetaResumen'))
         valor = self._label(texto, 'valorResumen')
-        v.addWidget(valor)
-        layout.addWidget(f)
+        vertical.addWidget(valor)
+        layout.addWidget(frame)
         return valor
 
     def _fecha_cambiada(self, fecha):
@@ -261,9 +263,9 @@ class PaginaReservaSombrilla(QWidget):
         self._columnas = None
         self._redistribuir_sombrillas()
         total = len(self._lista)
-        libres = sum(s.get('estado_visual', '').upper() == 'LIBRE' for s in self._lista)
-        reservadas = sum(s.get('estado_visual', '').upper() == 'RESERVADA' for s in self._lista)
-        cerradas = sum(s.get('estado_visual', '').upper() == 'CERRADA' for s in self._lista)
+        libres = sum(str(s.get('estado_visual', '')).upper() == 'LIBRE' for s in self._lista)
+        reservadas = sum(str(s.get('estado_visual', '')).upper() == 'RESERVADA' for s in self._lista)
+        cerradas = sum(str(s.get('estado_visual', '')).upper() == 'CERRADA' for s in self._lista)
         porcentaje = round(100 * libres / total) if total else 0
         self.info_disponibilidad.setText(f'{libres} de {total} sombrillas disponibles')
         self.detalle_estados.setText(f'Libres: {libres} · Reservadas: {reservadas} · Cerradas: {cerradas}')
@@ -275,10 +277,13 @@ class PaginaReservaSombrilla(QWidget):
     def _redistribuir_sombrillas(self):
         if not hasattr(self, 'grid_sombrillas'):
             return
-        ancho = self.scroll.viewport().width()
-        disponible = ancho - 65 if ancho < 850 else ancho * 0.55 - 65
-        columnas = 1 if disponible < 180 else (2 if disponible < 330 else 3)
-        if self._columnas == columnas:
+        # Usar el ancho del mapa una vez visible, no un ancho provisional de la pagina.
+        ancho = self.panel_mapa.width()
+        if ancho < 100:
+            ancho_panel = self.scroll.viewport().width()
+            ancho = ancho_panel * (0.6 if ancho_panel >= 850 else 1.0) - 65
+        columnas = 1 if ancho < 220 else (2 if ancho < 390 else 3)
+        if columnas == self._columnas:
             return
         self._columnas = columnas
         while self.grid_sombrillas.count():
@@ -359,18 +364,43 @@ class PaginaReservaSombrilla(QWidget):
         self._animaciones[clave] = a
         a.start()
 
+    def solicitar_reajuste(self):
+        if self._reajuste_pendiente:
+            return
+        self._reajuste_pendiente = True
+        QTimer.singleShot(0, self._aplicar_reajuste)
+
+    def _aplicar_reajuste(self):
+        self._reajuste_pendiente = False
+        if self.isVisible():
+            self.actualizar_tamano_panel()
+
     def actualizar_tamano_panel(self):
+        if not hasattr(self, 'zona_contenido'):
+            return
         ancho = self.scroll.viewport().width()
+        if ancho < 100:
+            return
         nuevo = 'vertical' if ancho < 850 else 'horizontal'
         if nuevo != self._disposicion:
-            self.zona_contenido.setDirection(QBoxLayout.Direction.TopToBottom if nuevo == 'vertical' else QBoxLayout.Direction.LeftToRight)
+            self.zona_contenido.setDirection(
+                QBoxLayout.Direction.TopToBottom if nuevo == 'vertical' else QBoxLayout.Direction.LeftToRight)
             self._disposicion = nuevo
-        self.fila_fecha.setDirection(QBoxLayout.Direction.TopToBottom if ancho < 500 else QBoxLayout.Direction.LeftToRight)
+        self.fila_fecha.setDirection(
+            QBoxLayout.Direction.TopToBottom if ancho < 500 else QBoxLayout.Direction.LeftToRight)
+        self.contenedor.layout().activate()
         self._redistribuir_sombrillas()
+
+    def eventFilter(self, objeto, evento):
+        if objeto is self.scroll.viewport() and evento.type() == QEvent.Type.Resize:
+            self.solicitar_reajuste()
+        return super().eventFilter(objeto, evento)
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        self.solicitar_reajuste()
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
-        if hasattr(self, 'zona_contenido') and hasattr(self, 'fila_fecha'):
-            self.actualizar_tamano_panel()
-
-
+        if hasattr(self, '_reajuste_pendiente'):
+            self.solicitar_reajuste()
