@@ -2,6 +2,8 @@ import sys
 
 from PyQt6.QtCore import QDate, QTimer
 
+from PyQt6.QtWidgets import QScrollArea
+
 from PyQt6.QtWidgets import (
     QApplication,
     QWidget,
@@ -24,8 +26,7 @@ from app.view.pagina_notificaciones import PaginaNotificaciones
 from app.view.pagina_reserva_acceso import PaginaReservaAcceso
 from app.view.pagina_reserva_sombrilla import PaginaReservaSombrilla
 from app.view.pagina_reserva_aparcamiento import PaginaReservaAparcamiento
-from app.view.pagina_gestion_personal import PaginaGestionPersonal
-from app.view.pagina_gestion_usuarios import PaginaGestionUsuarios
+from app.view.pagina_gestion_admin import PaginaGestionAdmin
 from app.view.barra_lateral import BarraLateral
 from app.view.notificacion_emergente import NotificacionEmergente
 
@@ -62,7 +63,7 @@ class VentanaPrincipal(QWidget):
 
         self.timer_admin = QTimer(self)
         self.timer_admin.timeout.connect(self.refrescar_admin)
-        self.timer_admin.start(60000)
+        self.timer_admin.start(4000)
 
         # VENTANA
 
@@ -104,8 +105,7 @@ class VentanaPrincipal(QWidget):
         self.socorrista = PaginaSocorrista()
         self.usuario = PaginaUsuario()
 
-        self.gestion_personal = PaginaGestionPersonal()
-        self.gestion_usuarios = PaginaGestionUsuarios()
+        self.gestion_admin = PaginaGestionAdmin()
 
         self.perfil = PaginaPerfil()
         self.reservas = PaginaReservas()
@@ -121,8 +121,8 @@ class VentanaPrincipal(QWidget):
         self.paginas.addWidget(self.registro)
 
         self.paginas.addWidget(self.admin)
-        self.paginas.addWidget(self.gestion_personal)
-        self.paginas.addWidget(self.gestion_usuarios)
+        
+        self.paginas.addWidget(self.gestion_admin)
 
         self.paginas.addWidget(self.socorrista)
         self.paginas.addWidget(self.control_sombrillas)
@@ -170,9 +170,30 @@ class VentanaPrincipal(QWidget):
         self.usuario.boton_notificaciones.clicked.connect(
             self.ir_notificaciones
         )
+        # NAVEGACIÓN DEL MAPA INTERACTIVO
+
+        self.usuario.mapa_playa.zona_seleccionada.connect(
+            self.navegar_desde_mapa
+        )
+        self.socorrista.mapa_playa.zona_seleccionada.connect(
+            self.navegar_desde_mapa
+        )
 
         self.notificaciones.boton_volver.clicked.connect(
             self.volver_dashboard_usuario
+        )
+        # GESTIÓN DE NOTIFICACIONES
+
+        self.notificaciones.marcar_leida_solicitada.connect(
+            self.marcar_notificacion_leida
+        )
+
+        self.notificaciones.eliminar_solicitada.connect(
+            self.eliminar_notificacion
+        )
+
+        self.notificaciones.marcar_todas_solicitada.connect(
+            self.marcar_todas_notificaciones
         )
 
         self.reservas.cancelar_solicitada.connect(
@@ -230,6 +251,9 @@ class VentanaPrincipal(QWidget):
         self.alertas_socorrista.boton_generar_alerta.clicked.connect(
             self.generar_alerta_socorrista
         )
+        self.alertas_socorrista.boton_bandera_automatica.clicked.connect(
+            self.activar_bandera_automatica
+        )
 
         self.control_sombrillas.boton_forzar_cierre.clicked.connect(
             lambda: self.forzar_sombrillas("CERRAR")
@@ -249,31 +273,15 @@ class VentanaPrincipal(QWidget):
 
         # ADMINISTRADOR
 
-        self.admin.boton_gestion_personal.clicked.connect(
-            self.ir_gestion_personal
-        )
-
-        self.gestion_personal.boton_volver.clicked.connect(
-            self.volver_dashboard_admin
-        )
-
-        self.gestion_personal.boton_crear.clicked.connect(
+        self.gestion_admin.boton_crear.clicked.connect(
             self.crear_personal
         )
 
-        self.admin.boton_gestion_usuarios.clicked.connect(
-            self.ir_gestion_usuarios
-        )
-
-        self.gestion_usuarios.boton_volver.clicked.connect(
-            self.volver_dashboard_admin
-        )
-
-        self.gestion_usuarios.boton_bloquear.clicked.connect(
+        self.gestion_admin.boton_bloquear.clicked.connect(
             self.bloquear_usuario
         )
 
-        self.gestion_usuarios.boton_desbloquear.clicked.connect(
+        self.gestion_admin.boton_desbloquear.clicked.connect(
             self.desbloquear_usuario
         )
 
@@ -281,20 +289,36 @@ class VentanaPrincipal(QWidget):
 
         self.paginas.setCurrentWidget(self.inicio)
 
+        # REAJUSTAR DISEÑO AL CAMBIAR DE PÁGINA
+
+        self.paginas.currentChanged.connect(
+            self.reajustar_pagina_actual
+        )
+
         # NOTIFICACIONES VISUALES
 
         self.notificacion_visual = NotificacionEmergente(self)
 
 
 
+    # CAMBIO DE TAMAÑO DE LA VENTANA
+
     def resizeEvent(self, event):
 
         super().resizeEvent(event)
+
+        # RECOLOCAR NOTIFICACIONES EMERGENTES
 
         if hasattr(self, "notificacion_visual"):
 
             if self.notificacion_visual.isVisible():
                 self.notificacion_visual.recolocar()
+
+        # REAJUSTAR PÁGINA ACTUAL
+
+        if hasattr(self, "paginas"):
+
+            self.reajustar_pagina_actual()
 
      # NOTIFICACIONES DE EXITO
 
@@ -387,12 +411,8 @@ class VentanaPrincipal(QWidget):
                 self.volver_dashboard_admin
             )
 
-            botones["personal"].clicked.connect(
-                self.ir_gestion_personal
-            )
-
-            botones["usuarios"].clicked.connect(
-                self.ir_gestion_usuarios
+            botones["gestion"].clicked.connect(
+                self.ir_gestion_admin
             )
 
         # OPCIONES SOCORRISTA
@@ -430,6 +450,32 @@ class VentanaPrincipal(QWidget):
         else:
             self.marcar_menu("inicio")
 
+
+    def ir_gestion_admin(self):
+
+        if self.usuario_actual is None:
+            return
+
+        if self.usuario_actual["rol"] != "ADMINISTRADOR":
+            return
+
+        usuarios = self.usuario_controller.obtener_usuarios(
+            self.usuario_actual["id"]
+        )
+
+        if usuarios == "SIN_PERMISOS":
+            self.mostrar_error(
+                "No tienes permisos para consultar usuarios."
+            )
+            return
+
+        self.gestion_admin.actualizar_usuarios(usuarios)
+        self.gestion_admin.actualizar_roles(
+            self.repo.cargar("roles")
+        )
+
+        self.paginas.setCurrentWidget(self.gestion_admin)
+        self.marcar_menu("gestion")
     def marcar_menu(self, opcion):
 
         if self.barra_lateral is not None:
@@ -507,6 +553,95 @@ class VentanaPrincipal(QWidget):
         self.paginas.setCurrentWidget(self.perfil)
         self.marcar_menu("perfil")
 
+     # REAJUSTAR PÁGINA ACTUAL
+
+    def reajustar_pagina_actual(self, indice=None):
+
+        QTimer.singleShot(
+            0,
+            self.aplicar_diseno_pagina_actual
+        )
+
+    # APLICAR DISEÑO ADAPTABLE
+
+    def aplicar_diseno_pagina_actual(self):
+
+        if not hasattr(self, "paginas"):
+            return
+
+        pagina = self.paginas.currentWidget()
+
+        if pagina is None:
+            return
+
+        # ACTUALIZAR LAYOUT PRINCIPAL
+
+        if pagina.layout() is not None:
+            pagina.layout().activate()
+
+        # ACTUALIZAR ÁREAS DE SCROLL
+
+        for scroll in pagina.findChildren(QScrollArea):
+
+            if scroll.widget() is not None:
+
+                contenido = scroll.widget()
+
+                if contenido.layout() is not None:
+                    contenido.layout().activate()
+
+        # DASHBOARD DE USUARIO
+
+        if pagina == self.usuario:
+
+            ancho = pagina.width()
+            columnas = 2 if ancho < 980 else 4
+
+            if columnas != pagina._columnas_metricas:
+
+                pagina._columnas_metricas = columnas
+                pagina._organizar_metricas(columnas)
+
+            pagina.zona_hexagono.setVisible(
+                ancho >= 850
+            )
+
+            pagina.grid_paneles.setColumnStretch(0, 1)
+            pagina.grid_paneles.setColumnStretch(
+                1,
+                1 if ancho >= 850 else 0
+            )
+
+        # PÁGINA DE RESERVAS
+
+        elif pagina == self.reservas:
+
+            pagina.actualizar_tamano_panel()
+
+        # RESERVA DE SOMBRILLA
+
+        elif pagina == self.reserva_sombrilla:
+
+            pagina.actualizar_tamano_panel()
+
+        # PERFIL
+
+        elif pagina == self.perfil:
+
+            pagina.actualizar_tamano_panel()
+
+        # NOTIFICACIONES
+
+        elif pagina == self.notificaciones:
+
+            pagina.actualizar_tamano_panel()
+
+        # ACTUALIZAR LA GEOMETRÍA
+
+        if pagina.layout() is not None:
+            pagina.layout().activate()
+
+        pagina.update()
 
     # GUARDAR CAMBIOS DEL PERFIL
     def guardar_cambios_perfil(self):
@@ -587,6 +722,86 @@ class VentanaPrincipal(QWidget):
                 "No se han podido guardar los cambios."
             )
 
+    # NAVEGACIÓN DESDE EL MAPA
+
+    def navegar_desde_mapa(self, zona):
+
+        if self.usuario_actual is None:
+            return
+
+        rol = self.usuario_actual["rol"]
+
+        if rol == "USUARIO_REGISTRADO":
+
+            if zona == "sombrillas":
+                self.ir_reserva_sombrilla()
+
+            elif zona == "aparcamiento":
+                self.ir_reserva_aparcamiento()
+
+            elif zona == "playa":
+                self.ir_reserva_acceso()
+
+        elif rol == "SOCORRISTA":
+
+            if zona == "sombrillas":
+                self.ir_control_sombrillas()
+
+            elif zona == "aparcamiento":
+                self.ir_reserva_aparcamiento()
+
+            elif zona in ("bandera", "torres"):
+                self.ir_alertas_socorrista()
+
+        elif rol == "ADMINISTRADOR":
+
+            # El administrador tendrá opciones
+            # informativas, sin modificar instalaciones.
+            pass
+
+    # ACTUALIZAR ESTADO DEL MAPA
+
+    def actualizar_mapa_playa(self):
+
+        if self.usuario_actual is None:
+            return
+
+        rol = self.usuario_actual["rol"]
+
+        if rol not in ("USUARIO_REGISTRADO", "SOCORRISTA"):
+            return
+
+        # OBTENER ESTADOS REALES
+
+        datos = self.reserva_controller.estados_mapa()
+
+        playa = self.repo.cargar_objeto("playa")
+        farolas = self.repo.cargar("farolas") or []
+
+        bandera = playa["estado"]["bandera"]
+
+        estado_farolas = (
+            "ENCENDIDAS"
+            if any(f.get("encendida", False) for f in farolas)
+            else "APAGADAS"
+        )
+
+        # SELECCIONAR MAPA SEGÚN EL ROL
+
+        if rol == "USUARIO_REGISTRADO":
+            mapa = self.usuario.mapa_playa
+
+        else:
+            mapa = self.socorrista.mapa_playa
+
+        # ACTUALIZAR MAPA
+
+        mapa.actualizar_datos(
+            sombrillas=datos["sombrillas"],
+            plazas=datos["plazas"],
+            bandera=bandera,
+            farolas=estado_farolas
+        )
 
     # CAMBIAR CONTRASEÑA
     def guardar_nueva_contrasena(self):
@@ -675,32 +890,125 @@ class VentanaPrincipal(QWidget):
         if self.usuario_actual is None:
             return
 
-        notificaciones = self.repo.cargar("notificaciones")
+        self.actualizar_centro_notificaciones()
 
-        for notificacion in notificaciones:
+        self.paginas.setCurrentWidget(self.notificaciones)
+        self.marcar_menu("notificaciones")
 
-            if notificacion["usuario_id"] == self.usuario_actual["id"]:
+    def actualizar_centro_notificaciones(self):
 
-                notificacion["leida"] = True
+        if self.usuario_actual is None:
+            return
 
-        self.repo.guardar("notificaciones", notificaciones)
+        usuario_id = self.usuario_actual["id"]
+        notificaciones = self.repo.cargar("notificaciones") or []
 
-        notificaciones_usuario = [
-            n for n in notificaciones
-            if n["usuario_id"] == self.usuario_actual["id"]
-        ]
+        notificaciones_usuario = []
+
+        for indice, notificacion in enumerate(notificaciones):
+
+            if notificacion.get("usuario_id") == usuario_id:
+
+                datos = notificacion.copy()
+                datos["_indice_repo"] = indice
+                notificaciones_usuario.append(datos)
 
         self.notificaciones.actualizar_notificaciones(
             notificaciones_usuario
         )
 
-        self.usuario.actualizar_notificaciones(0)
+        sin_leer = sum(
+            not n.get("leida", False)
+            for n in notificaciones_usuario
+        )
+
+        self.usuario.actualizar_notificaciones(sin_leer)
 
         if self.barra_lateral is not None:
-         self.barra_lateral.actualizar_notificaciones(0)
+            self.barra_lateral.actualizar_notificaciones(sin_leer)
 
-        self.paginas.setCurrentWidget(self.notificaciones)
-        self.marcar_menu("notificaciones")
+    def marcar_notificacion_leida(self, indice):
+
+        if self.usuario_actual is None:
+            return
+
+        notificaciones = self.repo.cargar("notificaciones") or []
+
+        if not 0 <= indice < len(notificaciones):
+            return
+
+        if notificaciones[indice].get("usuario_id") != self.usuario_actual["id"]:
+            return
+
+        if notificaciones[indice].get("leida", False):
+            return
+
+        notificaciones[indice]["leida"] = True
+
+        self.repo.guardar("notificaciones", notificaciones)
+
+        self.actualizar_centro_notificaciones()
+
+    def marcar_todas_notificaciones(self):
+
+        if self.usuario_actual is None:
+            return
+
+        notificaciones = self.repo.cargar("notificaciones") or []
+        modificadas = False
+
+        for notificacion in notificaciones:
+
+            if (
+                notificacion.get("usuario_id") == self.usuario_actual["id"]
+                and not notificacion.get("leida", False)
+            ):
+                notificacion["leida"] = True
+                modificadas = True
+
+        if modificadas:
+
+            self.repo.guardar("notificaciones", notificaciones)
+
+            self.mostrar_exito(
+                "Todas las notificaciones se han marcado como leídas."
+            )
+
+        self.actualizar_centro_notificaciones()
+
+    def eliminar_notificacion(self, indice):
+
+        if self.usuario_actual is None:
+            return
+
+        notificaciones = self.repo.cargar("notificaciones") or []
+
+        if not 0 <= indice < len(notificaciones):
+            return
+
+        if notificaciones[indice].get("usuario_id") != self.usuario_actual["id"]:
+            return
+
+        respuesta = QMessageBox.question(
+            self,
+            "Eliminar notificación",
+            "¿Quieres eliminar esta notificación?",
+            QMessageBox.StandardButton.Yes
+            | QMessageBox.StandardButton.No
+        )
+
+        if respuesta != QMessageBox.StandardButton.Yes:
+            return
+
+        del notificaciones[indice]
+
+        self.repo.guardar("notificaciones", notificaciones)
+
+        self.actualizar_centro_notificaciones()
+
+        self.mostrar_exito(
+            "La notificación se ha eliminado correctamente."
+        )
 
     # NAVEGACION SOCORRISTA
 
@@ -767,6 +1075,7 @@ class VentanaPrincipal(QWidget):
                     estado_farolas
                 )
 
+                self.refrescar_admin()
                 self.paginas.setCurrentWidget(self.admin)
 
             # SOCORRISTA
@@ -872,13 +1181,14 @@ class VentanaPrincipal(QWidget):
 
     # REFRESCAR DASHBOARD USUARIO
 
+     # REFRESCAR DASHBOARD USUARIO
+
     def refrescar_dashboard(self):
 
         if self.usuario_actual is None:
             return
 
         if self.usuario_actual["rol"] == "SOCORRISTA":
-
             self.refrescar_socorrista()
             return
 
@@ -981,17 +1291,16 @@ class VentanaPrincipal(QWidget):
 
         # NOTIFICACIONES
 
-        notificaciones = self.repo.cargar("notificaciones")
+        notificaciones = self.repo.cargar("notificaciones") or []
 
         sin_leer = 0
 
         for notificacion in notificaciones:
 
             if (
-                notificacion["usuario_id"] == self.usuario_actual["id"]
-                and not notificacion["leida"]
+                notificacion.get("usuario_id") == self.usuario_actual["id"]
+                and not notificacion.get("leida", False)
             ):
-
                 sin_leer += 1
 
         self.usuario.actualizar_notificaciones(
@@ -1006,15 +1315,24 @@ class VentanaPrincipal(QWidget):
                 sin_leer
             )
 
-         # ACTUALIZAR RESERVAS DEL USUARIO
+        # ACTUALIZAR PÁGINA DE NOTIFICACIONES
+
+        if self.paginas.currentWidget() == self.notificaciones:
+
+            self.actualizar_centro_notificaciones()
+
+        # ACTUALIZAR RESERVAS DEL USUARIO
 
         reservas = self.reserva_controller.reservas_usuario(
             self.usuario_actual["id"]
         )
+         # ACTUALIZAR MAPA ISOMÉTRICO
+
+        self.actualizar_mapa_playa()
 
         self.usuario.actualizar_reservas(reservas)
 
-        # ACTUALIZAR LA PAGINA MIS RESERVAS
+        # ACTUALIZAR PÁGINA MIS RESERVAS
 
         if self.paginas.currentWidget() == self.reservas:
 
@@ -1047,6 +1365,14 @@ class VentanaPrincipal(QWidget):
             self.historial_controller.media_luz(),
             estado_farolas
         )
+        self.admin.actualizar_resumen(
+            self.repo.cargar_objeto("playa"),
+            self.repo.cargar_objeto("configuracion"),
+            self.repo.cargar("sombrillas"),
+            self.repo.cargar("plazas"),
+            self.repo.cargar("reservas"),
+            self.repo.cargar("alertas")
+        )
 
     # REFRESCAR SOCORRISTA
 
@@ -1066,6 +1392,8 @@ class VentanaPrincipal(QWidget):
         viento = 0
         luz = 0
 
+        # SENSORES
+
         medidas_viento = [
             m for m in medidas
             if m["sensor_id"] == "se01"
@@ -1081,6 +1409,8 @@ class VentanaPrincipal(QWidget):
 
         if medidas_luz:
             luz = medidas_luz[-1]["valor"]
+
+        # ESTADO DE LA PLAYA
 
         self.socorrista.actualizar_estado(
             playa["estado"]["bandera"],
@@ -1112,7 +1442,7 @@ class VentanaPrincipal(QWidget):
             cerradas
         )
 
-        # ALERTAS
+        # ALERTAS DEL DASHBOARD
 
         ultima = "-"
 
@@ -1162,9 +1492,32 @@ class VentanaPrincipal(QWidget):
             playa["estado"]["bandera"]
         )
 
+        control = self.playa_controller.obtener_control_bandera()
+
+        self.alertas_socorrista.actualizar_modo_bandera(
+            control["modo_bandera"],
+            control["bandera_manual"]
+        )
+
         self.alertas_socorrista.actualizar_alertas(
             self.playa_controller.alertas_hoy()
         )
+
+        # BANDERA RECOMENDADA SEGÚN EL VIENTO
+
+        if medidas_viento:
+
+            bandera_recomendada = (
+                self.playa_controller._bandera_recomendada(viento)
+            )
+
+            self.alertas_socorrista.actualizar_recomendacion(
+                bandera_recomendada,
+                viento
+            )
+        # ACTUALIZAR MAPA DEL SOCORRISTA
+
+        self.actualizar_mapa_playa()
 
     # CONTROL SOCORRISTA
 
@@ -1193,6 +1546,26 @@ class VentanaPrincipal(QWidget):
         self.alertas_socorrista.limpiar()
         self.mostrar_exito("Alerta generada correctamente.")
         self.refrescar_socorrista()
+
+
+    def activar_bandera_automatica(self):
+
+        if self.usuario_actual is None:
+            return
+
+        if self.usuario_actual["rol"] != "SOCORRISTA":
+            return
+
+        bandera = self.playa_controller.activar_control_automatico(
+            self.usuario_actual["id"]
+        )
+
+        self.mostrar_exito(
+            f"Control automático activado. Bandera actual: {bandera}"
+        )
+
+        self.refrescar_socorrista()
+    
 
     def forzar_sombrillas(self, accion):
 
@@ -1624,7 +1997,7 @@ class VentanaPrincipal(QWidget):
             return
 
         self.paginas.setCurrentWidget(
-            self.gestion_personal
+            self.gestion_admin
         )
 
         self.marcar_menu("personal")
@@ -1668,15 +2041,15 @@ class VentanaPrincipal(QWidget):
 
         administrador_id = self.usuario_actual["id"]
 
-        nombre = self.gestion_personal.nombre.text()
-        apellidos = self.gestion_personal.apellidos.text()
-        dni = self.gestion_personal.dni.text()
-        telefono = self.gestion_personal.telefono.text()
-        correo = self.gestion_personal.correo.text()
-        contrasena = self.gestion_personal.contrasena.text()
+        nombre = self.gestion_admin.nombre.text()
+        apellidos = self.gestion_admin.apellidos.text()
+        dni = self.gestion_admin.dni.text()
+        telefono = self.gestion_admin.telefono.text()
+        correo = self.gestion_admin.correo.text()
+        contrasena = self.gestion_admin.contrasena.text()
 
-        rol = self.gestion_personal.rol.currentData()
-        torre = self.gestion_personal.torre.currentText()
+        rol = self.gestion_admin.rol.currentData()
+        torre = self.gestion_admin.torre.currentText()
 
         resultado = self.usuario_controller.crear_personal(
             administrador_id,
@@ -1692,7 +2065,7 @@ class VentanaPrincipal(QWidget):
 
         if resultado is True:
 
-            self.gestion_personal.limpiar_campos()
+            self.gestion_admin.limpiar_campos()
 
             self.volver_dashboard_admin()
 
@@ -1758,7 +2131,7 @@ class VentanaPrincipal(QWidget):
             return
 
         usuario_id = (
-            self.gestion_usuarios.obtener_usuario_seleccionado()
+            self.gestion_admin.obtener_usuario_seleccionado()
         )
 
         if usuario_id is None:
@@ -1796,7 +2169,7 @@ class VentanaPrincipal(QWidget):
                 self.usuario_actual["id"]
             )
 
-            self.gestion_usuarios.actualizar_usuarios(
+            self.gestion_admin.actualizar_usuarios(
                 usuarios
             )
 

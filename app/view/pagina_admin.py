@@ -1,324 +1,234 @@
 from datetime import datetime
-
-from PyQt6.QtWidgets import (
-    QWidget, QLabel, QPushButton, QVBoxLayout, QHBoxLayout, QFrame, QScrollArea
-)
 from PyQt6.QtCore import Qt
+from PyQt6.QtWidgets import (QWidget,QLabel,QPushButton,QVBoxLayout,QHBoxLayout,
+    QGridLayout,QFrame,QScrollArea,QProgressBar,QSizePolicy)
+from app.view.mapa_playa import MapaPlaya
+from app.view.bandera_animada import BanderaAnimada
+from app.view.pagina_usuario import IconoFarola
 
-from app.view.estilo_admin import (
-    ESTILO_ADMIN, COLOR_BANDERA, crear_tarjeta, crear_pastilla, cambiar_tono,
-    crear_separador, fila_clave_valor
-)
-
-ORIGENES = {
-    "SENSOR": "sensor",
-    "REGLA_AUTOMATICA": "regla automática",
-    "SOCORRISTA_MANUAL": "socorrista (manual)",
-}
-
-NOMBRES_RESERVA = [
-    ("ACCESO", "Acceso"),
-    ("SOMBRILLA", "Sombrillas"),
-    ("APARCAMIENTO", "Aparcamiento"),
-]
-
+COLORES={'VERDE':'#16804A','AMARILLA':'#9A6700','ROJA':'#C62828'}
 
 class TarjetaKpi(QFrame):
-    """Tarjeta pequeña con etiqueta, valor grande y detalle."""
-
-    def __init__(self, etiqueta):
-        super().__init__()
-        self.setObjectName("tarjeta")
-        self.setMinimumHeight(115)
-
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(22, 16, 22, 16)
-        layout.setSpacing(4)
-
-        cabecera = QHBoxLayout()
-        texto = QLabel(etiqueta)
-        texto.setObjectName("etiquetaKpi")
-        cabecera.addWidget(texto)
-        cabecera.addStretch()
-        self.pastilla = crear_pastilla("", "ambar")
-        self.pastilla.hide()
-        cabecera.addWidget(self.pastilla)
-        layout.addLayout(cabecera)
-
-        fila = QHBoxLayout()
-        fila.setSpacing(8)
-        self.valor = QLabel("0")
-        self.valor.setObjectName("valorKpi")
-        self.detalle = QLabel("")
-        self.detalle.setObjectName("detalleKpi")
-        fila.addWidget(self.valor)
-        fila.addWidget(self.detalle, 0, Qt.AlignmentFlag.AlignBottom)
-        fila.addStretch()
-        layout.addLayout(fila)
-
-    def poner(self, valor, detalle=""):
-        self.valor.setText(str(valor))
-        self.detalle.setText(detalle)
-
-    def poner_pastilla(self, texto, tono):
-        cambiar_tono(self.pastilla, texto, tono)
-        self.pastilla.show()
-
+    def __init__(self,titulo):
+        super().__init__();self.setObjectName('metrica')
+        l=QVBoxLayout(self);l.setContentsMargins(18,13,18,13)
+        e=QLabel(titulo);e.setObjectName('etiqueta');l.addWidget(e)
+        self.valor=QLabel('0');self.valor.setObjectName('valor');l.addWidget(self.valor)
+        self.detalle=QLabel('');self.detalle.setObjectName('nota');l.addWidget(self.detalle)
+        self.pastilla=QLabel('');self.pastilla.hide();l.addWidget(self.pastilla)
+    def poner(self,valor,detalle=''):
+        self.valor.setText(str(valor));self.detalle.setText(detalle)
+    def poner_pastilla(self,texto,tono):
+        color={'verde':'#16804A','ambar':'#9A6700','rojo':'#C62828'}.get(tono,'#08769B')
+        self.pastilla.setText(texto);self.pastilla.setStyleSheet(f'color:{color};font-weight:bold;');self.pastilla.show()
 
 class PaginaAdmin(QWidget):
-
     def __init__(self):
-        super().__init__()
+        super().__init__();self.setObjectName('paginaAdmin')
+        self.setStyleSheet('''
+          QWidget#paginaAdmin,QWidget#contenedorAdmin{background:#FBF8F1;}
+          QScrollArea{border:0;background:#FBF8F1;}
+          QLabel{background:transparent;color:#0B2A43;}
+          QLabel#titulo{color:#0B2A43;font-size:28px;font-weight:800;}
+          QLabel#nota,QLabel#etiqueta{color:#607D8B;font-size:13px;}
+          QLabel#valor{color:#0B2A43;font-size:25px;font-weight:bold;}
+          QLabel#seccion{color:#0B2A43;font-size:19px;font-weight:bold;}
+          QFrame#metrica,QFrame#panel{background:white;border:1px solid #E0E9E9;border-radius:16px;}
+          QFrame#bloque{background:#F0F7F9;border:1px solid #D7E9EE;border-radius:11px;}
+          QPushButton{background:#087F80;color:white;border:0;border-radius:10px;padding:10px;}
+        ''')
+        root=QVBoxLayout(self);root.setContentsMargins(0,0,0,0)
+        scroll=QScrollArea();scroll.setWidgetResizable(True)
+        body=QWidget();body.setObjectName('contenedorAdmin')
+        l=QVBoxLayout(body);l.setContentsMargins(24,24,24,30);l.setSpacing(18)
+        cab=QHBoxLayout();textos=QVBoxLayout()
+        self.titulo=QLabel('Panel de administración');self.titulo.setObjectName('titulo')
+        self.subtitulo=QLabel('Supervisión general de Ágora Hábitat');self.subtitulo.setObjectName('nota')
+        textos.addWidget(self.titulo);textos.addWidget(self.subtitulo);cab.addLayout(textos);cab.addStretch()
+        estado=QLabel('● Datos en tiempo real');estado.setStyleSheet('color:#237A57;background:#E3F5ED;border-radius:10px;padding:9px;')
+        cab.addWidget(estado,alignment=Qt.AlignmentFlag.AlignTop);l.addLayout(cab)
+        metricas=QGridLayout();metricas.setSpacing(12)
+        self.kpi_ocupacion=TarjetaKpi('AFORO ACTUAL')
+        self.kpi_bandera=TarjetaKpi('BANDERA')
+        self.kpi_sombrillas=TarjetaKpi('SOMBRILLAS ABIERTAS')
+        self.kpi_aparcamiento=TarjetaKpi('PLAZAS OCUPADAS')
+        self.kpi_usuarios=TarjetaKpi('USUARIOS')
+        for i,k in enumerate((self.kpi_ocupacion,self.kpi_bandera,self.kpi_sombrillas,self.kpi_aparcamiento,self.kpi_usuarios)):
+            metricas.addWidget(k,i//5,i%5)
+        l.addLayout(metricas)
+        seccion=QLabel('Resumen de supervisión');seccion.setObjectName('seccion');l.addWidget(seccion)
+        self.grid_paneles=QGridLayout()
+        self.grid_paneles.setHorizontalSpacing(20)
+        self.grid_paneles.setVerticalSpacing(15)
+        self.grid_paneles.setColumnStretch(0,1)
+        self.grid_paneles.setColumnStretch(1,1)
+        izquierda=QVBoxLayout();izquierda.setSpacing(14)
+        panel,lc=self._panel('Estado de la playa')
+        self.bandera_visual = BanderaAnimada()
+        lc.addWidget(self.bandera_visual, alignment=Qt.AlignmentFlag.AlignCenter)
+        self.estado_resumen=QLabel('Esperando datos')
+        self.estado_resumen.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.estado_resumen.setStyleSheet('background:#E7F3F8;color:#0B2A43;border-radius:9px;padding:10px;font-weight:bold;')
+        lc.addWidget(self.estado_resumen)
 
-        self.setObjectName("paginaAdmin")
-        self.setStyleSheet(ESTILO_ADMIN)
+        self.barra_ocupacion=QProgressBar();self.barra_ocupacion.setRange(0,100)
+        self.barra_ocupacion.setStyleSheet('QProgressBar{background:#E7F3F8;border:0;border-radius:7px;height:12px;}QProgressBar::chunk{background:#087F80;border-radius:7px;}')
+        lc.addWidget(self.barra_ocupacion);izquierda.addWidget(panel)
+        panel,ls=self._panel('Sensores y farolas')
+        bloque_viento=QFrame();bloque_viento.setObjectName('bloque')
+        lv=QVBoxLayout(bloque_viento);lv.setSpacing(7)
+        titulo_viento=QLabel('VIENTO');titulo_viento.setStyleSheet('color:#087F80;font-size:12px;font-weight:bold;')
+        lv.addWidget(titulo_viento)
+        self.max_viento=QLabel('-');self.media_viento=QLabel('-');self.umbral_viento=QLabel('-')
+        for titulo,valor in [('Máximo',self.max_viento),('Media',self.media_viento),('Umbral',self.umbral_viento)]:
+            linea=QHBoxLayout();linea.addWidget(QLabel(titulo));linea.addStretch();linea.addWidget(valor);lv.addLayout(linea)
+        self.barra_viento=QProgressBar();self.barra_viento.setRange(0,100)
+        self.barra_viento.setTextVisible(False)
+        self.barra_viento.setFixedHeight(10)
+        self.barra_viento.setStyleSheet('QProgressBar{background:#DFEBEF;border:0;border-radius:5px;}QProgressBar::chunk{background:#087F80;border-radius:5px;}')
+        lv.addWidget(self.barra_viento)
+        ls.addWidget(bloque_viento)
+        bloque_luz=QFrame();bloque_luz.setObjectName('bloque')
+        ll=QHBoxLayout(bloque_luz)
+        datos_luz=QVBoxLayout()
+        titulo_luz=QLabel('ILUMINACIÓN');titulo_luz.setStyleSheet('color:#087F80;font-size:12px;font-weight:bold;')
+        self.media_luz=QLabel('-');self.estado_farolas=QLabel('Estado: -')
+        datos_luz.addWidget(titulo_luz);datos_luz.addWidget(self.media_luz);datos_luz.addWidget(self.estado_farolas)
+        ll.addLayout(datos_luz,1)
+        self.icono_farola=IconoFarola()
+        ll.addWidget(self.icono_farola,alignment=Qt.AlignmentFlag.AlignCenter)
+        ls.addWidget(bloque_luz)
+        izquierda.addWidget(panel)
+        panel,la=self._panel('Últimas alertas')
+        self.lista_alertas=QVBoxLayout();la.addLayout(self.lista_alertas)
+        self.alertas=QLabel('0 alertas')
+        self.alertas.setObjectName('nota')
+        la.addWidget(self.alertas)
+        izquierda.addWidget(panel)
 
-        # LAYOUT PRINCIPAL + SCROLL
+        panel,lr=self._panel('Reservas activas')
+        self.valores_reserva={}
+        for clave,texto in [('ACCESO','Acceso'),('SOMBRILLA','Sombrillas'),('APARCAMIENTO','Aparcamiento')]:
+            linea=QHBoxLayout();linea.addWidget(QLabel(texto));linea.addStretch()
+            valor=QLabel('0');self.valores_reserva[clave]=valor;linea.addWidget(valor);lr.addLayout(linea)
+        self.reservas=QLabel('0 reservas totales')
+        self.reservas.setObjectName('nota')
+        lr.addWidget(self.reservas)
+        izquierda.addWidget(panel)
 
-        layout_principal = QVBoxLayout(self)
-        layout_principal.setContentsMargins(0, 0, 0, 0)
+        self.grid_paneles.addLayout(izquierda,0,0)
+        self.zona_hexagono=QFrame()
+        self.zona_hexagono.setObjectName('zonaHexagono')
+        self.zona_hexagono.setMinimumWidth(0)
+        layout_mapa=QVBoxLayout(self.zona_hexagono)
+        layout_mapa.setContentsMargins(0,0,0,0)
+        layout_mapa.setSpacing(10)
+        self.mapa_playa=MapaPlaya('ADMINISTRADOR')
+        layout_mapa.addWidget(self.mapa_playa)
+        self.grid_paneles.addWidget(self.zona_hexagono,0,1)
+        l.addLayout(self.grid_paneles)
+        l.addStretch()
+        scroll.setWidget(body);root.addWidget(scroll)
+        # Compatibilidad con las conexiones existentes; la navegación definitiva va en BarraLateral.
+        self.boton_gestion_usuarios=QPushButton('Gestionar usuarios',self);self.boton_gestion_usuarios.hide()
+        self.boton_gestion_personal=QPushButton('Nuevo personal',self);self.boton_gestion_personal.hide()
+        self.boton_historico=QPushButton('Histórico',self);self.boton_historico.hide()
 
-        scroll = QScrollArea()
-        scroll.setWidgetResizable(True)
-        scroll.setFrameShape(QFrame.Shape.NoFrame)
+    def _panel(self,titulo):
+        panel=QFrame();panel.setObjectName('panel');caja=QVBoxLayout(panel)
+        e=QLabel(titulo);e.setObjectName('seccion');caja.addWidget(e)
+        return panel,caja
 
-        contenedor = QWidget()
-        contenedor.setObjectName("contenedorAdmin")
+    def actualizar_usuario(self,usuario):
+        self.titulo.setText(f'Bienvenido, {usuario.get("nombre","Administrador")}')
 
-        layout = QVBoxLayout(contenedor)
-        layout.setContentsMargins(35, 30, 35, 35)
-        layout.setSpacing(22)
+    def actualizar_estadisticas(self,usuarios,reservas,alertas,max_viento,media_viento,media_luz,estado_farolas):
+        self.kpi_usuarios.poner(usuarios,'registrados')
+        self.reservas.setText(f'{reservas} reservas totales')
+        self.max_viento.setText(f'{max_viento} km/h');self.media_viento.setText(f'{media_viento} km/h')
+        self.media_luz.setText(f'{media_luz} lux')
+        encendidas = str(estado_farolas).upper() == 'ENCENDIDAS'
+        self.estado_farolas.setText('Estado: ENCENDIDAS' if encendidas else 'Estado: APAGADAS')
+        self.estado_farolas.setStyleSheet('color:#16804A;font-weight:bold;' if encendidas else 'color:#607D8B;font-weight:bold;')
+        self.icono_farola.cambiar_estado(encendidas)
+        try:
+            media=float(media_viento);umbral=float(self.umbral_viento.text().split()[0])
+            self.barra_viento.setValue(min(100,max(0,round(media/umbral*100))) if umbral>0 else 0)
+        except (ValueError,TypeError,ZeroDivisionError):
+            self.barra_viento.setValue(0)
 
-        # CABECERA
+        self.mapa_playa.actualizar_datos(farolas=estado_farolas)
+        self.subtitulo.setText(f'Supervisión general · actualizado a las {datetime.now():%H:%M}')
 
-        cabecera = QHBoxLayout()
-        textos = QVBoxLayout()
-        textos.setSpacing(2)
+    def actualizar_resumen(self,playa,configuracion,sombrillas,plazas,reservas,alertas):
+        estado=playa.get('estado',{})
+        aforo=estado.get('aforo_actual',0);maximo=configuracion.get('aforo_maximo',0)
+        bandera=estado.get('bandera','VERDE')
+        self.kpi_ocupacion.poner(aforo,f'de {maximo} personas')
+        self.kpi_bandera.poner(bandera.capitalize())
+        self.kpi_bandera.valor.setStyleSheet(f'color:{COLORES.get(bandera,"#0B2A43")};')
+        pct=round(100*aforo/maximo) if maximo else 0
+        self.barra_ocupacion.setValue(max(0,min(100,pct)))
+        self.bandera_visual.cambiar_estado(bandera)
+        mensajes={'VERDE':'Baño permitido','AMARILLA':'Precaución durante el baño','ROJA':'Baño prohibido'}
+        fondos={'VERDE':('#E3F5ED','#237A57'),'AMARILLA':('#FFF4DD','#8A5A12'),'ROJA':('#FCE8E6','#A93838')}
+        fondo,color=fondos.get(bandera,('#E7F3F8','#0B2A43'))
+        self.estado_resumen.setText(f'{mensajes.get(bandera,"Estado de la playa")} · Ocupación {pct}%')
+        self.estado_resumen.setStyleSheet(f'background:{fondo};color:{color};border-radius:9px;padding:10px;font-weight:bold;')
 
-        self.titulo = QLabel("Panel de administración")
-        self.titulo.setObjectName("tituloPagina")
+        self.kpi_sombrillas.poner(sum(s.get('estado')!='CERRADA' for s in sombrillas),f'de {len(sombrillas)}')
+        self.kpi_aparcamiento.poner(sum(p.get('estado')!='LIBRE' for p in plazas),f'de {len(plazas)}')
+        self.umbral_viento.setText(f'{configuracion.get("umbral_viento_kmh","-")} km/h')
+        try:
+            umbral=float(configuracion['umbral_viento_kmh'])
+            media=float(self.media_viento.text().split()[0])
+            self.barra_viento.setValue(min(100,max(0,round(media/umbral*100))) if umbral>0 else 0)
+        except (ValueError,TypeError,KeyError):
+            self.barra_viento.setValue(0)
 
-        self.subtitulo = QLabel("Tiempo real")
-        self.subtitulo.setObjectName("subtituloPagina")
-
-        textos.addWidget(self.titulo)
-        textos.addWidget(self.subtitulo)
-
-        self.boton_gestion_personal = QPushButton("+ Nuevo personal")
-        self.boton_gestion_personal.setObjectName("botonPrincipal")
-        self.boton_gestion_personal.setCursor(Qt.CursorShape.PointingHandCursor)
-
-        self.boton_gestion_usuarios = QPushButton("Gestionar usuarios")
-        self.boton_gestion_usuarios.setObjectName("botonSecundario")
-        self.boton_gestion_usuarios.setCursor(Qt.CursorShape.PointingHandCursor)
-
-        cabecera.addLayout(textos)
-        cabecera.addStretch()
-        cabecera.addWidget(self.boton_gestion_usuarios)
-        cabecera.addWidget(self.boton_gestion_personal)
-        layout.addLayout(cabecera)
-
-        # FILA DE INDICADORES
-
-        fila_kpi = QHBoxLayout()
-        fila_kpi.setSpacing(18)
-
-        self.kpi_ocupacion = TarjetaKpi("Ocupación playa")
-        self.kpi_bandera = TarjetaKpi("Bandera")
-        self.kpi_sombrillas = TarjetaKpi("Sombrillas")
-        self.kpi_aparcamiento = TarjetaKpi("Aparcamiento")
-        self.kpi_usuarios = TarjetaKpi("Usuarios")
-
-        for tarjeta in (self.kpi_ocupacion, self.kpi_bandera, self.kpi_sombrillas,
-                        self.kpi_aparcamiento, self.kpi_usuarios):
-            fila_kpi.addWidget(tarjeta, 1)
-
-        layout.addLayout(fila_kpi)
-
-        # FILA DE DETALLE
-
-        fila_detalle = QHBoxLayout()
-        fila_detalle.setSpacing(18)
-
-        # Sensores
-
-        tarjeta_sensores, layout_sensores = crear_tarjeta("Sensores y farolas")
-
-        fila, self.max_viento = fila_clave_valor("Viento máximo", "0 km/h")
-        layout_sensores.addLayout(fila)
-        fila, self.media_viento = fila_clave_valor("Viento medio", "0 km/h")
-        layout_sensores.addLayout(fila)
-        fila, self.umbral_viento = fila_clave_valor("Umbral de viento", "-")
-        layout_sensores.addLayout(fila)
-        layout_sensores.addWidget(crear_separador())
-        fila, self.media_luz = fila_clave_valor("Luz media", "0 lux")
-        layout_sensores.addLayout(fila)
-
-        fila_farolas = QHBoxLayout()
-        texto_farolas = QLabel("Farolas")
-        texto_farolas.setObjectName("textoFila")
-        self.estado_farolas = crear_pastilla("Apagadas", "gris")
-        fila_farolas.addWidget(texto_farolas)
-        fila_farolas.addStretch()
-        fila_farolas.addWidget(self.estado_farolas)
-        layout_sensores.addLayout(fila_farolas)
-
-        layout_sensores.addStretch()
-
-        # Ultimas alertas
-
-        tarjeta_alertas, layout_alertas = crear_tarjeta("Últimas banderas y alertas")
-
-        self.lista_alertas = QVBoxLayout()
-        self.lista_alertas.setSpacing(10)
-        layout_alertas.addLayout(self.lista_alertas)
-        layout_alertas.addStretch()
-
-        self.alertas = QLabel("0 alertas registradas")
-        self.alertas.setObjectName("notaPie")
-        layout_alertas.addWidget(self.alertas)
-
-        # Reservas
-
-        tarjeta_reservas, layout_reservas = crear_tarjeta("Reservas activas")
-
-        self.valores_reserva = {}
-        for clave, texto in NOMBRES_RESERVA:
-            fila, valor = fila_clave_valor(texto)
-            layout_reservas.addLayout(fila)
-            self.valores_reserva[clave] = valor
-
-        layout_reservas.addWidget(crear_separador())
-        fila, self.reservas = fila_clave_valor("Reservas totales")
-        layout_reservas.addLayout(fila)
-
-        nota_reservas = QLabel("Activas = pendientes o confirmadas.")
-        nota_reservas.setObjectName("notaPie")
-        layout_reservas.addStretch()
-        layout_reservas.addWidget(nota_reservas)
-
-        fila_detalle.addWidget(tarjeta_sensores, 3)
-        fila_detalle.addWidget(tarjeta_alertas, 4)
-        fila_detalle.addWidget(tarjeta_reservas, 3)
-
-        layout.addLayout(fila_detalle)
-        layout.addStretch()
-
-        scroll.setWidget(contenedor)
-        layout_principal.addWidget(scroll)
-
-    # DATOS DEL ADMINISTRADOR
-
-    def actualizar_usuario(self, usuario):
-        self.titulo.setText(f"Hola, {usuario['nombre']}")
-
-    # ESTADISTICAS DEL HISTORIAL
-
-    def actualizar_estadisticas(self, usuarios, reservas, alertas, max_viento,
-                                media_viento, media_luz, estado_farolas):
-
-        self.kpi_usuarios.poner(usuarios, "registrados")
-        self.reservas.setText(str(reservas))
-        self.max_viento.setText(f"{max_viento} km/h")
-        self.media_viento.setText(f"{media_viento} km/h")
-        self.media_luz.setText(f"{media_luz} lux")
-
-        if estado_farolas == "ENCENDIDAS":
-            cambiar_tono(self.estado_farolas, "Encendidas", "ambar")
-        else:
-            cambiar_tono(self.estado_farolas, "Apagadas", "gris")
-
-        self.subtitulo.setText(
-            f"Tiempo real · actualizado a las {datetime.now().strftime('%H:%M')}"
-        )
-
-    # ESTADO DE LA PLAYA, SOMBRILLAS, PLAZAS, RESERVAS Y ALERTAS
-
-    def actualizar_resumen(self, playa, configuracion, sombrillas, plazas, reservas, alertas):
-
-        # Ocupacion
-
-        aforo = playa["estado"].get("aforo_actual", 0)
-        maximo = configuracion.get("aforo_maximo", 0)
-        self.kpi_ocupacion.poner(aforo, f"de {maximo} personas")
-
-        if maximo:
-            porcentaje = round(aforo / maximo * 100)
-            tono = "verde" if porcentaje < 60 else "ambar" if porcentaje < 90 else "rojo"
-            self.kpi_ocupacion.poner_pastilla(f"{porcentaje} %", tono)
-
-        # Bandera
-
-        bandera = playa["estado"].get("bandera", "VERDE")
-        color = COLOR_BANDERA.get(bandera, "#0B2A43")
-        self.kpi_bandera.valor.setStyleSheet(f"color: {color};")
-        self.kpi_bandera.poner(f"⚑ {bandera.capitalize()}")
-
-        # Sombrillas y aparcamiento
-
-        abiertas = len([s for s in sombrillas if s["estado"] != "CERRADA"])
-        self.kpi_sombrillas.poner(abiertas, f"abiertas de {len(sombrillas)}")
-
-        ocupadas = len([p for p in plazas if p["estado"] != "LIBRE"])
-        self.kpi_aparcamiento.poner(ocupadas, f"de {len(plazas)} ocupadas")
-
-        # Umbral de viento
-
-        self.umbral_viento.setText(f"{configuracion.get('umbral_viento_kmh', '-')} km/h")
-
-        # Reservas activas por tipo
-
-        activas = [r for r in reservas if r["estado"] in ("PENDIENTE", "CONFIRMADA")]
-        for clave, etiqueta in self.valores_reserva.items():
-            etiqueta.setText(str(len([r for r in activas if r["tipo"] == clave])))
-
-        # Ultimas alertas (las 5 mas recientes)
+        self.mapa_playa.actualizar_datos(sombrillas=sombrillas,plazas=plazas,bandera=bandera)
+        activas=[r for r in reservas if r.get('estado') in ('PENDIENTE','CONFIRMADA')]
+        tonos={'ACCESO':('#E7F3F8','#08769B'),'SOMBRILLA':('#E3F5ED','#16804A'),'APARCAMIENTO':('#FFF4DD','#9A6700')}
+        for clave,valor in self.valores_reserva.items():
+            cantidad=sum(r.get('tipo')==clave for r in activas)
+            valor.setText(str(cantidad))
+            fondo,color=tonos[clave]
+            valor.setStyleSheet(f'background:{fondo};color:{color};border-radius:9px;padding:7px 13px;font-weight:bold;font-size:16px;')
 
         self.vaciar_lista_alertas()
-
-        self.alertas.setText(f"{len(alertas)} alertas registradas")
-
-        recientes = sorted(alertas, key=lambda a: a["hora"], reverse=True)[:5]
-
-        if not recientes:
-            vacio = QLabel("Sin alertas registradas.")
-            vacio.setObjectName("horaFila")
-            self.lista_alertas.addWidget(vacio)
-
-        for alerta in recientes:
-            self.lista_alertas.addLayout(self.crear_fila_alerta(alerta))
+        self.alertas.setText(f'{len(alertas)} alertas registradas')
+        for a in sorted(alertas,key=lambda x:x.get('hora',''),reverse=True)[:5]:
+            self.lista_alertas.addLayout(self.crear_fila_alerta(a))
+        if not alertas:self.lista_alertas.addWidget(QLabel('Sin alertas registradas'))
 
     def crear_fila_alerta(self, alerta):
-        fila = QHBoxLayout()
-        fila.setSpacing(10)
-
-        color = COLOR_BANDERA.get(alerta["nivel"], "#607D8B")
-        icono = QLabel("⚑")
-        icono.setStyleSheet(f"color: {color}; font-size: 18px; border: none;")
+        fila=QHBoxLayout()
+        fila.setSpacing(9)
+        nivel=str(alerta.get('nivel','')).upper()
+        color=COLORES.get(nivel,'#607D8B')
+        icono=QLabel('●')
+        icono.setStyleSheet(f'color:{color};font-size:17px;')
         icono.setFixedWidth(18)
-
-        origen = ORIGENES.get(alerta["origen"], alerta["origen"].lower())
-        texto = QLabel(f"{alerta['descripcion']} · {origen}")
-        texto.setObjectName("textoFila")
+        texto=QLabel(str(alerta.get('descripcion','')))
         texto.setWordWrap(True)
-
-        hora = QLabel(f"{alerta['hora'][8:10]}/{alerta['hora'][5:7]} {alerta['hora'][11:16]}")
-        hora.setObjectName("horaFila")
-
-        fila.addWidget(icono, 0, Qt.AlignmentFlag.AlignTop)
-        fila.addWidget(texto, 1)
-        fila.addWidget(hora, 0, Qt.AlignmentFlag.AlignTop)
+        texto.setStyleSheet('color:#0B2A43;font-size:13px;')
+        origen={'SENSOR':'Sensor','REGLA_AUTOMATICA':'Automática',
+                'SOCORRISTA_MANUAL':'Manual'}.get(alerta.get('origen'),str(alerta.get('origen','')))
+        pastilla=QLabel(origen)
+        pastilla.setStyleSheet('background:#E7F3F8;color:#08769B;border-radius:8px;padding:5px;font-size:11px;')
+        hora=QLabel(str(alerta.get('hora',''))[11:16])
+        hora.setStyleSheet('color:#607D8B;font-size:12px;')
+        fila.addWidget(icono,alignment=Qt.AlignmentFlag.AlignTop)
+        fila.addWidget(texto,1)
+        fila.addWidget(pastilla,alignment=Qt.AlignmentFlag.AlignTop)
+        fila.addWidget(hora,alignment=Qt.AlignmentFlag.AlignTop)
         return fila
 
     def vaciar_lista_alertas(self):
         while self.lista_alertas.count():
-            elemento = self.lista_alertas.takeAt(0)
-            if elemento.widget():
-                elemento.widget().deleteLater()
-            elif elemento.layout():
-                hijo = elemento.layout()
-                while hijo.count():
-                    sub = hijo.takeAt(0)
-                    if sub.widget():
-                        sub.widget().deleteLater()
-                hijo.deleteLater()
+            item=self.lista_alertas.takeAt(0)
+            if item.widget():item.widget().deleteLater()
+            elif item.layout():
+                while item.layout().count():
+                    sub=item.layout().takeAt(0)
+                    if sub.widget():sub.widget().deleteLater()
