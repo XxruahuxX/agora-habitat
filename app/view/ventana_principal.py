@@ -26,8 +26,7 @@ from app.view.pagina_notificaciones import PaginaNotificaciones
 from app.view.pagina_reserva_acceso import PaginaReservaAcceso
 from app.view.pagina_reserva_sombrilla import PaginaReservaSombrilla
 from app.view.pagina_reserva_aparcamiento import PaginaReservaAparcamiento
-from app.view.pagina_gestion_personal import PaginaGestionPersonal
-from app.view.pagina_gestion_usuarios import PaginaGestionUsuarios
+from app.view.pagina_gestion_admin import PaginaGestionAdmin
 from app.view.barra_lateral import BarraLateral
 from app.view.notificacion_emergente import NotificacionEmergente
 
@@ -64,7 +63,7 @@ class VentanaPrincipal(QWidget):
 
         self.timer_admin = QTimer(self)
         self.timer_admin.timeout.connect(self.refrescar_admin)
-        self.timer_admin.start(60000)
+        self.timer_admin.start(4000)
 
         # VENTANA
 
@@ -106,8 +105,7 @@ class VentanaPrincipal(QWidget):
         self.socorrista = PaginaSocorrista()
         self.usuario = PaginaUsuario()
 
-        self.gestion_personal = PaginaGestionPersonal()
-        self.gestion_usuarios = PaginaGestionUsuarios()
+        self.gestion_admin = PaginaGestionAdmin()
 
         self.perfil = PaginaPerfil()
         self.reservas = PaginaReservas()
@@ -123,8 +121,8 @@ class VentanaPrincipal(QWidget):
         self.paginas.addWidget(self.registro)
 
         self.paginas.addWidget(self.admin)
-        self.paginas.addWidget(self.gestion_personal)
-        self.paginas.addWidget(self.gestion_usuarios)
+        
+        self.paginas.addWidget(self.gestion_admin)
 
         self.paginas.addWidget(self.socorrista)
         self.paginas.addWidget(self.control_sombrillas)
@@ -275,31 +273,15 @@ class VentanaPrincipal(QWidget):
 
         # ADMINISTRADOR
 
-        self.admin.boton_gestion_personal.clicked.connect(
-            self.ir_gestion_personal
-        )
-
-        self.gestion_personal.boton_volver.clicked.connect(
-            self.volver_dashboard_admin
-        )
-
-        self.gestion_personal.boton_crear.clicked.connect(
+        self.gestion_admin.boton_crear.clicked.connect(
             self.crear_personal
         )
 
-        self.admin.boton_gestion_usuarios.clicked.connect(
-            self.ir_gestion_usuarios
-        )
-
-        self.gestion_usuarios.boton_volver.clicked.connect(
-            self.volver_dashboard_admin
-        )
-
-        self.gestion_usuarios.boton_bloquear.clicked.connect(
+        self.gestion_admin.boton_bloquear.clicked.connect(
             self.bloquear_usuario
         )
 
-        self.gestion_usuarios.boton_desbloquear.clicked.connect(
+        self.gestion_admin.boton_desbloquear.clicked.connect(
             self.desbloquear_usuario
         )
 
@@ -429,12 +411,8 @@ class VentanaPrincipal(QWidget):
                 self.volver_dashboard_admin
             )
 
-            botones["personal"].clicked.connect(
-                self.ir_gestion_personal
-            )
-
-            botones["usuarios"].clicked.connect(
-                self.ir_gestion_usuarios
+            botones["gestion"].clicked.connect(
+                self.ir_gestion_admin
             )
 
         # OPCIONES SOCORRISTA
@@ -472,6 +450,32 @@ class VentanaPrincipal(QWidget):
         else:
             self.marcar_menu("inicio")
 
+
+    def ir_gestion_admin(self):
+
+        if self.usuario_actual is None:
+            return
+
+        if self.usuario_actual["rol"] != "ADMINISTRADOR":
+            return
+
+        usuarios = self.usuario_controller.obtener_usuarios(
+            self.usuario_actual["id"]
+        )
+
+        if usuarios == "SIN_PERMISOS":
+            self.mostrar_error(
+                "No tienes permisos para consultar usuarios."
+            )
+            return
+
+        self.gestion_admin.actualizar_usuarios(usuarios)
+        self.gestion_admin.actualizar_roles(
+            self.repo.cargar("roles")
+        )
+
+        self.paginas.setCurrentWidget(self.gestion_admin)
+        self.marcar_menu("gestion")
     def marcar_menu(self, opcion):
 
         if self.barra_lateral is not None:
@@ -1071,6 +1075,7 @@ class VentanaPrincipal(QWidget):
                     estado_farolas
                 )
 
+                self.refrescar_admin()
                 self.paginas.setCurrentWidget(self.admin)
 
             # SOCORRISTA
@@ -1359,6 +1364,14 @@ class VentanaPrincipal(QWidget):
             self.historial_controller.media_viento(),
             self.historial_controller.media_luz(),
             estado_farolas
+        )
+        self.admin.actualizar_resumen(
+            self.repo.cargar_objeto("playa"),
+            self.repo.cargar_objeto("configuracion"),
+            self.repo.cargar("sombrillas"),
+            self.repo.cargar("plazas"),
+            self.repo.cargar("reservas"),
+            self.repo.cargar("alertas")
         )
 
     # REFRESCAR SOCORRISTA
@@ -1984,7 +1997,7 @@ class VentanaPrincipal(QWidget):
             return
 
         self.paginas.setCurrentWidget(
-            self.gestion_personal
+            self.gestion_admin
         )
 
         self.marcar_menu("personal")
@@ -2028,15 +2041,15 @@ class VentanaPrincipal(QWidget):
 
         administrador_id = self.usuario_actual["id"]
 
-        nombre = self.gestion_personal.nombre.text()
-        apellidos = self.gestion_personal.apellidos.text()
-        dni = self.gestion_personal.dni.text()
-        telefono = self.gestion_personal.telefono.text()
-        correo = self.gestion_personal.correo.text()
-        contrasena = self.gestion_personal.contrasena.text()
+        nombre = self.gestion_admin.nombre.text()
+        apellidos = self.gestion_admin.apellidos.text()
+        dni = self.gestion_admin.dni.text()
+        telefono = self.gestion_admin.telefono.text()
+        correo = self.gestion_admin.correo.text()
+        contrasena = self.gestion_admin.contrasena.text()
 
-        rol = self.gestion_personal.rol.currentData()
-        torre = self.gestion_personal.torre.currentText()
+        rol = self.gestion_admin.rol.currentData()
+        torre = self.gestion_admin.torre.currentText()
 
         resultado = self.usuario_controller.crear_personal(
             administrador_id,
@@ -2052,7 +2065,7 @@ class VentanaPrincipal(QWidget):
 
         if resultado is True:
 
-            self.gestion_personal.limpiar_campos()
+            self.gestion_admin.limpiar_campos()
 
             self.volver_dashboard_admin()
 
@@ -2118,7 +2131,7 @@ class VentanaPrincipal(QWidget):
             return
 
         usuario_id = (
-            self.gestion_usuarios.obtener_usuario_seleccionado()
+            self.gestion_admin.obtener_usuario_seleccionado()
         )
 
         if usuario_id is None:
@@ -2156,7 +2169,7 @@ class VentanaPrincipal(QWidget):
                 self.usuario_actual["id"]
             )
 
-            self.gestion_usuarios.actualizar_usuarios(
+            self.gestion_admin.actualizar_usuarios(
                 usuarios
             )
 

@@ -141,5 +141,16 @@
     "estado": "ACTIVO",
     "rol": "SOCORRISTA",
     "torre": "Torre 1"
+  },
+  {
+    "id": "u013",
+    "nombre": "Admin99",
+    "apellidos": "soyAdmin",
+    "dni": "56565665Q",
+    "telefono": "123321232",
+    "correo": "admin99@gmail.com",
+    "contrasena_hash": "03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4",
+    "estado": "ACTIVO",
+    "rol": "ADMINISTRADOR"
   }
 ]
