@@ -5,6 +5,7 @@ from PyQt6.QtWidgets import (QWidget,QLabel,QPushButton,QVBoxLayout,QHBoxLayout,
 from app.view.mapa_playa import MapaPlaya
 from app.view.bandera_animada import BanderaAnimada
 from app.view.pagina_usuario import IconoFarola
+from app.view.hexagono_admin import HexagonoAdmin
 
 COLORES={'VERDE':'#16804A','AMARILLA':'#9A6700','ROJA':'#C62828'}
 
@@ -127,6 +128,12 @@ class PaginaAdmin(QWidget):
         layout_mapa.addWidget(self.mapa_playa)
         self.grid_paneles.addWidget(self.zona_hexagono,0,1)
         l.addLayout(self.grid_paneles)
+
+        # Acceso rápido a las secciones del administrador (hexágono interactivo)
+        titulo_acceso=QLabel('Acceso rápido a las secciones');titulo_acceso.setObjectName('seccion');l.addWidget(titulo_acceso)
+        self.hexagono=HexagonoAdmin()
+        l.addWidget(self.hexagono,alignment=Qt.AlignmentFlag.AlignCenter)
+
         l.addStretch()
         scroll.setWidget(body);root.addWidget(scroll)
         # Compatibilidad con las conexiones existentes; la navegación definitiva va en BarraLateral.
