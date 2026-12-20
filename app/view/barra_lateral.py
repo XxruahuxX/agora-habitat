@@ -194,8 +194,7 @@ class BarraLateral(QWidget):
 
             opciones = [
                 ("inicio", "Inicio"),
-                ("personal", "Gestión de personal"),
-                ("usuarios", "Gestión de usuarios")
+                ("gestion", "Gestión de usuarios y personal")
             ]
 
         elif rol == "SOCORRISTA":
