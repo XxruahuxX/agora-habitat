@@ -2442,3 +2442,49 @@ class VentanaPrincipal(QWidget):
             self.mostrar_error(
                 "No se ha podido modificar el estado del usuario."
             )
+
+    def calcular_aforo_estimado(self):
+
+        from datetime import date
+
+        # Obtener las reservas del JSON
+        reservas = self.repo.cargar("reservas") or []
+
+        # Obtener fecha actual
+        hoy = date.today().isoformat()
+
+        # Contador de personas
+        aforo = 0
+
+        # Recorrer las reservas
+        for reserva in reservas:
+
+            # Solo contar reservas de acceso
+            if reserva.get("tipo") != "ACCESO":
+                continue
+
+            # Solo contar las reservas de hoy
+            if reserva.get("dia") != hoy:
+                continue
+
+            # Solo contar reservas activas
+            if reserva.get("estado") not in (
+                "CONFIRMADA",
+                "PENDIENTE"
+            ):
+                continue
+
+            # Obtener número de personas
+            try:
+
+                personas = int(
+                    reserva.get("personas", 0) or 0
+                )
+
+                if personas > 0:
+                    aforo += personas
+
+            except (ValueError, TypeError):
+                pass
+
+        return aforo
