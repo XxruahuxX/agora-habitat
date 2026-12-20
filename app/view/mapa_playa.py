@@ -32,11 +32,12 @@ PERMISOS = {
         'torres': 'Gestionar alertas'
     },
     'ADMINISTRADOR': {
-        'sombrillas': 'Consultar sombrillas',
-        'aparcamiento': 'Consultar aparcamiento',
-        'bandera': 'Consultar bandera',
-        'playa': 'Consultar acceso',
-        'torres': 'Consultar torres'
+    'sombrillas': 'Consultar sombrillas',
+    'aparcamiento': 'Consultar aparcamiento',
+    'bandera': 'Ver historial y condiciones',
+    'playa': 'Panel de administración',
+    'torres': 'Gestionar usuarios y personal',
+    'farolas': 'Consultar historial de sensores'
     }
 }
 
@@ -1113,6 +1114,31 @@ class MapaPlaya(QWidget):
         if self.zona_hover is None:
             return
 
+        # RESALTAR FAROLAS
+
+        if self.zona_hover == "farolas":
+
+            p.setPen(
+                QPen(QColor("#087F80"), 3)
+            )
+
+            p.setBrush(
+                QColor(47, 184, 176, 55)
+            )
+
+            for x in (220, 680):
+
+                p.drawEllipse(
+                    QRectF(
+                        x - 18,
+                        460,
+                        36,
+                        67
+                    )
+                )
+
+            return
+
         # LA PASARELA TIENE SU PROPIO EFECTO
 
         if self.zona_hover == 'playa':
@@ -1227,6 +1253,22 @@ class MapaPlaya(QWidget):
 
         punto = self._posicion_escena(posicion)
         permisos = PERMISOS.get(self.rol, {})
+
+        # DETECTAR FAROLAS DEL PASEO
+
+        if "farolas" in permisos:
+
+            for x in (220, 680):
+
+                zona_farola = QRectF(
+                    x - 18,
+                    460,
+                    36,
+                    67
+                )
+
+                if zona_farola.contains(punto):
+                    return "farolas"
 
         # BANDERA
 

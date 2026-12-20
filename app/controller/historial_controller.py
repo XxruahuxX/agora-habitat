@@ -1,3 +1,8 @@
+import json
+
+from pathlib import Path
+from datetime import date
+
 class HistorialController:
 
     def __init__(self, repo):
@@ -87,47 +92,150 @@ class HistorialController:
     # HISTORIAL DE MEDIDAS POR DÍA
     # ==========================================
 
+    def _ruta_historico(self):
+
+        # RUTA ABSOLUTA DEL PROYECTO
+
+        raiz = Path(__file__).resolve().parents[2]
+
+        return raiz / "data" / "historico"
+
+
+    # OBTENER MEDICIONES DE UNA FECHA
+
     def obtener_medidas_por_dia(self, fecha):
-        """
-        Devuelve las medidas correspondientes a una fecha.
-        Formato de fecha: YYYY-MM-DD.
-        """
 
-        medidas = self.repo.cargar("medidas")
-        resultado = []
+        try:
+            fecha = date.fromisoformat(fecha).isoformat()
+        except (TypeError, ValueError):
+            return []
 
-        for medida in medidas:
-            fecha_medida = medida.get("fecha", "")
+        hoy = date.today().isoformat()
 
-            if fecha_medida.startswith(fecha):
-                resultado.append(medida)
+        # MEDICIONES DEL DÍA ACTUAL
 
-        return resultado
+        if fecha == hoy:
+
+            medidas = self.repo.cargar("medidas") or []
+
+            return [
+                m for m in medidas
+                if isinstance(m, dict)
+                and str(m.get("fecha", "")).startswith(fecha)
+            ]
+
+        # MEDICIONES HISTÓRICAS
+
+        archivo = (
+            self._ruta_historico()
+            / f"medidas_{fecha}.json"
+        )
+
+        if archivo.is_file():
+
+            try:
+
+                with archivo.open(
+                    "r",
+                    encoding="utf-8"
+                ) as fichero:
+
+                    datos = json.load(fichero)
+
+                # ADMITIR LISTA DE MEDICIONES
+
+                if isinstance(datos, list):
+                    medidas = datos
+
+                # ADMITIR OBJETO CON LISTA DE MEDICIONES
+
+                elif isinstance(datos, dict):
+                    medidas = datos.get("medidas", [])
+
+                else:
+                    medidas = []
+
+                if not isinstance(medidas, list):
+                    return []
+
+                return [
+                    m for m in medidas
+                    if isinstance(m, dict)
+                ]
+
+            except (OSError, ValueError) as error:
+
+                print(
+                    f"Error leyendo el histórico {fecha}: {error}"
+                )
+
+                return []
+
+        # RESPALDO PARA MEDICIONES NO ARCHIVADAS
+
+        medidas = self.repo.cargar("medidas") or []
+
+        return [
+            m for m in medidas
+            if isinstance(m, dict)
+            and str(m.get("fecha", "")).startswith(fecha)
+        ]
+
+
+    # OBTENER TODAS LAS FECHAS DISPONIBLES
 
     def obtener_fechas_disponibles(self):
-        """
-        Devuelve las fechas que contienen medidas registradas.
-        Ordenadas de más reciente a más antigua.
-        """
 
-        medidas = self.repo.cargar("medidas")
         fechas = set()
 
+        # FECHAS DE MEDIDAS ACTUALES
+
+        medidas = self.repo.cargar("medidas") or []
+
         for medida in medidas:
-            fecha_medida = medida.get("fecha", "")
 
-            if fecha_medida:
-                fechas.add(fecha_medida[:10])
+            if not isinstance(medida, dict):
+                continue
 
-        return sorted(fechas, reverse=True)
+            fecha = str(
+                medida.get("fecha", "")
+            )[:10]
+
+            try:
+                date.fromisoformat(fecha)
+                fechas.add(fecha)
+            except ValueError:
+                continue
+
+        # FECHAS DE ARCHIVOS HISTÓRICOS
+
+        carpeta = self._ruta_historico()
+
+        if carpeta.is_dir():
+
+            for archivo in carpeta.glob(
+                "medidas_????-??-??.json"
+            ):
+
+                fecha = archivo.stem.replace(
+                    "medidas_", "", 1
+                )
+
+                try:
+                    date.fromisoformat(fecha)
+                    fechas.add(fecha)
+                except ValueError:
+                    continue
+
+        return sorted(
+            fechas,
+            reverse=True
+        )
+
+
+    # ESTADÍSTICAS DE UN DÍA
 
     def obtener_estadisticas_dia(self, fecha):
-        """
-        Calcula las estadísticas de las medidas de un día.
-
-        se01 = sensor de viento.
-        se04 = sensor de luz.
-        """
 
         medidas = self.obtener_medidas_por_dia(fecha)
 
@@ -137,7 +245,17 @@ class HistorialController:
         for medida in medidas:
 
             try:
-                valor = float(medida.get("valor", 0))
+                valor = float(
+                    medida.get("valor")
+                )
+
+                # EVITAR VALORES NO FINITOS
+
+                if not (
+                    float("-inf") < valor < float("inf")
+                ):
+                    continue
+
             except (TypeError, ValueError):
                 continue
 
@@ -150,6 +268,7 @@ class HistorialController:
                 luz.append(valor)
 
         return {
+
             "total_medidas": len(medidas),
 
             "media_viento": (
@@ -173,5 +292,6 @@ class HistorialController:
             ),
 
             "medidas_viento": len(viento),
+
             "medidas_luz": len(luz)
         }

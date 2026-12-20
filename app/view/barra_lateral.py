@@ -195,6 +195,7 @@ class BarraLateral(QWidget):
             opciones = [
                 ("inicio", "Inicio"),
                 ("gestion", "Gestión de usuarios y personal"),
+                ("recursos", "Gestión de recursos"),
                 ("historial", "Historial de medidas")
             ]
 

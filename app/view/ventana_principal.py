@@ -29,6 +29,9 @@ from app.view.pagina_reserva_aparcamiento import PaginaReservaAparcamiento
 from app.view.pagina_gestion_admin import PaginaGestionAdmin
 from app.view.barra_lateral import BarraLateral
 from app.view.notificacion_emergente import NotificacionEmergente
+from app.view.pagina_historial import PaginaHistorial
+from app.view.pagina_recursos import PaginaRecursosAdmin
+
 
 from app.controller.usuario_controller import UsuarioController
 from app.controller.historial_controller import HistorialController
@@ -64,6 +67,16 @@ class VentanaPrincipal(QWidget):
         self.timer_admin = QTimer(self)
         self.timer_admin.timeout.connect(self.refrescar_admin)
         self.timer_admin.start(4000)
+
+        # CONTROL DEL CAMBIO DE DÍA
+
+        self.ultimo_dia_comprobado = QDate.currentDate()
+
+        self.timer_cambio_dia = QTimer(self)
+        self.timer_cambio_dia.timeout.connect(
+            self.comprobar_cambio_dia
+        )
+        self.timer_cambio_dia.start(60000)
 
         # VENTANA
 
@@ -107,6 +120,13 @@ class VentanaPrincipal(QWidget):
 
         self.gestion_admin = PaginaGestionAdmin()
 
+        # GESTIÓN DE RECURSOS DEL ADMINISTRADOR
+
+        self.recursos_admin = PaginaRecursosAdmin()
+
+        # HISTORIAL DEL ADMINISTRADOR
+        self.historial = PaginaHistorial(self.historial_controller)
+
         self.perfil = PaginaPerfil()
         self.reservas = PaginaReservas()
         self.reserva_acceso = PaginaReservaAcceso()
@@ -123,6 +143,8 @@ class VentanaPrincipal(QWidget):
         self.paginas.addWidget(self.admin)
         
         self.paginas.addWidget(self.gestion_admin)
+        self.paginas.addWidget(self.recursos_admin)
+        self.paginas.addWidget(self.historial)
 
         self.paginas.addWidget(self.socorrista)
         self.paginas.addWidget(self.control_sombrillas)
@@ -178,6 +200,10 @@ class VentanaPrincipal(QWidget):
         self.socorrista.mapa_playa.zona_seleccionada.connect(
             self.navegar_desde_mapa
         )
+        self.admin.mapa_playa.zona_seleccionada.connect(
+            self.navegar_desde_mapa
+        )
+
 
         self.notificaciones.boton_volver.clicked.connect(
             self.volver_dashboard_usuario
@@ -284,6 +310,30 @@ class VentanaPrincipal(QWidget):
         self.gestion_admin.boton_desbloquear.clicked.connect(
             self.desbloquear_usuario
         )
+        # VOLVER DESDE GESTIÓN DE RECURSOS
+ 
+        self.recursos_admin.boton_volver.clicked.connect(
+            self.volver_dashboard_admin
+        )
+
+        # ACCESOS RÁPIDOS DEL DASHBOARD
+
+        self.admin.boton_acceso_gestion.clicked.connect(
+            self.ir_gestion_admin
+        )
+
+        self.admin.boton_acceso_historial.clicked.connect(
+            self.ir_historial
+        )
+        # HISTORIAL
+
+        self.historial.boton_volver.clicked.connect(
+            self.volver_dashboard_admin
+        )
+
+        self.admin.boton_historico.clicked.connect(
+            self.ir_historial
+        )
 
         # PAGINA INICIAL
 
@@ -300,6 +350,64 @@ class VentanaPrincipal(QWidget):
         self.notificacion_visual = NotificacionEmergente(self)
 
 
+        # HISTORIAL DE MEDIDAS
+
+    def ir_historial(self):
+
+        if self.usuario_actual is None:
+            return
+
+        if self.usuario_actual["rol"] != "ADMINISTRADOR":
+            return
+
+        # ACTUALIZAR DATOS REALES
+
+        self.historial.actualizar()
+
+        # MOSTRAR HISTORIAL
+
+        self.paginas.setCurrentWidget(
+            self.historial
+        )
+
+        self.marcar_menu("historial")
+    # COMPROBAR CAMBIO DE DÍA
+
+    def comprobar_cambio_dia(self):
+
+        hoy = QDate.currentDate()
+
+        if hoy == self.ultimo_dia_comprobado:
+            return
+
+        self.ultimo_dia_comprobado = hoy
+
+        # ACTUALIZAR RESERVAS FINALIZADAS
+
+        self.reserva_controller.finalizar_reservas()
+
+        # SINCRONIZAR PLAZAS DEL NUEVO DÍA
+
+        self.reserva_controller.sincronizar_plazas_hoy()
+
+        # ACTUALIZAR DASHBOARD SEGÚN EL ROL
+
+        if self.usuario_actual is None:
+            return
+
+        rol = self.usuario_actual["rol"]
+
+        if rol == "ADMINISTRADOR":
+
+            self.refrescar_admin()
+
+        elif rol == "SOCORRISTA":
+
+            self.refrescar_socorrista()
+
+        elif rol == "USUARIO_REGISTRADO":
+
+            self.refrescar_dashboard()
 
     # CAMBIO DE TAMAÑO DE LA VENTANA
 
@@ -405,6 +513,8 @@ class VentanaPrincipal(QWidget):
 
         # OPCIONES ADMINISTRADOR
 
+        # OPCIONES ADMINISTRADOR
+
         elif rol == "ADMINISTRADOR":
 
             botones["inicio"].clicked.connect(
@@ -413,6 +523,14 @@ class VentanaPrincipal(QWidget):
 
             botones["gestion"].clicked.connect(
                 self.ir_gestion_admin
+            )
+
+            botones["recursos"].clicked.connect(
+                self.ir_recursos_admin
+            )
+
+            botones["historial"].clicked.connect(
+                self.ir_historial
             )
 
         # OPCIONES SOCORRISTA
@@ -451,6 +569,54 @@ class VentanaPrincipal(QWidget):
             self.marcar_menu("inicio")
 
 
+    def ir_recursos_admin(self, tipo="SOMBRILLA"):
+
+        # COMPROBAR SESIÓN
+
+        if self.usuario_actual is None:
+            return
+
+        # COMPROBAR ROL
+
+        if self.usuario_actual["rol"] != "ADMINISTRADOR":
+            return
+
+        # OBTENER RECURSOS REALES
+
+        sombrillas = self.repo.cargar("sombrillas") or []
+
+        plazas = self.repo.cargar("plazas") or []
+
+        farolas = self.repo.cargar("farolas") or []
+
+        # ACTUALIZAR LA VISTA
+
+        self.recursos_admin.actualizar_recursos(
+            sombrillas,
+            plazas,
+            farolas
+        )
+
+        # ELEGIR CATEGORÍA
+
+        if tipo not in (
+            "SOMBRILLA",
+            "APARCAMIENTO",
+            "FAROLA"
+        ):
+            tipo = "SOMBRILLA"
+
+        self.recursos_admin.mostrar_seccion(tipo)
+
+        # MOSTRAR PÁGINA
+
+        self.paginas.setCurrentWidget(
+            self.recursos_admin
+        )
+
+        # MARCAR MENÚ
+
+        self.marcar_menu("recursos")
     def ir_gestion_admin(self):
 
         if self.usuario_actual is None:
@@ -618,6 +784,19 @@ class VentanaPrincipal(QWidget):
 
             pagina.actualizar_tamano_panel()
 
+          # HISTORIAL DEL ADMINISTRADOR
+
+        elif pagina == self.historial:
+
+            pagina.actualizar_tamano_panel()
+
+
+        # GESTIÓN DE RECURSOS DEL ADMINISTRADOR
+
+        elif pagina == self.recursos_admin:
+
+            pagina.actualizar_tamano_panel()
+
         # RESERVA DE SOMBRILLA
 
         elif pagina == self.reserva_sombrilla:
@@ -753,11 +932,45 @@ class VentanaPrincipal(QWidget):
             elif zona in ("bandera", "torres"):
                 self.ir_alertas_socorrista()
 
+        # NAVEGACIÓN DEL ADMINISTRADOR
+
         elif rol == "ADMINISTRADOR":
 
-            # El administrador tendrá opciones
-            # informativas, sin modificar instalaciones.
-            pass
+            # SOMBRILLAS
+
+            if zona == "sombrillas":
+
+                self.ir_recursos_admin("SOMBRILLA")
+
+            # APARCAMIENTO
+
+            elif zona == "aparcamiento":
+
+                self.ir_recursos_admin("APARCAMIENTO")
+
+            # FAROLAS
+
+            elif zona == "farolas":
+
+                self.ir_recursos_admin("FAROLA")
+
+            # TORRES DE SOCORRISMO
+
+            elif zona == "torres":
+
+                self.ir_gestion_admin()
+
+            # BANDERA
+
+            elif zona == "bandera":
+
+                self.ir_historial()
+
+            # ACCESO A LA PLAYA
+
+            elif zona == "playa":
+
+                self.volver_dashboard_admin()
 
     # ACTUALIZAR ESTADO DEL MAPA
 
@@ -1044,6 +1257,10 @@ class VentanaPrincipal(QWidget):
         if isinstance(resultado, dict):
 
             self.usuario_actual = resultado
+
+            # COMPROBAR RESERVAS PENDIENTES
+
+            self.reserva_controller.finalizar_reservas()
 
             rol = resultado["rol"]
 
@@ -1348,15 +1565,36 @@ class VentanaPrincipal(QWidget):
         if self.usuario_actual["rol"] != "ADMINISTRADOR":
             return
 
-        farolas = self.repo.cargar("farolas")
+        # OBTENER DATOS
 
-        estado_farolas = "APAGADAS"
+        playa = self.repo.cargar_objeto("playa")
+        configuracion = self.repo.cargar_objeto("configuracion")
 
-        if any(f["encendida"] for f in farolas):
-            estado_farolas = "ENCENDIDAS"
+        sombrillas = self.repo.cargar("sombrillas") or []
+        plazas = self.repo.cargar("plazas") or []
+        reservas = self.repo.cargar("reservas") or []
+        alertas = self.repo.cargar("alertas") or []
+        farolas = self.repo.cargar("farolas") or []
+
+        # ACTUALIZAR GESTIÓN DE RECURSOS
+
+        if self.paginas.currentWidget() == self.recursos_admin:
+
+            self.recursos_admin.actualizar_recursos(
+                sombrillas,
+                plazas,
+                farolas
+            )
+
+        estado_farolas = (
+            "ENCENDIDAS"
+            if any(f.get("encendida", False) for f in farolas)
+            else "APAGADAS"
+        )
+
+        # ESTADÍSTICAS GENERALES
 
         self.admin.actualizar_estadisticas(
-
             self.historial_controller.usuarios_registrados(),
             self.historial_controller.reservas_totales(),
             self.historial_controller.total_alertas(),
@@ -1365,13 +1603,27 @@ class VentanaPrincipal(QWidget):
             self.historial_controller.media_luz(),
             estado_farolas
         )
+
+        # RESUMEN DE SUPERVISIÓN
+
         self.admin.actualizar_resumen(
-            self.repo.cargar_objeto("playa"),
-            self.repo.cargar_objeto("configuracion"),
-            self.repo.cargar("sombrillas"),
-            self.repo.cargar("plazas"),
-            self.repo.cargar("reservas"),
-            self.repo.cargar("alertas")
+            playa,
+            configuracion,
+            sombrillas,
+            plazas,
+            reservas,
+            alertas
+        )
+
+        # ESTADOS REALES DEL MAPA
+
+        datos_mapa = self.reserva_controller.estados_mapa()
+
+        self.admin.mapa_playa.actualizar_datos(
+            sombrillas=datos_mapa["sombrillas"],
+            plazas=datos_mapa["plazas"],
+            bandera=playa["estado"]["bandera"],
+            farolas=estado_farolas
         )
 
     # REFRESCAR SOCORRISTA
@@ -1414,7 +1666,7 @@ class VentanaPrincipal(QWidget):
 
         self.socorrista.actualizar_estado(
             playa["estado"]["bandera"],
-            playa["estado"]["aforo_actual"],
+            self.calcular_aforo_estimado(),
             viento,
             luz
         )
@@ -2003,31 +2255,7 @@ class VentanaPrincipal(QWidget):
         self.marcar_menu("personal")
 
     def ir_gestion_usuarios(self):
-
-        if self.usuario_actual is None:
-            return
-
-        if self.usuario_actual["rol"] != "ADMINISTRADOR":
-            return
-
-        usuarios = self.usuario_controller.obtener_usuarios(
-            self.usuario_actual["id"]
-        )
-
-        if usuarios == "SIN_PERMISOS":
-            self.notificacion_visual.mostrar(
-                "No tienes permisos para consultar usuarios.",
-                "error"
-            )
-            return
-
-        self.gestion_usuarios.actualizar_usuarios(usuarios)
-
-        self.paginas.setCurrentWidget(
-            self.gestion_usuarios
-        )
-
-        self.marcar_menu("usuarios")
+        self.ir_gestion_admin()
 
     # CREAR PERSONAL
 

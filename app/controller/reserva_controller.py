@@ -262,119 +262,164 @@ class ReservaController:
 
         self.repo.guardar("reservas", reservas)
 
-        # Si es para hoy, la plaza pasa a RESERVADA (el dashboard cuenta por estado)
+        # SINCRONIZAR ESTADO DE LA PLAZA
 
         if dia == date.today().isoformat():
 
-            for plaza in plazas:
-
-                if plaza["id"] == plaza_id:
-                    plaza["estado"] = "RESERVADA"
-
-            self.repo.guardar("plazas", plazas)
+            self.sincronizar_plazas_hoy({plaza_id})
 
         return True
 
+        # CANCELAR RESERVA
+
     def cancelar_reserva(self, reserva_id, usuario_id=None):
 
-        reservas = self.repo.cargar("reservas")
+        reservas = self.repo.cargar("reservas") or []
 
-        reserva_encontrada = None
-
-        for reserva in reservas:
-
-            if reserva["id"] == reserva_id:
-                reserva_encontrada = reserva
-                break
+        reserva_encontrada = next(
+            (r for r in reservas if r.get("id") == reserva_id),
+            None
+        )
 
         if reserva_encontrada is None:
             return False
 
+        # COMPROBAR PROPIETARIO
+
         if usuario_id is not None:
 
-            if reserva_encontrada["usuario_id"] != usuario_id:
+            if reserva_encontrada.get("usuario_id") != usuario_id:
                 return False
 
-        if reserva_encontrada["estado"] == "CANCELADA":
+        # COMPROBAR ESTADO
+
+        if reserva_encontrada.get("estado") not in (
+            "CONFIRMADA", "PENDIENTE"
+        ):
             return False
+
+        hoy = date.today().isoformat()
+
+        plazas_afectadas = set()
+
+        # SI CANCELA ACCESO, CANCELAR RESERVAS ASOCIADAS
 
         if reserva_encontrada["tipo"] == "ACCESO":
 
             for reserva in reservas:
 
                 if (
-                    reserva["usuario_id"] == reserva_encontrada["usuario_id"]
-                    and reserva["dia"] == reserva_encontrada["dia"]
-                    and reserva["tipo"] in ("SOMBRILLA", "APARCAMIENTO")
-                    and reserva["estado"] in ("CONFIRMADA", "PENDIENTE")
+                    reserva.get("usuario_id") == reserva_encontrada["usuario_id"]
+                    and reserva.get("dia") == reserva_encontrada["dia"]
+                    and reserva.get("tipo") in ("SOMBRILLA", "APARCAMIENTO")
+                    and reserva.get("estado") in ("CONFIRMADA", "PENDIENTE")
                 ):
 
                     reserva["estado"] = "CANCELADA"
 
-                    if reserva["tipo"] == "APARCAMIENTO":
+                    # SOLO SINCRONIZAR PLAZAS DE HOY
 
-                        self._liberar_plaza(
-                            reserva["plaza_id"]
-                        )
+                    if (
+                        reserva["tipo"] == "APARCAMIENTO"
+                        and reserva["dia"] == hoy
+                    ):
+                        plazas_afectadas.add(reserva["plaza_id"])
+
+        # CANCELAR RESERVA PRINCIPAL
 
         reserva_encontrada["estado"] = "CANCELADA"
 
-        if reserva_encontrada["tipo"] == "APARCAMIENTO":
-
-            self._liberar_plaza(
+        if (
+            reserva_encontrada["tipo"] == "APARCAMIENTO"
+            and reserva_encontrada["dia"] == hoy
+        ):
+            plazas_afectadas.add(
                 reserva_encontrada["plaza_id"]
             )
 
-        self.repo.guardar(
-            "reservas",
-            reservas
-        )
+        # GUARDAR RESERVAS PRIMERO
+
+        self.repo.guardar("reservas", reservas)
+
+        # SINCRONIZAR ÚNICAMENTE PLAZAS AFECTADAS DE HOY
+
+        if plazas_afectadas:
+            self.sincronizar_plazas_hoy(plazas_afectadas)
 
         return True
     
+       # FINALIZAR RESERVAS
+
     def finalizar_reservas(self):
 
-        reservas = self.repo.cargar("reservas")
+        reservas = self.repo.cargar("reservas") or []
 
         ahora = datetime.now()
+        hoy = date.today().isoformat()
 
         cambios = False
+        plazas_afectadas = set()
 
         for reserva in reservas:
 
-            if reserva["estado"] == "CONFIRMADA":
+            if reserva.get("estado") != "CONFIRMADA":
+                continue
 
-                dia = reserva["dia"]
+            dia = reserva.get("dia")
+            tipo = reserva.get("tipo")
 
-                if reserva["tipo"] == "SOMBRILLA":
+            # SOMBRILLAS
 
-                    fecha_fin = datetime.strptime(dia + " " + reserva["hasta"],"%Y-%m-%d %H:%M")
+            if tipo == "SOMBRILLA":
 
-                    if ahora >= fecha_fin:
+                fecha_fin = datetime.strptime(
+                    dia + " " + reserva["hasta"],
+                    "%Y-%m-%d %H:%M"
+                )
 
-                        reserva["estado"] = "FINALIZADA"
-                        cambios = True
+                if ahora >= fecha_fin:
 
-                elif reserva["tipo"] == "ACCESO":
+                    reserva["estado"] = "FINALIZADA"
+                    cambios = True
 
-                    fecha_fin = datetime.strptime(dia + " 23:59","%Y-%m-%d %H:%M")
+            # ACCESO A LA PLAYA
 
-                    if ahora >= fecha_fin:
+            elif tipo == "ACCESO":
 
-                        reserva["estado"] = "FINALIZADA"
+                fecha_fin = datetime.strptime(
+                    dia + " 23:59",
+                    "%Y-%m-%d %H:%M"
+                )
 
-                        cambios = True
+                if ahora >= fecha_fin:
 
-                elif reserva["tipo"] == "APARCAMIENTO":
+                    reserva["estado"] = "FINALIZADA"
+                    cambios = True
 
-                    if reserva.get("hora_salida") is not None:
+            # APARCAMIENTO
 
-                        reserva["estado"] = "FINALIZADA"
+            elif tipo == "APARCAMIENTO":
 
-                        cambios = True
+                if reserva.get("hora_salida") is not None:
+
+                    reserva["estado"] = "FINALIZADA"
+                    cambios = True
+
+                    if dia == hoy:
+                        plazas_afectadas.add(
+                            reserva["plaza_id"]
+                        )
+
+        # GUARDAR CAMBIOS
+
         if cambios:
 
-            self.repo.guardar("reservas",reservas)
+            self.repo.guardar("reservas", reservas)
+
+            # ACTUALIZAR PLAZAS FINALIZADAS HOY
+
+            if plazas_afectadas:
+                self.sincronizar_plazas_hoy(plazas_afectadas)
 
     def disponible(self, sombrilla_id, dia=None):
 
@@ -514,3 +559,60 @@ class ReservaController:
             "sombrillas": estado_sombrillas,
             "plazas": estado_plazas
         }
+
+    # SINCRONIZAR ESTADO DE PLAZAS DEL DÍA ACTUAL
+
+    def sincronizar_plazas_hoy(self, plaza_ids=None):
+
+        hoy = date.today().isoformat()
+
+        plazas = self.repo.cargar("plazas") or []
+        reservas = self.repo.cargar("reservas") or []
+
+        # IDENTIFICAR PLAZAS RESERVADAS HOY
+
+        plazas_reservadas = {
+            r.get("plaza_id")
+            for r in reservas
+            if r.get("tipo") == "APARCAMIENTO"
+            and r.get("dia") == hoy
+            and r.get("estado") in ("CONFIRMADA", "PENDIENTE")
+        }
+
+        cambios = False
+
+        for plaza in plazas:
+
+            identificador = plaza["id"]
+
+            if plaza_ids is not None and identificador not in plaza_ids:
+                continue
+
+            estado_actual = str(
+                plaza.get("estado", "LIBRE")
+            ).upper()
+
+            # NO MODIFICAR PLAZAS FÍSICAMENTE OCUPADAS
+
+            if estado_actual == "OCUPADA":
+                continue
+
+            # EXISTE RESERVA ACTIVA PARA HOY
+
+            if identificador in plazas_reservadas:
+
+                if estado_actual != "RESERVADA":
+                    plaza["estado"] = "RESERVADA"
+                    cambios = True
+
+            # YA NO EXISTE RESERVA ACTIVA PARA HOY
+
+            elif estado_actual == "RESERVADA":
+
+                plaza["estado"] = "LIBRE"
+                cambios = True
+
+        if cambios:
+            self.repo.guardar("plazas", plazas)
+
+        return cambios
