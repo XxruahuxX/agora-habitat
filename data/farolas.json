@@ -1,14 +1,14 @@
 [
   {
     "id": "f01",
-    "encendida": false
+    "encendida": true
   },
   {
     "id": "f02",
-    "encendida": false
+    "encendida": true
   },
   {
     "id": "f03",
-    "encendida": false
+    "encendida": true
   }
 ]
