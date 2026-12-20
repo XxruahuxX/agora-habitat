@@ -97,6 +97,16 @@ class ReservaController:
         if dia is None:
             dia = date.today().isoformat()
 
+          # VALIDAR FECHA DE RESERVA
+        try:
+            fecha_reserva = date.fromisoformat(dia)
+
+        except (ValueError, TypeError):
+            return False
+
+        if fecha_reserva < date.today():
+            return False
+
         if not self._existe_usuario(usuario_id):
             raise ValueError(f"El usuario {usuario_id} no existe")
 
@@ -414,3 +424,93 @@ class ReservaController:
             raise ValueError(f"La plaza {plaza_id} no existe")
 
         self.repo.guardar("plazas",plazas)
+
+
+    # ESTADOS DE LAS INSTALACIONES PARA EL MAPA
+
+    def estados_mapa(self, dia=None):
+
+        if dia is None:
+            dia = date.today().isoformat()
+
+        fecha = date.fromisoformat(dia)
+        es_hoy = fecha == date.today()
+
+        reservas = self.repo.cargar("reservas") or []
+        sombrillas = self.repo.cargar("sombrillas") or []
+        plazas = self.repo.cargar("plazas") or []
+
+        # RESERVAS ACTIVAS PARA LA FECHA
+
+        reservas_activas = [
+            r for r in reservas
+            if r.get("dia") == dia
+            and r.get("estado") in ("CONFIRMADA", "PENDIENTE")
+        ]
+
+        sombrillas_reservadas = {
+            r.get("sombrilla_id")
+            for r in reservas_activas
+            if r.get("tipo") == "SOMBRILLA"
+        }
+
+        plazas_reservadas = {
+            r.get("plaza_id")
+            for r in reservas_activas
+            if r.get("tipo") == "APARCAMIENTO"
+        }
+
+        # ESTADOS DE SOMBRILLAS
+
+        estado_sombrillas = []
+
+        for sombrilla in sombrillas:
+
+            datos = sombrilla.copy()
+            identificador = datos["id"]
+
+            if es_hoy and datos.get("estado") == "CERRADA":
+                estado = "CERRADA"
+
+            elif identificador in sombrillas_reservadas:
+                estado = "RESERVADA"
+
+            else:
+                estado = "LIBRE"
+
+            datos["estado_visual"] = estado
+            estado_sombrillas.append(datos)
+
+        # ESTADOS DE APARCAMIENTO
+
+        estado_plazas = []
+
+        for plaza in plazas:
+
+            datos = plaza.copy()
+            identificador = datos["id"]
+
+            estado_fisico = str(
+                datos.get("estado", "LIBRE")
+            ).upper()
+
+            if es_hoy and estado_fisico == "OCUPADA":
+                estado = "OCUPADA"
+
+            elif identificador in plazas_reservadas:
+                estado = "RESERVADA"
+
+            elif es_hoy and estado_fisico != "LIBRE":
+                estado = estado_fisico
+
+            else:
+                estado = "LIBRE"
+
+            datos["estado_visual"] = estado
+            estado_plazas.append(datos)
+
+        return {
+            "fecha": dia,
+            "sombrillas": estado_sombrillas,
+            "plazas": estado_plazas
+        }
