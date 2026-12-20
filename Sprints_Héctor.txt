@@ -1,34 +1,61 @@
-Héctor Muñoz Palmero
+# Héctor Muñoz Palmero
 
+---
 
-Tareas del primer sprint:
+## Tareas del primer sprint realizadas:
 
--Modificación del Trello y Product backlog
+- Modificación del Trello y Product backlog
 
--Revisión final y exportación de los 3 PDF
+- Revisión final y exportación de los 3 PDF
 
--Estado del arte: playas y ciudades
+- Estado del arte: playas y ciudades
 inteligentes
 
--Matriz de requisitos y descripción de la
+- Matriz de requisitos y descripción de la
 solución
 
+---
 
+## Tareas del segundo sprint realizadas:
 
-Tareas del segundo sprint:
+- Rutas del proyecto y git
 
--Rutas del proyecto y git
+- Login, registro y vista por rol (tras hacer el login)
 
--Login, registro y vista por rol (tras hacer el login)
+---
 
-Tareas del tercer sprint:
+## Tareas del tercer sprint realizadas:
 
--Farolas, luz y encendido automático
+- Farolas, luz y encendido automático
 
--Generar datos simulados y meterlos en los JSON , posteriormente coger esos datos para iniciar la simulación y mostrar resultados por pantalla
+- Generar datos simulados y meterlos en los JSON , posteriormente coger esos datos para iniciar la simulación y mostrar resultados por pantalla
 
--Crear vistas provisionales para comprobar el funcionamiento.
+- Crear vistas provisionales para comprobar el funcionamiento.
 
--Instalar PyQt6 y migrar las vistas que teníamos antes
+- Instalar PyQt6 y migrar las vistas que teníamos antes
+
+---
+
+## Tareas del cuarto sprint realizadas:
+
+- Desarrollo y rediseño de prácticamente todas las interfaces de los tres roles: usuario, socorrista y administrador.
+
+- Creación e implementación del hexágono interactivo pedido por el cliente
+
+- Implementación de diseños adaptables a diferentes tamaños de pantalla.
+
+- Desarrollo y mejora del mapa interactivo de la playa y conexión con las distintas secciones.
+
+- Creación y mejora de las interfaces de reservas, gestión de recursos, estadísticas y supervisión.
+
+- Integración de datos reales de reservas, sensores y alertas en las diferentes vistas.
+
+- Corrección de errores relacionados con la lectura, escritura y actualización de los archivos JSON.
+
+- Implementación del cálculo del aforo estimado a partir de las reservas.
+
+- Corrección de errores y mejoras generales en el funcionamiento de la aplicación.
+
+- Finalizar requisitos funcionales y no funcionales + revisar los casos de usuario
 
 

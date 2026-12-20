@@ -3,3 +3,15 @@ Soy Jesús Guinea
 He hecho el mockup de las ventanas y del perfil principal del usuario
 Modificación del Trello y Product backlog
 Revisión final y exportación de los 3 PDF
+
+Sprint 2
+He hecho los datos reales de los diferentes JSON
+
+Sprint 3
+refactorización del código
+Crear la base de los test
+
+Sprint 4
+He utilizado SonarQube para ver el Coverage de los test y ver en que se podían mejorar
+Reparar la vista admin y socorrista
+Completar los test

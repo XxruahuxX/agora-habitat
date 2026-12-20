@@ -14,5 +14,13 @@
   {
     "id": "p04",
     "estado": "LIBRE"
+  },
+  {
+    "id": "p05",
+    "estado": "RESERVADA"
+  },
+  {
+    "id": "p06",
+    "estado": "LIBRE"
   }
 ]

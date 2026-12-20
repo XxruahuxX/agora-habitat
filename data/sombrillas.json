@@ -2,7 +2,7 @@
   {
     "id": "s01",
     "fila": 1,
-    "estado": "RESERVADA"
+    "estado": "LIBRE"
   },
   {
     "id": "s02",
@@ -17,7 +17,7 @@
   {
     "id": "s04",
     "fila": 2,
-    "estado": "CERRADA"
+    "estado": "LIBRE"
   },
   {
     "id": "s05",

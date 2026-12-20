@@ -35,137 +35,298 @@ La planificación se organiza mediante:
 
 ## Funcionalidades principales
 
-- Gestión de usuarios:
-    - Inicio de sesión mediante correo electrónico o DNI.
-    - Registro de nuevos usuarios.
-    - Gestión de roles.
-    - Control de estados de usuario (activo o bloqueado).
-    - Almacenamiento seguro de contraseñas mediante SHA-256.
+### Gestión de usuarios
 
-- Reservas:
-    - Reserva de sombrillas.
-    - Reserva de plazas de aparcamiento.
-    - Consulta de reservas activas.
-    - Cancelación de reservas.
-    - Control de disponibilidad.
+- Inicio de sesión mediante correo electrónico o DNI.
+- Registro de nuevos usuarios.
+- Gestión de roles: usuario, socorrista y administrador.
+- Control de estados de usuario (activo o bloqueado).
+- Almacenamiento de contraseñas mediante SHA-256.
+- Gestión de perfiles de usuario.
+- Administración de usuarios y personal.
+- Acceso a interfaces específicas según el rol.
+
+### Sistema de reservas
+
+La aplicación permite realizar y gestionar diferentes tipos de reservas:
+
+**Reserva de acceso a la playa:**
+- Selección de fecha y hora.
+- Indicación del número de personas.
+- Consulta de disponibilidad.
+
+**Reserva de sombrillas:**
+- Selección de fecha y horario.
+- Selección visual de sombrillas.
+- Consulta del estado de las sombrillas.
+
+**Reserva de aparcamiento:**
+- Selección de fecha.
+- Selección de plaza.
+- Registro de matrícula.
+- Consulta de disponibilidad.
+
+**Gestión de reservas:**
+- Consulta de reservas activas.
+- Consulta del historial de reservas.
+- Cancelación de reservas.
+- Actualización de disponibilidad.
+
+### Estado de la playa
+
+- Gestión de la bandera de playa.
+- Estimación del aforo mediante las reservas de acceso.
+- Seguimiento de condiciones meteorológicas.
+- Supervisión del estado de sombrillas y aparcamientos.
+- Consulta de alertas y notificaciones.
+
+### Simulación de sensores
+
+El sistema incorpora simuladores para representar el funcionamiento de sensores reales.
+
+**Sensor de viento:**
+- Generación automática de medidas.
+- Almacenamiento histórico.
+- Supervisión de umbrales.
+- Generación de alertas.
+
+**Sensor de iluminación:**
+- Generación automática de niveles de luminosidad.
+- Encendido y apagado automático de farolas.
+- Supervisión del estado de iluminación.
+
+Las medidas se generan periódicamente y se almacenan
+en archivos JSON para su posterior consulta.
+
+### Gestión de sombrillas
+
+- Apertura y cierre automático según las condiciones meteorológicas.
+- Control manual por parte del socorrista.
+- Sistema de alertas.
+- Notificaciones a usuarios afectados.
+- Representación visual del estado de las sombrillas.
+
+### Gestión de recursos
+
+El administrador dispone de una interfaz para consultar
+los recursos disponibles en la playa.
+
+- Sombrillas.
+- Plazas de aparcamiento.
+- Farolas.
+- Consulta de estados.
+- Filtros y selección visual de recursos.
+
+### Alertas y notificaciones
+
+- Generación de alertas relacionadas con los sensores.
+- Consulta de alertas registradas.
+- Notificaciones a los usuarios.
+- Visualización de avisos mediante elementos gráficos.
+
+### Mapa hexagonal interactivo
+
+Se ha implementado un mapa hexagonal de la playa siguiendo
+los requisitos solicitados por el cliente.
+
+El mapa representa diferentes zonas e instalaciones:
+
+- Playa.
+- Sombrillas.
+- Aparcamiento.
+- Torres de socorrismo.
+- Bandera.
+
+Permite interactuar con las distintas zonas y navegar
+a diferentes apartados de la aplicación.
 
 
-- Estado de la playa:
-    - Gestión de bandera de playa.
-    - Control de aforo.
-    - Seguimiento de condiciones meteorológicas.
-    - Supervisión del estado de sombrillas y aparcamientos.
+# Dashboards por rol
 
-- Simulación de sensores:
-    - El sistema incorpora simuladores para representar el funcionamiento de sensores reales:
+La aplicación dispone de tres paneles principales,
+adaptados a las funcionalidades de cada rol.
 
-            - Sensor de viento:
-                - Generación automática de medidas.
-                - Almacenamiento histórico.
+### Usuario registrado
 
-            - Sensor de iluminación:
-                - Generación automática de niveles de luminosidad.
-                - Encendido y apagado automático de farolas.
+Permite consultar el estado de la playa y gestionar
+los servicios disponibles.
 
-    Las medidas se generan periódicamente y se almacenan en el sistema para su posterior consulta.
+- Estado de la bandera.
+- Velocidad del viento.
+- Nivel de iluminación.
+- Estado de las sombrillas.
+- Estado del aparcamiento.
+- Reservas del usuario.
+- Reserva de acceso a la playa.
+- Reserva de sombrillas.
+- Reserva de aparcamiento.
+- Consulta de notificaciones.
+- Gestión del perfil.
+- Mapa interactivo de la playa.
 
-- Gestión de sombrillas:
-    - Apertura y cierre automático por condiciones meteorológicas.
-    - Control manual por parte del socorrista.
-    - Sistema de alertas.
-    - Notificaciones a usuarios afectados.
+### Socorrista
 
+Panel destinado a supervisar las condiciones de seguridad
+y los recursos de la playa.
 
-## Dashboards por rol:
+- Estado de la bandera.
+- Aforo estimado según las reservas.
+- Velocidad del viento.
+- Nivel de iluminación.
+- Estado de las farolas.
+- Supervisión de sombrillas.
+- Control manual de sombrillas.
+- Consulta de alertas.
+- Mapa interactivo de la playa.
 
-- Usuario Registrado:
-    Visualización en tiempo real de:
+### Administrador
 
-    - Estado de la playa.
-    - Velocidad del viento.
-    - Nivel de iluminación.
-    - Estado de sombrillas.
-    - Estado del aparcamiento.
-    - Reservas asociadas al usuario.
+Panel de supervisión y administración general.
 
-- Socorrista:
-    Panel de supervisión con:
+- Gestión de usuarios y personal.
+- Consulta de estadísticas.
+- Supervisión de reservas.
+- Gestión de recursos.
+- Estado de sombrillas y aparcamientos.
+- Consulta del aforo estimado.
+- Velocidad máxima del viento.
+- Media de viento.
+- Media de iluminación.
+- Estado de las farolas.
+- Historial de medidas.
+- Supervisión de alertas.
+- Mapa interactivo de la playa.
 
-    - Estado actual de la playa.
-    - Alertas activas.
-    - Estado de sombrillas.
-    - Información meteorológica en tiempo real.
+### Diseño de las interfaces
 
-- Administrador:
-    Panel de estadísticas del sistema:
+Todas las interfaces están desarrolladas utilizando PyQt6.
 
-    - Usuarios registrados.
-    - Reservas realizadas.
-    - Alertas generadas.
-    - Velocidad máxima del viento.
-    - Media de viento.
-    - Media de iluminación.
+Durante el Sprint 4 se han rediseñado y mejorado
+las vistas de los tres roles.
+
+Las principales características son:
+
+- Diseño adaptable a diferentes tamaños de pantalla.
+- Barra lateral de navegación.
+- Mapa hexagonal interactivo.
+- Tarjetas de información.
+- Indicadores visuales de estado.
+- Animaciones.
+- Barras de progreso.
+- Formularios de reserva.
+- Componentes gráficos personalizados.
 
 ## Estructura del proyecto
+
 
 ```text
 agora-habitat/
 │
+├── .vscode/
+│
 ├── app/
+│   │
 │   ├── controller/
-│   │   ├── usuario_controller.py
-│   │   ├── reserva_controller.py
-│   │   ├── playa_controller.py
-│   │   ├── sombrilla_controller.py
 │   │   ├── farola_controller.py
-│   │   └── historial_controller.py
+│   │   ├── historial_controller.py
+│   │   ├── playa_controller.py
+│   │   ├── reserva_controller.py
+│   │   ├── sombrilla_controller.py
+│   │   └── usuario_controller.py
 │   │
 │   ├── model/
-│   │   ├── usuario.py
-│   │   ├── sombrilla.py
 │   │   ├── farola.py
-│   │   ├── sensor_viento.py
+│   │   ├── repositorio_json.py
 │   │   ├── sensor_luz.py
-│   │   └── repositorio_json.py
+│   │   ├── sensor_viento.py
+│   │   ├── sombrilla.py
+│   │   └── usuario.py
 │   │
 │   ├── simulacion/
-│   │   ├── simulador_viento.py
-│   │   └── simulador_luz.py
+│   │   ├── simulador_luz.py
+│   │   └── simulador_viento.py
 │   │
 │   ├── view/
-│   │   ├── ventana_principal.py
+│   │   ├── bandera_animada.py
+│   │   ├── barra_lateral.py
+│   │   ├── mapa_playa.py
+│   │   ├── notificacion_emergente.py
+│   │   │
+│   │   ├── pagina_admin.py
+│   │   ├── pagina_alertas.py
+│   │   ├── pagina_control_sombrillas.py
+│   │   ├── pagina_gestion_admin.py
+│   │   ├── pagina_historial.py
 │   │   ├── pagina_inicio.py
 │   │   ├── pagina_login.py
+│   │   ├── pagina_notificaciones.py
+│   │   ├── pagina_perfil.py
+│   │   ├── pagina_recursos.py
 │   │   ├── pagina_registro.py
-│   │   ├── pagina_usuario.py
+│   │   ├── pagina_reserva_acceso.py
+│   │   ├── pagina_reserva_aparcamiento.py
+│   │   ├── pagina_reserva_sombrilla.py
+│   │   ├── pagina_reservas.py
 │   │   ├── pagina_socorrista.py
-│   │   └── pagina_admin.py
+│   │   ├── pagina_usuario.py
+│   │   └── ventana_principal.py
 │   │
 │   └── main.py
 │
+├── assets/
+│   ├── logo.png
+│   └── playa_fondo.jpg
+│
+├── build/
+│
 ├── data/
-│   ├── usuarios.json
-│   ├── reservas.json
-│   ├── sombrillas.json
-│   ├── plazas.json
-│   ├── sensores.json
-│   ├── medidas.json
+│   │
+│   ├── historico/
+│   │   ├── medidas_2026-11-13.json
+│   │   ├── medidas_2026-11-27.json
+│   │   ├── medidas_2026-11-30.json
+│   │   ├── medidas_2026-12-02.json
+│   │   ├── medidas_2026-12-04.json
+│   │   ├── medidas_2026-12-10.json
+│   │   ├── medidas_2026-12-11.json
+│   │   ├── medidas_2026-12-12.json
+│   │   ├── medidas_2026-12-13.json
+│   │   ├── medidas_2026-12-14.json
+│   │   └── medidas_2026-12-19.json
+│   │
 │   ├── alertas.json
-│   ├── notificaciones.json
 │   ├── configuracion.json
-│   ├── roles.json
+│   ├── farolas.json
 │   ├── logs.json
-│   └── playa.json
+│   ├── medidas.json
+│   ├── notificaciones.json
+│   ├── playa.json
+│   ├── plazas.json
+│   ├── registros_uso.json
+│   ├── reservas.json
+│   ├── roles.json
+│   ├── sensores.json
+│   ├── sombrillas.json
+│   └── usuarios.json
 │
 ├── docs/
 │
-├── tests/
+├── test/
 │   ├── __init__.py
-│   └── test_sombrillas.py
+│   ├── _base.py
+│   ├── test_farola_controller.py
+│   ├── test_historial.py
+│   ├── test_playa.py
+│   ├── test_repositorio_json.py
+│   ├── test_reservas.py
+│   ├── test_simuladores.py
+│   ├── test_sombrillas.py
+│   ├── test_usuarios.py
+│   └── test_ventana_principal.py
+│
 │
 └── README.md
 ```
-
 
 
 ###  Controladores (`app/controller`)
@@ -200,19 +361,48 @@ Incluye:
 - Simulador de viento.
 - Simulador de iluminación.
 
-###  Vistas (`app/view`)
+### Vistas (`app/view`)
 
-Contienen toda la interfaz gráfica de la aplicación, desarrollada utilizando **PyQt6**.
+Contienen toda la interfaz gráfica de la aplicación,
+desarrollada utilizando **PyQt6**.
 
-Incluyen:
+Las vistas se encuentran organizadas según su funcionalidad.
 
+**Autenticación:**
 - Página de inicio.
 - Inicio de sesión.
 - Registro de usuarios.
-- Panel de usuario registrado.
-- Panel de socorrista.
-- Panel de administrador.
-- Ventana principal de navegación.
+
+**Usuario:**
+- Panel principal.
+- Reservas.
+- Reserva de acceso.
+- Reserva de sombrillas.
+- Reserva de aparcamiento.
+- Notificaciones.
+- Perfil personal.
+
+**Socorrista:**
+- Panel principal.
+- Control de sombrillas.
+- Consulta de alertas.
+
+**Administrador:**
+- Panel principal.
+- Gestión de usuarios y personal.
+- Gestión de recursos.
+- Historial de medidas.
+
+**Componentes generales:**
+- Ventana principal.
+- Barra lateral de navegación.
+- Mapa interactivo de la playa.
+- Bandera animada.
+- Notificaciones emergentes.
+
+Las interfaces incorporan diseños adaptables,
+elementos visuales personalizados y navegación
+entre las distintas funcionalidades.
 
 ###  Datos (`data`)
 
@@ -232,9 +422,23 @@ Entre ellos se encuentran:
 - Configuración del sistema.
 - Estado general de la playa.
 
-###  Pruebas (`tests`)
+### Pruebas (`test/`)
 
-Incluye las pruebas unitarias destinadas a verificar el correcto funcionamiento de las funcionalidades críticas del sistema, especialmente aquellas relacionadas con la gestión automática de sombrillas y las reglas de negocio asociadas.
+El proyecto cuenta con diferentes módulos de pruebas
+para comprobar el funcionamiento de sus principales
+componentes.
+
+Las pruebas están organizadas por funcionalidades:
+
+- Gestión de usuarios.
+- Sistema de reservas.
+- Control de sombrillas.
+- Control de farolas.
+- Estado de la playa.
+- Simuladores de viento e iluminación.
+- Persistencia de datos JSON.
+- Consulta del historial.
+- Funcionamiento de la ventana principal.
 
 
 ## Ejecución
@@ -252,16 +456,45 @@ Fn F5 (desde Visual Studio)
 
 ## Estado actual del proyecto
 
-Actualmente se encuentran implementadas las funcionalidades principales del sistema, incluyendo autenticación, gestión de usuarios, reservas, simulación de sensores y paneles específicos para cada rol.
+Actualmente se encuentran implementadas las principales
+funcionalidades del sistema, incluyendo:
 
-Las mejoras relacionadas con el diseño visual definitivo y la interfaz basada en elementos hexagonales se encuentran planificadas para el Sprint 4 del proyecto ya que son requisitos funcionales pedidos recientemente por el cliente.
+- Autenticación y registro de usuarios.
+- Gestión de roles.
+- Sistema de reservas.
+- Gestión de sombrillas.
+- Supervisión de aparcamiento.
+- Simulación de sensores.
+- Encendido automático de farolas.
+- Sistema de alertas y notificaciones.
+- Persistencia de datos mediante JSON.
+- Consulta del historial de medidas.
+- Paneles específicos para cada rol.
+- Navegación mediante barra lateral.
+- Mapa hexagonal interactivo.
+- Cálculo del aforo estimado a partir de las reservas.
+- Interfaces adaptables a diferentes tamaños de pantalla.
+
+Durante el Sprint 4 se ha realizado una importante
+mejora de la parte visual de la aplicación.
+
+Se han desarrollado y rediseñado prácticamente todas
+las interfaces correspondientes a los tres roles:
+usuario, socorrista y administrador.
+
+También se ha implementado el mapa hexagonal interactivo
+solicitado por el cliente, permitiendo navegar a diferentes
+secciones de la aplicación.
+
+Además, se han realizado correcciones de errores
+relacionadas con la lectura, escritura y actualización
+de los archivos JSON, así como mejoras generales
+en el funcionamiento de la aplicación.
 
 
 ## Futuras mejoras
 
 - Integración con sensores físicos IoT.
-- Sistema de notificaciones push.
 - Base de datos relacional en sustitución de JSON.
 - Exportación de informes.
-- Diseño visual definitivo basado en estructura hexagonal.
 - Despliegue multiplataforma.
