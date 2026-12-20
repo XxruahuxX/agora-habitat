@@ -70,7 +70,7 @@ class PaginaSocorrista(QWidget):
         self.grid_metricas = QGridLayout()
         self.grid_metricas.setSpacing(12)
         t1, self.bandera = self._metrica('BANDERA', 'SIN DATOS', '⚑')
-        t2, self.aforo = self._metrica('AFORO ACTUAL', '0', '♙')
+        t2, self.aforo = self._metrica('AFORO ESTIMADO', '0', '♙')
         t3, self.viento = self._metrica('VELOCIDAD DEL VIENTO', '0 km/h', '≋')
         t4, self.luz = self._metrica('NIVEL DE LUZ', '0 lux', '☀')
         self.metricas = [t1, t2, t3, t4]
@@ -95,7 +95,7 @@ class PaginaSocorrista(QWidget):
         self.mensaje_bandera.setWordWrap(True)
         lc.addWidget(self.mensaje_bandera)
         self.detalle_bandera = QLabel('Bandera: -')
-        self.detalle_aforo = QLabel('Aforo: -')
+        self.detalle_aforo = QLabel('Aforo estimado: -')
         self.detalle_viento = QLabel('Viento: -')
         for dato in (self.detalle_bandera, self.detalle_aforo, self.detalle_viento):
             dato.setObjectName('dato')
@@ -267,7 +267,9 @@ class PaginaSocorrista(QWidget):
         self.mensaje_bandera.setStyleSheet(
             f'background:{fondo};color:{texto};border-radius:9px;padding:10px;font-weight:bold;')
         self.detalle_bandera.setText(f"Bandera: <span style='color:{color};font-weight:700'>{estado}</span>")
-        self.detalle_aforo.setText(f'Aforo: {aforo}')
+        self.detalle_aforo.setText(
+            f'Aforo estimado según reservas: {aforo} personas'
+        )
         self.detalle_viento.setText(f'Viento: {viento} km/h')
         self.detalle_luz.setText(f'Luz: {luz} lux')
         self.mapa_playa.actualizar_datos(bandera=estado)
@@ -311,3 +313,47 @@ class PaginaSocorrista(QWidget):
             self.grid_paneles.addWidget(self.panel_mapa, 0 if horizontal else 1,
                                         1 if horizontal else 0)
             self.grid_paneles.setColumnStretch(1, 1 if horizontal else 0)
+
+    # CALCULAR AFORO ESTIMADO
+
+    def calcular_aforo_estimado(self):
+
+        from datetime import date
+
+        # Cargar las reservas registradas
+        reservas = self.repo.cargar("reservas") or []
+
+        # Obtener fecha actual
+        hoy = date.today().isoformat()
+
+        aforo = 0
+
+        # Recorrer todas las reservas
+        for reserva in reservas:
+
+            # Solo reservas de acceso
+            if reserva.get("tipo") != "ACCESO":
+                continue
+
+            # Solo reservas para hoy
+            if reserva.get("dia") != hoy:
+                continue
+
+            # Solo reservas pendientes o confirmadas
+            if reserva.get("estado") not in (
+                "CONFIRMADA",
+                "PENDIENTE"
+            ):
+                continue
+
+            # Sumar personas
+            try:
+                personas = int(reserva.get("personas", 0) or 0)
+
+                if personas > 0:
+                    aforo += personas
+
+            except (ValueError, TypeError):
+                pass
+
+        return aforo

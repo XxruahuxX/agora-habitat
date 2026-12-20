@@ -223,5 +223,30 @@
     "hora_llegada": null,
     "hora_entrada": null,
     "hora_salida": null
+  },
+  {
+    "id": "r020",
+    "tipo": "APARCAMIENTO",
+    "usuario_id": "u006",
+    "dia": "2026-12-20",
+    "estado": "CANCELADA",
+    "fecha_creacion": "2026-12-20T21:50:06",
+    "plaza_id": "p06",
+    "matricula": "3478GPK",
+    "hora_llegada": null,
+    "hora_entrada": null,
+    "hora_salida": null
+  },
+  {
+    "id": "r021",
+    "tipo": "ACCESO",
+    "usuario_id": "u006",
+    "dia": "2026-12-20",
+    "estado": "CONFIRMADA",
+    "fecha_creacion": "2026-12-20T22:42:26",
+    "personas": 32,
+    "hora_prevista": "10:00",
+    "hora_real": null,
+    "hora_salida": null
   }
 ]
