@@ -177,6 +177,9 @@ class VentanaPrincipal(QWidget):
         self.usuario.mapa_playa.zona_seleccionada.connect(
             self.navegar_desde_mapa
         )
+        self.socorrista.mapa_playa.zona_seleccionada.connect(
+            self.navegar_desde_mapa
+        )
 
         self.notificaciones.boton_volver.clicked.connect(
             self.volver_dashboard_usuario
@@ -759,6 +762,13 @@ class VentanaPrincipal(QWidget):
         if self.usuario_actual is None:
             return
 
+        rol = self.usuario_actual["rol"]
+
+        if rol not in ("USUARIO_REGISTRADO", "SOCORRISTA"):
+            return
+
+        # OBTENER ESTADOS REALES
+
         datos = self.reserva_controller.estados_mapa()
 
         playa = self.repo.cargar_objeto("playa")
@@ -772,18 +782,22 @@ class VentanaPrincipal(QWidget):
             else "APAGADAS"
         )
 
-        rol = self.usuario_actual["rol"]
+        # SELECCIONAR MAPA SEGÚN EL ROL
 
         if rol == "USUARIO_REGISTRADO":
-
             mapa = self.usuario.mapa_playa
 
-            mapa.actualizar_datos(
-                sombrillas=datos["sombrillas"],
-                plazas=datos["plazas"],
-                bandera=bandera,
-                farolas=estado_farolas
-            )
+        else:
+            mapa = self.socorrista.mapa_playa
+
+        # ACTUALIZAR MAPA
+
+        mapa.actualizar_datos(
+            sombrillas=datos["sombrillas"],
+            plazas=datos["plazas"],
+            bandera=bandera,
+            farolas=estado_farolas
+        )
 
     # CAMBIAR CONTRASEÑA
     def guardar_nueva_contrasena(self):
@@ -1365,6 +1379,8 @@ class VentanaPrincipal(QWidget):
         viento = 0
         luz = 0
 
+        # SENSORES
+
         medidas_viento = [
             m for m in medidas
             if m["sensor_id"] == "se01"
@@ -1380,6 +1396,8 @@ class VentanaPrincipal(QWidget):
 
         if medidas_luz:
             luz = medidas_luz[-1]["valor"]
+
+        # ESTADO DE LA PLAYA
 
         self.socorrista.actualizar_estado(
             playa["estado"]["bandera"],
@@ -1411,7 +1429,7 @@ class VentanaPrincipal(QWidget):
             cerradas
         )
 
-        # ALERTAS
+        # ALERTAS DEL DASHBOARD
 
         ultima = "-"
 
@@ -1460,6 +1478,7 @@ class VentanaPrincipal(QWidget):
         self.alertas_socorrista.actualizar_bandera(
             playa["estado"]["bandera"]
         )
+
         control = self.playa_controller.obtener_control_bandera()
 
         self.alertas_socorrista.actualizar_modo_bandera(
@@ -1470,6 +1489,22 @@ class VentanaPrincipal(QWidget):
         self.alertas_socorrista.actualizar_alertas(
             self.playa_controller.alertas_hoy()
         )
+
+        # BANDERA RECOMENDADA SEGÚN EL VIENTO
+
+        if medidas_viento:
+
+            bandera_recomendada = (
+                self.playa_controller._bandera_recomendada(viento)
+            )
+
+            self.alertas_socorrista.actualizar_recomendacion(
+                bandera_recomendada,
+                viento
+            )
+        # ACTUALIZAR MAPA DEL SOCORRISTA
+
+        self.actualizar_mapa_playa()
 
     # CONTROL SOCORRISTA
 

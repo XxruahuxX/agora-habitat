@@ -197,5 +197,31 @@
     "hora_llegada": null,
     "hora_entrada": null,
     "hora_salida": null
+  },
+  {
+    "id": "r018",
+    "tipo": "APARCAMIENTO",
+    "usuario_id": "u002",
+    "dia": "2026-12-20",
+    "estado": "CANCELADA",
+    "fecha_creacion": "2026-12-20T14:34:29",
+    "plaza_id": "p04",
+    "matricula": "5555QRT",
+    "hora_llegada": null,
+    "hora_entrada": null,
+    "hora_salida": null
+  },
+  {
+    "id": "r019",
+    "tipo": "APARCAMIENTO",
+    "usuario_id": "u002",
+    "dia": "2026-12-20",
+    "estado": "CONFIRMADA",
+    "fecha_creacion": "2026-12-20T14:35:09",
+    "plaza_id": "p05",
+    "matricula": "5434FTR",
+    "hora_llegada": null,
+    "hora_entrada": null,
+    "hora_salida": null
   }
 ]

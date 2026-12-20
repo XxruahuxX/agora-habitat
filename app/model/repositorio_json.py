@@ -12,6 +12,7 @@ import tempfile
 import sys
 from pathlib import Path
 from typing import Any
+import time
 
 
 class RepositorioJSON:
@@ -98,15 +99,48 @@ class RepositorioJSON:
             raise ValueError(f"{fichero.name} no es un JSON válido: {e}") from e
 
     def _escribir(self, entidad: str, datos: Any) -> None:
+
         fichero = self._fichero(entidad)
-        # Se escribe en un temporal y se renombra: si la app se cierra a mitad,
-        # el fichero original no se queda corrupto.
-        fd, tmp = tempfile.mkstemp(dir=self._ruta, suffix=".tmp")
+
+        # Creamos un archivo temporal para proteger el JSON original.
+        fd, tmp = tempfile.mkstemp(
+            dir=self._ruta,
+            suffix=".tmp"
+        )
+
         try:
+
+            # Escribimos todos los datos en el archivo temporal.
             with os.fdopen(fd, "w", encoding="utf-8") as f:
-                json.dump(datos, f, ensure_ascii=False, indent=2)
-            os.replace(tmp, fichero)
-        except Exception:
+                json.dump(
+                    datos,
+                    f,
+                    ensure_ascii=False,
+                    indent=2
+                )
+
+            # Intentamos sustituir el archivo original.
+            # Si Windows lo bloquea temporalmente, esperamos y reintentamos.
+
+            max_intentos = 5
+
+            for intento in range(max_intentos):
+
+                try:
+
+                    os.replace(tmp, fichero)
+
+                    return
+
+                except PermissionError:
+
+                    if intento == max_intentos - 1:
+                        raise
+
+                    time.sleep(0.2)
+
+        finally:
+
+            # Eliminamos el temporal si todavía existe.
             if os.path.exists(tmp):
                 os.remove(tmp)
-            raise

@@ -1,5 +1,6 @@
 import sys
 
+
 from PyQt6.QtWidgets import QApplication
 from PyQt6.QtCore import QTimer
 
@@ -33,13 +34,34 @@ def main():
 
     def actualizar_sensores():
 
-        playa.evaluar_viento()
+        try:
 
-        playa.evaluar_luz()
+            playa.evaluar_viento()
 
-        reservas.finalizar_reservas()
+            playa.evaluar_luz()
 
-        print("Sensores y reservas actualizados")
+            reservas.finalizar_reservas()
+
+            print("Sensores y reservas actualizados")
+
+        except PermissionError as error:
+
+            print(
+                "ERROR: Windows ha bloqueado temporalmente "
+                "un archivo JSON."
+            )
+
+            print(error)
+
+        except Exception as error:
+
+            import traceback
+
+            print(
+                "ERROR durante la actualización automática:"
+            )
+
+            traceback.print_exc()
 
     timer.timeout.connect(actualizar_sensores)
 
