@@ -2,7 +2,11 @@
   {
     "id": "se01",
     "tipo": "VIENTO",
+<<<<<<< HEAD
     "ultima_lectura": "2026-12-14T19:16:33"
+=======
+    "ultima_lectura": "2026-12-20T17:47:09"
+>>>>>>> f192a6c52aeff6188c8ba60d7e38274cc0c0ccab
   },
   {
     "id": "se02",
@@ -20,6 +24,10 @@
     "id": "se04",
     "tipo": "LUZ",
     "farola_id": "f01",
+<<<<<<< HEAD
     "ultima_lectura": "2026-12-14T19:16:33"
+=======
+    "ultima_lectura": "2026-12-20T17:47:09"
+>>>>>>> f192a6c52aeff6188c8ba60d7e38274cc0c0ccab
   }
 ]
