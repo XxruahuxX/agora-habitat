@@ -271,6 +271,34 @@ class ReservaController:
         return True
 
         # CANCELAR RESERVA
+    def aforo_hoy(self):
+        """Suma las personas de las reservas de ACCESO activas de hoy."""
+        hoy = date.today().isoformat()
+        total = 0
+        for reserva in self.repo.cargar("reservas") or []:
+            if (
+                reserva.get("tipo") == "ACCESO"
+                and reserva.get("dia") == hoy
+                and reserva.get("estado") in ("CONFIRMADA", "PENDIENTE")
+            ):
+                try:
+                    total += max(int(reserva.get("personas") or 0), 0)
+                except (TypeError, ValueError):
+                    pass
+        return total
+
+    @staticmethod
+    def asociadas(principal, reservas):
+        """Reservas que se cancelan junto a `principal` (mismo criterio que cancelar_reserva)."""
+        if not principal or principal.get("tipo") != "ACCESO":
+            return []
+        return [
+            r for r in reservas
+            if r.get("usuario_id") == principal.get("usuario_id")
+            and r.get("dia") == principal.get("dia")
+            and r.get("tipo") in ("SOMBRILLA", "APARCAMIENTO")
+            and r.get("estado") in ("CONFIRMADA", "PENDIENTE")
+        ]
 
     def cancelar_reserva(self, reserva_id, usuario_id=None):
 
