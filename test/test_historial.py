@@ -1,5 +1,5 @@
 from app.controller.historial_controller import HistorialController
-from tests._base import BaseTest
+from test._base import BaseTest
 
 class TestHistorial(BaseTest):
     def setUp(self):

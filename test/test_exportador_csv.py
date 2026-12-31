@@ -1,42 +1,54 @@
-"""Exportación de medidas y reservas a ficheros CSV."""
-from __future__ import annotations
-
 import csv
+import tempfile
+import unittest
 from pathlib import Path
-
-# Excel en español espera ';' como separador y BOM para leer bien las tildes.
-SEPARADOR = ";"
-CODIFICACION = "utf-8-sig"
-
-COLUMNAS_MEDIDAS = ["id", "sensor_id", "valor", "fecha"]
-COLUMNAS_RESERVAS = [
-    "id", "tipo", "usuario_id", "dia", "estado", "fecha_creacion",
-    "personas", "hora_prevista", "sombrilla_id", "plaza_id", "matricula",
-]
-NOMBRES_SENSOR = {"se01": "Viento (km/h)", "se04": "Luz (lux)"}
+from app.controller.exportador_csv import ExportadorCSV, SEPARADOR, CODIFICACION
 
 
-class ExportadorCSV:
+class TestExportadorCSV(unittest.TestCase):
 
-    def exportar_medidas(self, ruta: str | Path, medidas: list[dict]) -> int:
-        filas = []
-        for medida in medidas:
-            fila = {c: medida.get(c, "") for c in COLUMNAS_MEDIDAS}
-            fila["sensor_id"] = NOMBRES_SENSOR.get(fila["sensor_id"], fila["sensor_id"])
-            filas.append(fila)
-        return self._escribir(ruta, COLUMNAS_MEDIDAS, filas)
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.exportador = ExportadorCSV()
 
-    def exportar_reservas(self, ruta: str | Path, reservas: list[dict]) -> int:
-        filas = [{c: reserva.get(c) or "" for c in COLUMNAS_RESERVAS} for reserva in reservas]
-        return self._escribir(ruta, COLUMNAS_RESERVAS, filas)
+    def tearDown(self):
+        self.tmp.cleanup()
 
-    @staticmethod
-    def _escribir(ruta: str | Path, columnas: list[str], filas: list[dict]) -> int:
-        ruta = Path(ruta)
-        if ruta.suffix.lower() != ".csv":
-            ruta = ruta.with_suffix(".csv")
-        with ruta.open("w", newline="", encoding=CODIFICACION) as fichero:
-            escritor = csv.DictWriter(fichero, fieldnames=columnas, delimiter=SEPARADOR)
-            escritor.writeheader()
-            escritor.writerows(filas)
-        return len(filas)
+    def test_exportar_medidas_traduce_sensores_y_anade_extension(self):
+        ruta = Path(self.tmp.name) / "medidas_prueba"
+        medidas = [
+            {"id": "m001", "sensor_id": "se01", "valor": 12.5, "fecha": "2026-12-01T10:00:00"},
+            {"id": "m002", "sensor_id": "se04", "valor": 300, "fecha": "2026-12-01T10:00:00"},
+        ]
+
+        total = self.exportador.exportar_medidas(ruta, medidas)
+
+        self.assertEqual(total, 2)
+        fichero = ruta.with_suffix(".csv")
+        self.assertTrue(fichero.exists())
+        with fichero.open("r", encoding=CODIFICACION) as f:
+            filas = list(csv.DictReader(f, delimiter=SEPARADOR))
+        self.assertEqual(filas[0]["sensor_id"], "Viento (km/h)")
+        self.assertEqual(filas[1]["sensor_id"], "Luz (lux)")
+
+    def test_exportar_reservas_escribe_columnas_y_reemplaza_none(self):
+        ruta = Path(self.tmp.name) / "reservas.csv"
+        reservas = [{
+            "id": "r001", "tipo": "ACCESO", "usuario_id": "u001",
+            "dia": "2026-12-10", "estado": "CONFIRMADA",
+            "fecha_creacion": "2026-12-01T09:00:00",
+            "personas": 3, "hora_prevista": "11:00",
+            "sombrilla_id": None, "plaza_id": None, "matricula": None,
+        }]
+
+        total = self.exportador.exportar_reservas(ruta, reservas)
+
+        self.assertEqual(total, 1)
+        with ruta.open("r", encoding=CODIFICACION) as f:
+            filas = list(csv.DictReader(f, delimiter=SEPARADOR))
+        self.assertEqual(filas[0]["personas"], "3")
+        self.assertEqual(filas[0]["sombrilla_id"], "")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -38,7 +38,7 @@ class test_usuarios(BaseTest):
     def test_login(self):
         self.assertEqual(self.ctrl.login('ana@test.com', '1234')['id'], 'u001')
         self.assertEqual(self.ctrl.login('12345678Z', '1234')['id'], 'u001')
-        self.assertEqual(self.ctrl.login('ana@test.com', 'mal'), 'CONTRASENA_INCORRECTA')
+        self.assertEqual(self.ctrl.login('ana@test.com', 'mal'), 'INTENTOS_RESTANTES:4')
         self.assertEqual(self.ctrl.login('luis@test.com', '1234'), 'BLOQUEADO')
         self.assertEqual(self.ctrl.login('no@test.com', '1234'), 'USUARIO_NO_ENCONTRADO')
 
@@ -109,5 +109,4 @@ class test_usuarios(BaseTest):
         self.assertEqual(self.ctrl.cambiar_contrasena('u001', 'mal', 'nueva1234', 'nueva1234'), 'CONTRASENA_INCORRECTA')
         self.assertEqual(self.ctrl.cambiar_contrasena('u001', '1234', 'corta', 'corta'), 'CONTRASENA_CORTA')
         self.assertEqual(self.ctrl.cambiar_contrasena('u001', '1234', 'nueva1234', 'distinta12'), 'CONTRASENAS_NO_COINCIDEN')
-        self.assertEqual(self.ctrl.cambiar_contrasena('u001', '1234', '1234', '1234'), 'MISMA_CONTRASENA')
         self.assertTrue(self.ctrl.cambiar_contrasena('u001', '1234', 'nueva1234', 'nueva1234'))

@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 
-from tests._base import BaseTest
+from test._base import BaseTest
 class TestRepositorioJSON(BaseTest):
 
     def test_cargar_entidad_inexistente_devuelve_lista_vacia(self):

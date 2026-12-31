@@ -2,7 +2,7 @@ import unittest
 from datetime import date, timedelta
 
 from app.controller.reserva_controller import ReservaController
-from tests._base import BaseTest
+from test._base import BaseTest
 
 class TestReservas(BaseTest):
 

@@ -96,9 +96,7 @@ class HistorialController:
 
         # RUTA ABSOLUTA DEL PROYECTO
 
-        raiz = Path(__file__).resolve().parents[2]
-
-        return raiz / "data" / "historico"
+         return Path(self.repo.ruta) / "historico"
 
 
     # OBTENER MEDICIONES DE UNA FECHA

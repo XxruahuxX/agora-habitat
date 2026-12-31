@@ -1373,8 +1373,8 @@ class VentanaPrincipal(QWidget):
         elif resultado == "BLOQUEADO":
 
             self.mostrar_error(
-                f"Cuenta bloqueada temporalmente.\n"
-                f"Podrás volver a intentarlo en {minutos} minuto(s)."
+                "Tu cuenta está bloqueada.\n\n"
+                "Contacta con un administrador para solicitar su reactivación."
             )
 
         elif isinstance(resultado, str) and resultado.startswith(
