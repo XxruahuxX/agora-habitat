@@ -125,7 +125,10 @@ class VentanaPrincipal(QWidget):
         self.recursos_admin = PaginaRecursosAdmin()
 
         # HISTORIAL DEL ADMINISTRADOR
-        self.historial = PaginaHistorial(self.historial_controller)
+        self.historial = PaginaHistorial(
+            self.historial_controller,
+            self.reserva_controller
+        )
 
         self.perfil = PaginaPerfil()
         self.reservas = PaginaReservas()
@@ -454,6 +457,19 @@ class VentanaPrincipal(QWidget):
             mensaje,
             "advertencia"
         )
+
+    # CONFIRMACIÓN SÍ/NO
+
+    def confirmar(self, titulo, mensaje):
+        """Pregunta Sí/No. Por defecto queda marcado «No» para evitar errores."""
+        respuesta = QMessageBox.question(
+            self,
+            titulo,
+            mensaje,
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.No
+        )
+        return respuesta == QMessageBox.StandardButton.Yes
 
     # BARRA LATERAL
 
@@ -1666,7 +1682,7 @@ class VentanaPrincipal(QWidget):
 
         self.socorrista.actualizar_estado(
             playa["estado"]["bandera"],
-            self.calcular_aforo_estimado(),
+            self.reserva_controller.aforo_hoy(),
             viento,
             luz
         )
@@ -1829,6 +1845,24 @@ class VentanaPrincipal(QWidget):
         if ambito == []:
             self.mostrar_advertencia("Selecciona al menos una sombrilla.")
             return
+
+        # CONFIRMAR SOLO EL CIERRE: AVISA A LOS USUARIOS CON RESERVA
+
+        if accion == "CERRAR":
+
+            if ambito == "TODAS":
+                texto = "todas las sombrillas"
+            elif isinstance(ambito, str) and ambito.startswith("FILA_"):
+                texto = f"las sombrillas de la fila {ambito.split('_')[1]}"
+            else:
+                texto = f"{len(ambito)} sombrilla(s): {', '.join(ambito)}"
+
+            if not self.confirmar(
+                "Cerrar sombrillas",
+                f"¿Quieres cerrar {texto}?\n\n"
+                "Se avisará a los usuarios con reserva y se generará una alerta."
+            ):
+                return
 
         try:
             self.sombrilla_controller.forzar(
