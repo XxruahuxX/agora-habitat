@@ -5,8 +5,10 @@ from PyQt6.QtWidgets import (
     QWidget, QLabel, QPushButton, QVBoxLayout, QHBoxLayout, QBoxLayout,
     QGridLayout, QFrame, QScrollArea, QDateEdit, QComboBox, QLineEdit,
     QTableWidget, QTableWidgetItem, QHeaderView, QGraphicsDropShadowEffect,
-    QSizePolicy
+    QSizePolicy, QFileDialog, QMessageBox
 )
+
+from app.controller.exportador_csv import ExportadorCSV
 
 ESTILOS = '''
 QWidget#paginaHistorial, QWidget#contenedorHistorial {background:#FBF8F1;}
@@ -157,11 +159,14 @@ class GraficaMedidas(QWidget):
 class PaginaHistorial(QWidget):
     """Historial real de sensores; no modifica el repositorio."""
 
-    def __init__(self, historial_controller, parent=None):
+    def __init__(self, historial_controller, reserva_controller=None, parent=None):
         super().__init__(parent)
         self.setObjectName('paginaHistorial')
         self.historial_controller = historial_controller
+        self.reserva_controller = reserva_controller
+        self.exportador = ExportadorCSV()
         self._medidas = []
+        self._medidas_visibles = []
         self._reajuste_pendiente = False
         self._disposicion = None
 
@@ -249,6 +254,16 @@ class PaginaHistorial(QWidget):
         tabla_layout.addLayout(self.fila_busqueda)
         self.contador = self._label('0 registros', 'descripcion')
         tabla_layout.addWidget(self.contador)
+        self.fila_exportar = QHBoxLayout()
+        self.boton_exportar_medidas = QPushButton('Exportar medidas (CSV)')
+        self.boton_exportar_medidas.setObjectName('botonSecundario')
+        self.boton_exportar_reservas = QPushButton('Exportar reservas (CSV)')
+        self.boton_exportar_reservas.setObjectName('botonSecundario')
+        self.boton_exportar_reservas.setVisible(self.reserva_controller is not None)
+        self.fila_exportar.addStretch(1)
+        self.fila_exportar.addWidget(self.boton_exportar_medidas)
+        self.fila_exportar.addWidget(self.boton_exportar_reservas)
+        tabla_layout.addLayout(self.fila_exportar)
         self.tabla = QTableWidget(0, 4)
         self.tabla.setObjectName('tablaHistorial')
         self.tabla.setHorizontalHeaderLabels(['ID', 'Sensor', 'Valor', 'Fecha y hora'])
@@ -269,6 +284,8 @@ class PaginaHistorial(QWidget):
         self.scroll.viewport().installEventFilter(self)
         self.selector_fecha.dateChanged.connect(self.actualizar)
         self.boton_actualizar.clicked.connect(self.actualizar)
+        self.boton_exportar_medidas.clicked.connect(self.exportar_medidas)
+        self.boton_exportar_reservas.clicked.connect(self.exportar_reservas)
         self.boton_hoy.clicked.connect(lambda: self.selector_fecha.setDate(QDate.currentDate()))
         self.filtro_sensor.currentIndexChanged.connect(self.mostrar_registros)
         self.busqueda.textChanged.connect(self.mostrar_registros)
@@ -327,6 +344,7 @@ class PaginaHistorial(QWidget):
                 continue
             medidas.append(dato)
         medidas.sort(key=lambda m: str(m.get('fecha', '')), reverse=True)
+        self._medidas_visibles = medidas
         self.contador.setText(f'{len(medidas)} registros encontrados')
         self.tabla.setSortingEnabled(False)
         self.tabla.setRowCount(len(medidas))
@@ -335,6 +353,41 @@ class PaginaHistorial(QWidget):
                                               medida.get('valor', ''), medida.get('fecha', ''))):
                 self.tabla.setItem(fila, columna, QTableWidgetItem(str(valor)))
         self.tabla.setSortingEnabled(True)
+
+    # EXPORTAR A CSV
+
+    def _pedir_ruta(self, nombre_sugerido):
+        ruta, _ = QFileDialog.getSaveFileName(
+            self, 'Guardar como CSV', nombre_sugerido, 'CSV (*.csv)'
+        )
+        return ruta
+
+    def _exportar(self, nombre_sugerido, funcion, datos):
+        if not datos:
+            QMessageBox.information(self, 'Exportar', 'No hay datos que exportar.')
+            return
+        ruta = self._pedir_ruta(nombre_sugerido)
+        if not ruta:
+            return
+        try:
+            total = funcion(ruta, datos)
+        except OSError as error:
+            QMessageBox.critical(self, 'Exportar', f'No se ha podido guardar el fichero:\n{error}')
+            return
+        QMessageBox.information(self, 'Exportar', f'Se han exportado {total} registros.')
+
+    def exportar_medidas(self):
+        # Exporta lo que se ve en la tabla: respeta el filtro de sensor y la búsqueda.
+        fecha = self.selector_fecha.date().toString('yyyy-MM-dd')
+        self._exportar(f'medidas_{fecha}.csv', self.exportador.exportar_medidas,
+                       self._medidas_visibles)
+
+    def exportar_reservas(self):
+        if self.reserva_controller is None:
+            return
+        hoy = QDate.currentDate().toString('yyyy-MM-dd')
+        self._exportar(f'reservas_{hoy}.csv', self.exportador.exportar_reservas,
+                       self.reserva_controller.listar())
 
     def solicitar_reajuste(self):
         if self._reajuste_pendiente:

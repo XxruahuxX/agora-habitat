@@ -6,6 +6,8 @@ from PyQt6.QtWidgets import (
     QSizePolicy
 )
 
+from app.controller.reserva_controller import ReservaController
+
 
 ACTIVAS = {'PENDIENTE', 'CONFIRMADA', 'ACTIVA'}
 HISTORIAL = {'CANCELADA', 'FINALIZADA', 'COMPLETADA'}
@@ -373,6 +375,15 @@ class PaginaReservas(QWidget):
             conf_layout.addWidget(self._label(
                 'Esta acción enviará una solicitud de cancelación. Su resultado lo gestiona la aplicación.',
                 'datoReserva'))
+            asociadas = ReservaController.asociadas(reserva, self.lista_reservas)
+            if asociadas:
+                nombres = {'SOMBRILLA': 'Sombrilla', 'APARCAMIENTO': 'Aparcamiento'}
+                lineas = '\n'.join(
+                    f"  • {nombres[r['tipo']]} {r.get('sombrilla_id') or r.get('plaza_id')} ({r['id']})"
+                    for r in asociadas)
+                conf_layout.addWidget(self._label(
+                    'También se cancelarán estas reservas del mismo día:\n' + lineas,
+                    'avisoCascada'))
             acciones = QHBoxLayout()
             no_cancelar = QPushButton('Conservar reserva')
             no_cancelar.setObjectName('botonConservar')
@@ -472,6 +483,7 @@ QPushButton#botonVolver:hover {background:#E7F3F8;}
 QLabel#avisoGlobal {background:#E3F5ED;color:#237A57;border-radius:10px;padding:16px;font-weight:bold;}
 QFrame#confirmacionInline {background:#FFF5EF;border:1px solid #EFC9BA;border-radius:11px;}
 QLabel#tituloConfirmacion {color:#8A4235;font-size:14px;font-weight:bold;background:transparent;}
+QLabel#avisoCascada {color:#8A4235;background:#FBEAE5;border-radius:8px;padding:8px 10px;font-size:13px;}
 QPushButton#botonConservar {background:white;color:#0B2A43;border:1px solid #B8D9E8;border-radius:9px;padding:10px 14px;font-weight:bold;}
 QPushButton#botonConservar:hover {background:#E7F3F8;}
 QPushButton#botonCancelarTarjeta:disabled {background:#B9C9CE;}

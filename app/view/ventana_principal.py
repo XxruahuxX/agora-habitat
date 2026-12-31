@@ -31,6 +31,7 @@ from app.view.barra_lateral import BarraLateral
 from app.view.notificacion_emergente import NotificacionEmergente
 from app.view.pagina_historial import PaginaHistorial
 from app.view.pagina_recursos import PaginaRecursosAdmin
+from app.view.pagina_recuperar_contrasena import PaginaRecuperarContrasena
 
 
 from app.controller.usuario_controller import UsuarioController
@@ -111,6 +112,7 @@ class VentanaPrincipal(QWidget):
 
         self.inicio = PaginaInicio()
         self.login = PaginaLogin()
+        self.recuperacion = PaginaRecuperarContrasena()
         self.registro = PaginaRegistro()
         self.control_sombrillas = PaginaControlSombrillas()
         self.alertas_socorrista = PaginaAlertas()
@@ -125,7 +127,10 @@ class VentanaPrincipal(QWidget):
         self.recursos_admin = PaginaRecursosAdmin()
 
         # HISTORIAL DEL ADMINISTRADOR
-        self.historial = PaginaHistorial(self.historial_controller)
+        self.historial = PaginaHistorial(
+            self.historial_controller,
+            self.reserva_controller
+        )
 
         self.perfil = PaginaPerfil()
         self.reservas = PaginaReservas()
@@ -138,6 +143,7 @@ class VentanaPrincipal(QWidget):
 
         self.paginas.addWidget(self.inicio)
         self.paginas.addWidget(self.login)
+        self.paginas.addWidget(self.recuperacion)
         self.paginas.addWidget(self.registro)
 
         self.paginas.addWidget(self.admin)
@@ -168,7 +174,27 @@ class VentanaPrincipal(QWidget):
         self.login.boton_volver.clicked.connect(self.ir_inicio)
         self.registro.boton_volver.clicked.connect(self.ir_inicio)
 
-        self.login.boton_entrar.clicked.connect(self.validar_login)
+        self.login.boton_entrar.clicked.connect(
+            self.validar_login
+        )
+
+        # ABRIR RECUPERACIÓN
+        self.login.boton_recuperar.clicked.connect(
+            self.ir_recuperacion
+        )
+
+        # VOLVER AL LOGIN
+        self.recuperacion.volver_login.connect(
+            self.ir_login
+        )
+
+        # RECUPERACIÓN COMPLETADA
+        self.recuperacion.recuperacion_completada.connect(
+            lambda: self.mostrar_exito(
+                "Tu contraseña se ha actualizado correctamente."
+            )
+        )
+
         self.registro.boton_registrar.clicked.connect(
             self.registrar_usuario
         )
@@ -352,6 +378,15 @@ class VentanaPrincipal(QWidget):
 
         # HISTORIAL DE MEDIDAS
 
+    # NAVEGACIÓN A RECUPERACIÓN DE CONTRASEÑA
+
+    def ir_recuperacion(self):
+
+        self.paginas.setCurrentWidget(
+            self.recuperacion
+        )
+
+
     def ir_historial(self):
 
         if self.usuario_actual is None:
@@ -454,6 +489,19 @@ class VentanaPrincipal(QWidget):
             mensaje,
             "advertencia"
         )
+
+    # CONFIRMACIÓN SÍ/NO
+
+    def confirmar(self, titulo, mensaje):
+        """Pregunta Sí/No. Por defecto queda marcado «No» para evitar errores."""
+        respuesta = QMessageBox.question(
+            self,
+            titulo,
+            mensaje,
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.No
+        )
+        return respuesta == QMessageBox.StandardButton.Yes
 
     # BARRA LATERAL
 
@@ -1321,23 +1369,45 @@ class VentanaPrincipal(QWidget):
                 self.usuario.actualizar_reservas(reservas)
 
                 self.paginas.setCurrentWidget(self.usuario)
-
+        
         elif resultado == "BLOQUEADO":
 
             self.mostrar_error(
-                "Tu cuenta está bloqueada."
+                f"Cuenta bloqueada temporalmente.\n"
+                f"Podrás volver a intentarlo en {minutos} minuto(s)."
             )
 
-        elif resultado == "CONTRASENA_INCORRECTA":
+        elif isinstance(resultado, str) and resultado.startswith(
+            "BLOQUEO_TEMPORAL:"
+        ):
+
+            segundos = int(resultado.split(":")[1])
+
+            minutos = max(1, (segundos + 59) // 60)
 
             self.mostrar_error(
-                "La contraseña introducida es incorrecta."
+                "Has alcanzado el límite de intentos.\n\n"
+                "Tu cuenta está bloqueada temporalmente.\n\n"
+                f"Tiempo restante aproximado: {minutos} minuto(s)."
+            )
+
+        elif isinstance(resultado, str) and resultado.startswith(
+            "INTENTOS_RESTANTES:"
+        ):
+
+            restantes = int(resultado.split(":")[1])
+
+            self.mostrar_advertencia(
+                "Las credenciales introducidas no son correctas.\n\n"
+                f"Te quedan {restantes} intento(s) antes "
+                "del bloqueo temporal."
             )
 
         else:
 
             self.mostrar_error(
-                "No se ha encontrado ningún usuario con esos datos."
+                "No se ha podido iniciar sesión.\n"
+                "Comprueba tus credenciales."
             )
 
     # REGISTRO
@@ -1666,7 +1736,7 @@ class VentanaPrincipal(QWidget):
 
         self.socorrista.actualizar_estado(
             playa["estado"]["bandera"],
-            self.calcular_aforo_estimado(),
+            self.reserva_controller.aforo_hoy(),
             viento,
             luz
         )
@@ -1829,6 +1899,24 @@ class VentanaPrincipal(QWidget):
         if ambito == []:
             self.mostrar_advertencia("Selecciona al menos una sombrilla.")
             return
+
+        # CONFIRMAR SOLO EL CIERRE: AVISA A LOS USUARIOS CON RESERVA
+
+        if accion == "CERRAR":
+
+            if ambito == "TODAS":
+                texto = "todas las sombrillas"
+            elif isinstance(ambito, str) and ambito.startswith("FILA_"):
+                texto = f"las sombrillas de la fila {ambito.split('_')[1]}"
+            else:
+                texto = f"{len(ambito)} sombrilla(s): {', '.join(ambito)}"
+
+            if not self.confirmar(
+                "Cerrar sombrillas",
+                f"¿Quieres cerrar {texto}?\n\n"
+                "Se avisará a los usuarios con reserva y se generará una alerta."
+            ):
+                return
 
         try:
             self.sombrilla_controller.forzar(
