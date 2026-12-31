@@ -3,9 +3,9 @@
 
 a = Analysis(
     ['app/main.py'],
-    pathex=['.'],
+    pathex=[],
     binaries=[],
-    datas=[('assets', 'assets')],
+    datas=[('assets', 'assets'), ('data', 'data')],
     hiddenimports=[],
     hookspath=[],
     hooksconfig={},
@@ -32,6 +32,7 @@ exe = EXE(
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
+    icon=['assets/logo.png'],
 )
 coll = COLLECT(
     exe,
