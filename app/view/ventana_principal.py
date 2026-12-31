@@ -1337,23 +1337,45 @@ class VentanaPrincipal(QWidget):
                 self.usuario.actualizar_reservas(reservas)
 
                 self.paginas.setCurrentWidget(self.usuario)
-
+        
         elif resultado == "BLOQUEADO":
 
             self.mostrar_error(
-                "Tu cuenta está bloqueada."
+                f"Cuenta bloqueada temporalmente.\n"
+                f"Podrás volver a intentarlo en {minutos} minuto(s)."
             )
 
-        elif resultado == "CONTRASENA_INCORRECTA":
+        elif isinstance(resultado, str) and resultado.startswith(
+            "BLOQUEO_TEMPORAL:"
+        ):
+
+            segundos = int(resultado.split(":")[1])
+
+            minutos = max(1, (segundos + 59) // 60)
 
             self.mostrar_error(
-                "La contraseña introducida es incorrecta."
+                "Has alcanzado el límite de intentos.\n\n"
+                "Tu cuenta está bloqueada temporalmente.\n\n"
+                f"Tiempo restante aproximado: {minutos} minuto(s)."
+            )
+
+        elif isinstance(resultado, str) and resultado.startswith(
+            "INTENTOS_RESTANTES:"
+        ):
+
+            restantes = int(resultado.split(":")[1])
+
+            self.mostrar_advertencia(
+                "Las credenciales introducidas no son correctas.\n\n"
+                f"Te quedan {restantes} intento(s) antes "
+                "del bloqueo temporal."
             )
 
         else:
 
             self.mostrar_error(
-                "No se ha encontrado ningún usuario con esos datos."
+                "No se ha podido iniciar sesión.\n"
+                "Comprueba tus credenciales."
             )
 
     # REGISTRO

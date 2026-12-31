@@ -1,5 +1,6 @@
 import hashlib
 from app.model.repositorio_json import RepositorioJSON
+from datetime import datetime, timedelta, timezone
 
 
 class UsuarioController:
@@ -38,24 +39,124 @@ class UsuarioController:
 
     def login(self, identificador, contrasena):
 
+        MAX_INTENTOS = 5
+        TIEMPOS_BLOQUEO = [5, 10, 15]
+
         usuarios = self.cargar_usuarios()
 
-        hash_contrasena = hashlib.sha256(contrasena.encode()).hexdigest()
+        hash_contrasena = hashlib.sha256(
+            contrasena.encode()
+        ).hexdigest()
+
+        ahora = datetime.now(timezone.utc)
 
         for usuario in usuarios:
 
-            if (usuario["correo"] == identificador or usuario["dni"] == identificador):
+            if (
+                usuario["correo"] == identificador
+                or usuario["dni"] == identificador
+            ):
 
+                # Comprobar si la cuenta está desactivada
                 if usuario["estado"] != "ACTIVO":
                     return "BLOQUEADO"
 
+                # Recuperar información de seguridad
+                intentos = usuario.get("intentos_fallidos", 0)
+                nivel = usuario.get("nivel_bloqueo", 0)
+                bloqueo_hasta = usuario.get("bloqueado_hasta")
+
+                # Comprobar bloqueo temporal
+                if bloqueo_hasta:
+
+                    fecha_bloqueo = datetime.fromisoformat(
+                        bloqueo_hasta
+                    )
+
+                    if fecha_bloqueo.tzinfo is None:
+                        fecha_bloqueo = fecha_bloqueo.replace(
+                            tzinfo=timezone.utc
+                        )
+
+                    # La cuenta sigue bloqueada
+                    if ahora < fecha_bloqueo:
+
+                        segundos = int(
+                            (fecha_bloqueo - ahora).total_seconds()
+                        )
+
+                        return f"BLOQUEO_TEMPORAL:{segundos}"
+
+                    # El bloqueo ha terminado
+                    usuario["intentos_fallidos"] = 0
+                    usuario["bloqueado_hasta"] = None
+
+                    intentos = 0
+
+                    self.repositorio.guardar(
+                        "usuarios", usuarios
+                    )
+
+                # Contraseña correcta
                 if usuario["contrasena_hash"] == hash_contrasena:
+
+                    usuario["intentos_fallidos"] = 0
+                    usuario["nivel_bloqueo"] = 0
+                    usuario["bloqueado_hasta"] = None
+
+                    self.repositorio.guardar(
+                        "usuarios", usuarios
+                    )
+
                     return usuario
 
-                return "CONTRASENA_INCORRECTA"
+                # Contraseña incorrecta
+                intentos += 1
+
+                usuario["intentos_fallidos"] = intentos
+
+                # Comprobar máximo de intentos
+                if intentos >= MAX_INTENTOS:
+
+                    # Calcular duración progresiva
+                    indice = min(
+                        nivel,
+                        len(TIEMPOS_BLOQUEO) - 1
+                    )
+
+                    minutos = TIEMPOS_BLOQUEO[indice]
+
+                    fecha_fin = ahora + timedelta(
+                        minutes=minutos
+                    )
+
+                    # Guardar bloqueo
+                    usuario["bloqueado_hasta"] = (
+                        fecha_fin.isoformat()
+                    )
+
+                    # Aumentar nivel para el siguiente bloqueo
+                    usuario["nivel_bloqueo"] = min(
+                        nivel + 1,
+                        len(TIEMPOS_BLOQUEO) - 1
+                    )
+
+                    self.repositorio.guardar(
+                        "usuarios", usuarios
+                    )
+
+                    return f"BLOQUEO_TEMPORAL:{minutos * 60}"
+
+                # Guardar intento fallido
+                self.repositorio.guardar(
+                    "usuarios", usuarios
+                )
+
+                restantes = MAX_INTENTOS - intentos
+
+                return f"INTENTOS_RESTANTES:{restantes}"
 
         return "USUARIO_NO_ENCONTRADO"
-
 
     def registrar_usuario(
         self,

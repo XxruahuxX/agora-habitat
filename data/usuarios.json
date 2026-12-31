@@ -68,7 +68,10 @@
     "contrasena_hash": "03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4",
     "estado": "ACTIVO",
     "rol": "USUARIO_REGISTRADO",
-    "matricula": "3478GPK"
+    "matricula": "3478GPK",
+    "intentos_fallidos": 5,
+    "bloqueado_hasta": "2026-12-31T12:49:23.289323+00:00",
+    "nivel_bloqueo": 1
   },
   {
     "id": "u007",
