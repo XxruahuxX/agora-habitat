@@ -6214,5 +6214,645 @@
     "nivel": "ROJA",
     "origen": "REGLA_AUTOMATICA",
     "autor_id": null
+  },
+  {
+    "id": "a777",
+    "hora": "2026-12-31T13:25:54",
+    "descripcion": "Cambio automático por viento: 1.2 km/h",
+    "nivel": "VERDE",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a778",
+    "hora": "2026-12-31T13:26:24",
+    "descripcion": "Cambio automático por viento: 6.5 km/h",
+    "nivel": "AMARILLA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a779",
+    "hora": "2026-12-31T13:26:34",
+    "descripcion": "Cambio automático por viento: 8.6 km/h",
+    "nivel": "ROJA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a780",
+    "hora": "2026-12-31T13:26:49",
+    "descripcion": "Viento 10.0 km/h: cierre automático de sombrillas",
+    "nivel": "ROJA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a781",
+    "hora": "2026-12-31T13:27:09",
+    "descripcion": "Cambio automático por viento: 7.7 km/h",
+    "nivel": "AMARILLA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a782",
+    "hora": "2026-12-31T13:27:19",
+    "descripcion": "Cambio automático por viento: 5.5 km/h",
+    "nivel": "VERDE",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a783",
+    "hora": "2026-12-31T13:32:56",
+    "descripcion": "Cambio automático por viento: 6.6 km/h",
+    "nivel": "AMARILLA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a784",
+    "hora": "2026-12-31T13:33:06",
+    "descripcion": "Cambio automático por viento: 8.7 km/h",
+    "nivel": "ROJA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a785",
+    "hora": "2026-12-31T13:33:15",
+    "descripcion": "Cambio automático por viento: 1.3 km/h",
+    "nivel": "VERDE",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a786",
+    "hora": "2026-12-31T14:00:49",
+    "descripcion": "Cambio automático por viento: 6.5 km/h",
+    "nivel": "AMARILLA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a787",
+    "hora": "2026-12-31T14:00:59",
+    "descripcion": "Cambio automático por viento: 8.9 km/h",
+    "nivel": "ROJA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a788",
+    "hora": "2026-12-31T14:01:14",
+    "descripcion": "Viento 10.0 km/h: cierre automático de sombrillas",
+    "nivel": "ROJA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a789",
+    "hora": "2026-12-31T14:01:34",
+    "descripcion": "Cambio automático por viento: 7.8 km/h",
+    "nivel": "AMARILLA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a790",
+    "hora": "2026-12-31T14:01:44",
+    "descripcion": "Cambio automático por viento: 5.6 km/h",
+    "nivel": "VERDE",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a791",
+    "hora": "2026-12-31T14:02:49",
+    "descripcion": "Cambio automático por viento: 6.7 km/h",
+    "nivel": "AMARILLA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a792",
+    "hora": "2026-12-31T14:02:59",
+    "descripcion": "Cambio automático por viento: 8.6 km/h",
+    "nivel": "ROJA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a793",
+    "hora": "2026-12-31T14:03:14",
+    "descripcion": "Viento 10.0 km/h: cierre automático de sombrillas",
+    "nivel": "ROJA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a794",
+    "hora": "2026-12-31T14:03:34",
+    "descripcion": "Cambio automático por viento: 7.7 km/h",
+    "nivel": "AMARILLA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a795",
+    "hora": "2026-12-31T14:03:44",
+    "descripcion": "Cambio automático por viento: 5.4 km/h",
+    "nivel": "VERDE",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a796",
+    "hora": "2026-12-31T14:04:49",
+    "descripcion": "Cambio automático por viento: 6.7 km/h",
+    "nivel": "AMARILLA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a797",
+    "hora": "2026-12-31T14:04:59",
+    "descripcion": "Cambio automático por viento: 8.8 km/h",
+    "nivel": "ROJA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a798",
+    "hora": "2026-12-31T14:05:19",
+    "descripcion": "Viento 10.0 km/h: cierre automático de sombrillas",
+    "nivel": "ROJA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a799",
+    "hora": "2026-12-31T14:05:34",
+    "descripcion": "Cambio automático por viento: 7.8 km/h",
+    "nivel": "AMARILLA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a800",
+    "hora": "2026-12-31T14:05:44",
+    "descripcion": "Cambio automático por viento: 5.6 km/h",
+    "nivel": "VERDE",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a801",
+    "hora": "2026-12-31T14:06:49",
+    "descripcion": "Cambio automático por viento: 6.8 km/h",
+    "nivel": "AMARILLA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a802",
+    "hora": "2026-12-31T14:06:59",
+    "descripcion": "Cambio automático por viento: 8.8 km/h",
+    "nivel": "ROJA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a803",
+    "hora": "2026-12-31T14:07:09",
+    "descripcion": "Viento 10.0 km/h: cierre automático de sombrillas",
+    "nivel": "ROJA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a804",
+    "hora": "2026-12-31T14:07:34",
+    "descripcion": "Cambio automático por viento: 7.6 km/h",
+    "nivel": "AMARILLA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a805",
+    "hora": "2026-12-31T14:07:44",
+    "descripcion": "Cambio automático por viento: 5.4 km/h",
+    "nivel": "VERDE",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a806",
+    "hora": "2026-12-31T14:08:49",
+    "descripcion": "Cambio automático por viento: 6.5 km/h",
+    "nivel": "AMARILLA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a807",
+    "hora": "2026-12-31T14:08:59",
+    "descripcion": "Cambio automático por viento: 8.7 km/h",
+    "nivel": "ROJA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a808",
+    "hora": "2026-12-31T14:09:14",
+    "descripcion": "Viento 10.0 km/h: cierre automático de sombrillas",
+    "nivel": "ROJA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a809",
+    "hora": "2026-12-31T14:09:34",
+    "descripcion": "Cambio automático por viento: 7.8 km/h",
+    "nivel": "AMARILLA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a810",
+    "hora": "2026-12-31T14:09:44",
+    "descripcion": "Cambio automático por viento: 5.5 km/h",
+    "nivel": "VERDE",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a811",
+    "hora": "2026-12-31T14:10:49",
+    "descripcion": "Cambio automático por viento: 6.5 km/h",
+    "nivel": "AMARILLA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a812",
+    "hora": "2026-12-31T14:10:59",
+    "descripcion": "Cambio automático por viento: 8.7 km/h",
+    "nivel": "ROJA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a813",
+    "hora": "2026-12-31T14:11:09",
+    "descripcion": "Viento 10.0 km/h: cierre automático de sombrillas",
+    "nivel": "ROJA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a814",
+    "hora": "2026-12-31T14:11:34",
+    "descripcion": "Cambio automático por viento: 7.9 km/h",
+    "nivel": "AMARILLA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a815",
+    "hora": "2026-12-31T14:11:44",
+    "descripcion": "Cambio automático por viento: 5.6 km/h",
+    "nivel": "VERDE",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a816",
+    "hora": "2026-12-31T14:12:49",
+    "descripcion": "Cambio automático por viento: 6.8 km/h",
+    "nivel": "AMARILLA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a817",
+    "hora": "2026-12-31T14:12:59",
+    "descripcion": "Cambio automático por viento: 8.5 km/h",
+    "nivel": "ROJA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a818",
+    "hora": "2026-12-31T14:13:09",
+    "descripcion": "Viento 10.0 km/h: cierre automático de sombrillas",
+    "nivel": "ROJA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a819",
+    "hora": "2026-12-31T14:13:34",
+    "descripcion": "Cambio automático por viento: 7.9 km/h",
+    "nivel": "AMARILLA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a820",
+    "hora": "2026-12-31T14:14:42",
+    "descripcion": "Cambio automático por viento: 1.0 km/h",
+    "nivel": "VERDE",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a821",
+    "hora": "2026-12-31T14:15:12",
+    "descripcion": "Cambio automático por viento: 6.7 km/h",
+    "nivel": "AMARILLA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a822",
+    "hora": "2026-12-31T14:15:22",
+    "descripcion": "Cambio automático por viento: 8.8 km/h",
+    "nivel": "ROJA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a823",
+    "hora": "2026-12-31T14:15:37",
+    "descripcion": "Viento 10.0 km/h: cierre automático de sombrillas",
+    "nivel": "ROJA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a824",
+    "hora": "2026-12-31T14:15:57",
+    "descripcion": "Cambio automático por viento: 7.8 km/h",
+    "nivel": "AMARILLA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a825",
+    "hora": "2026-12-31T14:16:07",
+    "descripcion": "Cambio automático por viento: 5.4 km/h",
+    "nivel": "VERDE",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a826",
+    "hora": "2026-12-31T15:05:43",
+    "descripcion": "Cambio automático por viento: 6.6 km/h",
+    "nivel": "AMARILLA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a827",
+    "hora": "2026-12-31T15:05:53",
+    "descripcion": "Cambio automático por viento: 8.9 km/h",
+    "nivel": "ROJA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a828",
+    "hora": "2026-12-31T15:06:13",
+    "descripcion": "Viento 10.0 km/h: cierre automático de sombrillas",
+    "nivel": "ROJA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a829",
+    "hora": "2026-12-31T15:10:20",
+    "descripcion": "Cambio automático por viento: 1.1 km/h",
+    "nivel": "VERDE",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a830",
+    "hora": "2026-12-31T15:10:50",
+    "descripcion": "Cambio automático por viento: 6.8 km/h",
+    "nivel": "AMARILLA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a831",
+    "hora": "2026-12-31T15:11:00",
+    "descripcion": "Cambio automático por viento: 8.6 km/h",
+    "nivel": "ROJA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a832",
+    "hora": "2026-12-31T15:11:10",
+    "descripcion": "Viento 10.0 km/h: cierre automático de sombrillas",
+    "nivel": "ROJA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a833",
+    "hora": "2026-12-31T15:11:35",
+    "descripcion": "Cambio automático por viento: 7.6 km/h",
+    "nivel": "AMARILLA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a834",
+    "hora": "2026-12-31T15:11:45",
+    "descripcion": "Cambio automático por viento: 5.5 km/h",
+    "nivel": "VERDE",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a835",
+    "hora": "2026-12-31T15:20:19",
+    "descripcion": "Cambio automático por viento: 6.5 km/h",
+    "nivel": "AMARILLA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a836",
+    "hora": "2026-12-31T15:20:29",
+    "descripcion": "Cambio automático por viento: 8.9 km/h",
+    "nivel": "ROJA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a837",
+    "hora": "2026-12-31T15:20:44",
+    "descripcion": "Viento 10.0 km/h: cierre automático de sombrillas",
+    "nivel": "ROJA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a838",
+    "hora": "2026-12-31T15:26:24",
+    "descripcion": "Cambio automático por viento: 1.2 km/h",
+    "nivel": "VERDE",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a839",
+    "hora": "2026-12-31T15:26:54",
+    "descripcion": "Cambio automático por viento: 6.5 km/h",
+    "nivel": "AMARILLA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a840",
+    "hora": "2026-12-31T15:37:35",
+    "descripcion": "Cambio automático por viento: 1.1 km/h",
+    "nivel": "VERDE",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a841",
+    "hora": "2026-12-31T15:38:05",
+    "descripcion": "Cambio automático por viento: 6.6 km/h",
+    "nivel": "AMARILLA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a842",
+    "hora": "2026-12-31T15:38:15",
+    "descripcion": "Cambio automático por viento: 8.6 km/h",
+    "nivel": "ROJA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a843",
+    "hora": "2026-12-31T15:39:45",
+    "descripcion": "Cambio automático por viento: 1.0 km/h",
+    "nivel": "VERDE",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a844",
+    "hora": "2026-12-31T15:44:13",
+    "descripcion": "Cambio automático por viento: 6.5 km/h",
+    "nivel": "AMARILLA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a845",
+    "hora": "2026-12-31T15:44:23",
+    "descripcion": "Cambio automático por viento: 8.9 km/h",
+    "nivel": "ROJA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a846",
+    "hora": "2026-12-31T15:44:58",
+    "descripcion": "Cambio automático por viento: 7.7 km/h",
+    "nivel": "AMARILLA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a847",
+    "hora": "2026-12-31T15:54:23",
+    "descripcion": "Cambio automático por viento: 1.1 km/h",
+    "nivel": "VERDE",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a848",
+    "hora": "2026-12-31T15:54:53",
+    "descripcion": "Cambio automático por viento: 6.7 km/h",
+    "nivel": "AMARILLA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a849",
+    "hora": "2026-12-31T15:55:03",
+    "descripcion": "Cambio automático por viento: 8.7 km/h",
+    "nivel": "ROJA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a850",
+    "hora": "2026-12-31T15:55:38",
+    "descripcion": "Cambio automático por viento: 7.6 km/h",
+    "nivel": "AMARILLA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a851",
+    "hora": "2026-12-31T15:55:48",
+    "descripcion": "Cambio automático por viento: 5.6 km/h",
+    "nivel": "VERDE",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a852",
+    "hora": "2026-12-31T15:57:54",
+    "descripcion": "Cambio automático por viento: 6.6 km/h",
+    "nivel": "AMARILLA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a853",
+    "hora": "2026-12-31T15:58:04",
+    "descripcion": "Cambio automático por viento: 8.6 km/h",
+    "nivel": "ROJA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a854",
+    "hora": "2026-12-31T15:58:14",
+    "descripcion": "Viento 10.0 km/h: cierre automático de sombrillas",
+    "nivel": "ROJA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a855",
+    "hora": "2026-12-31T15:58:39",
+    "descripcion": "Cambio automático por viento: 7.7 km/h",
+    "nivel": "AMARILLA",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
+  },
+  {
+    "id": "a856",
+    "hora": "2026-12-31T15:58:49",
+    "descripcion": "Cambio automático por viento: 5.5 km/h",
+    "nivel": "VERDE",
+    "origen": "REGLA_AUTOMATICA",
+    "autor_id": null
   }
 ]
