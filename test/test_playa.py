@@ -4,7 +4,7 @@ from unittest.mock import patch
 from app.controller.playa_controller import PlayaController
 from app.controller.sombrilla_controller import SombrillaController
 from app.controller.farola_controller import FarolaController
-from tests._base import BaseTest
+from test._base import BaseTest
 
 class TestPlaya(BaseTest):
     def setUp(self):

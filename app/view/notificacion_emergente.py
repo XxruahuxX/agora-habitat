@@ -16,53 +16,74 @@ class NotificacionEmergente(QFrame):
 
         self.setObjectName("notificacionEmergente")
 
-        self.setFixedWidth(360)
-        self.setMinimumHeight(75)
+        self.setAttribute(
+            Qt.WidgetAttribute.WA_StyledBackground,
+            True
+        )
 
         self.setSizePolicy(
             QSizePolicy.Policy.Fixed,
             QSizePolicy.Policy.Preferred
         )
 
-        self.setAttribute(
-            Qt.WidgetAttribute.WA_StyledBackground,
-            True
+        # LAYOUT PRINCIPAL
+        self.layout_principal = QHBoxLayout(self)
+        self.layout_principal.setContentsMargins(
+            18, 16, 12, 16
         )
-
-        # LAYOUT
-
-        layout = QHBoxLayout(self)
-        layout.setContentsMargins(18, 12, 12, 12)
-        layout.setSpacing(12)
+        self.layout_principal.setSpacing(12)
 
         # ICONO
-
         self.icono = QLabel("✓")
         self.icono.setObjectName("iconoNotificacion")
         self.icono.setFixedWidth(25)
 
-        layout.addWidget(self.icono)
+        self.icono.setAlignment(
+            Qt.AlignmentFlag.AlignCenter
+        )
+
+        self.layout_principal.addWidget(
+            self.icono,
+            alignment=Qt.AlignmentFlag.AlignVCenter
+        )
 
         # MENSAJE
-
         self.mensaje = QLabel("")
         self.mensaje.setObjectName("mensajeNotificacion")
+
         self.mensaje.setWordWrap(True)
 
-        layout.addWidget(self.mensaje, 1)
+        self.mensaje.setSizePolicy(
+            QSizePolicy.Policy.Expanding,
+            QSizePolicy.Policy.Preferred
+        )
 
-        # CERRAR
+        self.mensaje.setAlignment(
+            Qt.AlignmentFlag.AlignVCenter
+            | Qt.AlignmentFlag.AlignLeft
+        )
 
+        self.layout_principal.addWidget(
+            self.mensaje, 1
+        )
+
+        # BOTÓN CERRAR
         self.boton_cerrar = QPushButton("×")
         self.boton_cerrar.setObjectName("cerrarNotificacion")
         self.boton_cerrar.setFixedSize(25, 25)
 
+        self.boton_cerrar.setCursor(
+            Qt.CursorShape.PointingHandCursor
+        )
+
         self.boton_cerrar.clicked.connect(self.hide)
 
-        layout.addWidget(self.boton_cerrar)
+        self.layout_principal.addWidget(
+            self.boton_cerrar,
+            alignment=Qt.AlignmentFlag.AlignVCenter
+        )
 
         # TEMPORIZADOR
-
         self.timer = QTimer(self)
         self.timer.setSingleShot(True)
         self.timer.timeout.connect(self.hide)
@@ -71,6 +92,9 @@ class NotificacionEmergente(QFrame):
 
     def mostrar(self, mensaje, tipo="exito"):
 
+        self.timer.stop()
+
+        # CONFIGURAR MENSAJE
         self.mensaje.setText(mensaje)
 
         if tipo == "exito":
@@ -96,6 +120,7 @@ class NotificacionEmergente(QFrame):
 
         self.icono.setText(icono)
 
+        # ESTILOS
         self.setStyleSheet(f"""
             QFrame#notificacionEmergente {{
                 background-color: {fondo};
@@ -133,13 +158,64 @@ class NotificacionEmergente(QFrame):
             }}
         """)
 
-        self.adjustSize()
+        # CALCULAR ANCHO DISPONIBLE
+        margen = 25
+
+        ancho_padre = self.parent().width()
+
+        ancho = min(
+            360,
+            max(150, ancho_padre - margen * 2)
+        )
+
+        self.setFixedWidth(ancho)
+
+        # ACTUALIZAR LAYOUT
+        self.mensaje.updateGeometry()
+
+        self.layout_principal.invalidate()
+        self.layout_principal.activate()
+
+        # CALCULAR ALTURA NECESARIA
+        margenes = self.layout_principal.contentsMargins()
+
+        ancho_texto = (
+            ancho
+            - margenes.left()
+            - margenes.right()
+            - self.icono.width()
+            - self.boton_cerrar.width()
+            - self.layout_principal.spacing() * 2
+        )
+
+        ancho_texto = max(50, ancho_texto)
+
+        self.mensaje.setFixedWidth(ancho_texto)
+
+        # Calcular altura real del texto
+        altura_texto = self.mensaje.heightForWidth(
+            ancho_texto
+        )
+
+        altura = max(
+            75,
+            altura_texto
+            + margenes.top()
+            + margenes.bottom()
+            + 4
+        )
+
+        self.setFixedHeight(altura)
+
+        # RECOLOCAR
         self.recolocar()
 
+        # MOSTRAR
         self.show()
         self.raise_()
 
-        self.timer.start(4000)
+        # TEMPORIZADOR
+        self.timer.start(6000)
 
     def recolocar(self):
 
@@ -148,15 +224,12 @@ class NotificacionEmergente(QFrame):
 
         margen = 25
 
-        ancho_disponible = self.parent().width()
+        ancho_padre = self.parent().width()
 
-        self.setFixedWidth(
-            min(360, max(1, ancho_disponible - 2 * margen))
-        )
-
-        self.adjustSize()
-
-        x = self.parent().width() - self.width() - margen
+        x = ancho_padre - self.width() - margen
         y = 35
 
-        self.move(max(0, x), y)
+        self.move(
+            max(0, x),
+            y
+        )

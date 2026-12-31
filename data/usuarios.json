@@ -68,7 +68,10 @@
     "contrasena_hash": "03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4",
     "estado": "ACTIVO",
     "rol": "USUARIO_REGISTRADO",
-    "matricula": "3478GPK"
+    "matricula": "3478GPK",
+    "intentos_fallidos": 5,
+    "bloqueado_hasta": "2026-12-31T12:49:23.289323+00:00",
+    "nivel_bloqueo": 1
   },
   {
     "id": "u007",
@@ -152,5 +155,24 @@
     "contrasena_hash": "03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4",
     "estado": "ACTIVO",
     "rol": "ADMINISTRADOR"
+  },
+  {
+    "id": "u014",
+    "nombre": "Hector",
+    "apellidos": "MP",
+    "dni": "23232123Q",
+    "telefono": "665544334",
+    "correo": "malignuspro@gmail.com",
+    "contrasena_hash": "ef797c8118f02dfb649607dd5d3f8c7623048c9c063d532cc95c5ed7a898a64f",
+    "estado": "ACTIVO",
+    "rol": "USUARIO_REGISTRADO",
+    "matricula": "6565SRT",
+    "intentos_fallidos": 5,
+    "nivel_bloqueo": 1,
+    "bloqueado_hasta": "2026-12-31T15:03:55.792941+00:00",
+    "recuperacion_codigo_hash": null,
+    "recuperacion_caducidad": null,
+    "recuperacion_intentos": 0,
+    "recuperacion_ultimo_envio": "2026-12-31T14:57:46.996453+00:00"
   }
 ]

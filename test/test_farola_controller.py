@@ -2,7 +2,7 @@ import unittest
 
 from app.controller.farola_controller import FarolaController
 from app.model.farola import Farola
-from tests._base import BaseTest
+from test._base import BaseTest
 
 class TestModeloFarola(unittest.TestCase):
 

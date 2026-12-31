@@ -3,7 +3,7 @@ from datetime import date
 
 from app.model.sombrilla import Sombrilla, EstadoSombrilla
 from app.controller.sombrilla_controller import SombrillaController
-from tests._base import BaseTest
+from test._base import BaseTest
 
 class TestModeloSombrilla(unittest.TestCase):
 
