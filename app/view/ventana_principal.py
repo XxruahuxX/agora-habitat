@@ -31,6 +31,7 @@ from app.view.barra_lateral import BarraLateral
 from app.view.notificacion_emergente import NotificacionEmergente
 from app.view.pagina_historial import PaginaHistorial
 from app.view.pagina_recursos import PaginaRecursosAdmin
+from app.view.pagina_recuperar_contrasena import PaginaRecuperarContrasena
 
 
 from app.controller.usuario_controller import UsuarioController
@@ -111,6 +112,7 @@ class VentanaPrincipal(QWidget):
 
         self.inicio = PaginaInicio()
         self.login = PaginaLogin()
+        self.recuperacion = PaginaRecuperarContrasena()
         self.registro = PaginaRegistro()
         self.control_sombrillas = PaginaControlSombrillas()
         self.alertas_socorrista = PaginaAlertas()
@@ -141,6 +143,7 @@ class VentanaPrincipal(QWidget):
 
         self.paginas.addWidget(self.inicio)
         self.paginas.addWidget(self.login)
+        self.paginas.addWidget(self.recuperacion)
         self.paginas.addWidget(self.registro)
 
         self.paginas.addWidget(self.admin)
@@ -171,7 +174,27 @@ class VentanaPrincipal(QWidget):
         self.login.boton_volver.clicked.connect(self.ir_inicio)
         self.registro.boton_volver.clicked.connect(self.ir_inicio)
 
-        self.login.boton_entrar.clicked.connect(self.validar_login)
+        self.login.boton_entrar.clicked.connect(
+            self.validar_login
+        )
+
+        # ABRIR RECUPERACIÓN
+        self.login.boton_recuperar.clicked.connect(
+            self.ir_recuperacion
+        )
+
+        # VOLVER AL LOGIN
+        self.recuperacion.volver_login.connect(
+            self.ir_login
+        )
+
+        # RECUPERACIÓN COMPLETADA
+        self.recuperacion.recuperacion_completada.connect(
+            lambda: self.mostrar_exito(
+                "Tu contraseña se ha actualizado correctamente."
+            )
+        )
+
         self.registro.boton_registrar.clicked.connect(
             self.registrar_usuario
         )
@@ -354,6 +377,15 @@ class VentanaPrincipal(QWidget):
 
 
         # HISTORIAL DE MEDIDAS
+
+    # NAVEGACIÓN A RECUPERACIÓN DE CONTRASEÑA
+
+    def ir_recuperacion(self):
+
+        self.paginas.setCurrentWidget(
+            self.recuperacion
+        )
+
 
     def ir_historial(self):
 

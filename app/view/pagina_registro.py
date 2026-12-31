@@ -13,8 +13,13 @@ from PyQt6.QtWidgets import (
     QSizePolicy
 )
 
-from PyQt6.QtCore import Qt
-from PyQt6.QtGui import QPixmap
+from PyQt6.QtCore import Qt, QTimer
+
+from PyQt6.QtGui import (
+    QPixmap,
+    QPainter,
+    QColor
+)
 
 
 class PaginaRegistro(QWidget):
@@ -24,57 +29,102 @@ class PaginaRegistro(QWidget):
 
         self.setObjectName("paginaRegistro")
 
+        # RECURSOS
+        ruta_assets = (
+            Path(__file__).resolve().parents[2]
+            / "assets"
+        )
+
+        self.fondo = QPixmap(
+            str(ruta_assets / "playa_fondo.jpg")
+        )
+
+        ruta_logo = ruta_assets / "logo.png"
+
         # LAYOUT PRINCIPAL
-
         layout_principal = QVBoxLayout(self)
-        layout_principal.setContentsMargins(20, 20, 20, 20)
 
-        # AREA DESPLAZABLE
+        layout_principal.setContentsMargins(
+            15, 15, 15, 15
+        )
 
+        # ÁREA DESPLAZABLE
         self.scroll = QScrollArea()
+
+        self.scroll.setObjectName(
+            "scrollRegistro"
+        )
+
         self.scroll.setWidgetResizable(True)
-        self.scroll.setFrameShape(QFrame.Shape.NoFrame)
-        self.scroll.setObjectName("scrollRegistro")
+
+        self.scroll.setFrameShape(
+            QFrame.Shape.NoFrame
+        )
+
         self.scroll.setHorizontalScrollBarPolicy(
             Qt.ScrollBarPolicy.ScrollBarAlwaysOff
         )
 
-        self.contenedor = QWidget()
-        self.contenedor.setObjectName("contenedorRegistro")
+        self.scroll.setAutoFillBackground(False)
 
-        layout_contenedor = QVBoxLayout(self.contenedor)
-        layout_contenedor.setContentsMargins(20, 25, 20, 25)
-        layout_contenedor.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.scroll.viewport().setAutoFillBackground(
+            False
+        )
+
+        # CONTENEDOR
+        self.contenedor = QWidget()
+
+        self.contenedor.setObjectName(
+            "contenedorRegistro"
+        )
+
+        layout_contenedor = QVBoxLayout(
+            self.contenedor
+        )
+
+        layout_contenedor.setContentsMargins(
+            15, 20, 15, 20
+        )
+
+        layout_contenedor.addStretch()
 
         # PANEL CENTRAL
-
         self.panel_central = QFrame()
-        self.panel_central.setObjectName("panelRegistro")
+
+        self.panel_central.setObjectName(
+            "panelRegistro"
+        )
+
+        self.panel_central.setAttribute(
+            Qt.WidgetAttribute.WA_StyledBackground,
+            True
+        )
 
         self.panel_central.setSizePolicy(
-            QSizePolicy.Policy.Expanding,
+            QSizePolicy.Policy.Fixed,
             QSizePolicy.Policy.Preferred
         )
 
-        layout_central = QVBoxLayout(self.panel_central)
-        layout_central.setContentsMargins(40, 30, 40, 35)
-        layout_central.setSpacing(18)
+        layout_central = QVBoxLayout(
+            self.panel_central
+        )
+
+        layout_central.setContentsMargins(
+            40, 30, 40, 35
+        )
+
+        layout_central.setSpacing(16)
 
         # CABECERA
-
         cabecera = QHBoxLayout()
         cabecera.setSpacing(15)
 
         # LOGO
-
         self.logo = QLabel()
         self.logo.setFixedSize(65, 65)
-        self.logo.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
-        ruta_logo = (
-            Path(__file__).resolve().parents[2]
-            / "assets"
-            / "logo.png"
+        self.logo.setAlignment(
+            Qt.AlignmentFlag.AlignCenter
         )
 
         if ruta_logo.exists():
@@ -92,8 +142,7 @@ class PaginaRegistro(QWidget):
 
         cabecera.addWidget(self.logo)
 
-        # TITULO Y DESCRIPCION
-
+        # TÍTULO Y DESCRIPCIÓN
         textos_cabecera = QVBoxLayout()
         textos_cabecera.setSpacing(4)
 
@@ -103,7 +152,12 @@ class PaginaRegistro(QWidget):
         self.descripcion = QLabel(
             "Ágora Hábitat · Registro de usuario"
         )
-        self.descripcion.setObjectName("descripcionRegistro")
+
+        self.descripcion.setObjectName(
+            "descripcionRegistro"
+        )
+
+        self.descripcion.setWordWrap(True)
 
         textos_cabecera.addWidget(self.titulo)
         textos_cabecera.addWidget(self.descripcion)
@@ -113,72 +167,71 @@ class PaginaRegistro(QWidget):
 
         layout_central.addLayout(cabecera)
 
-        # LINEA SEPARADORA
-
+        # SEPARADOR
         separador = QFrame()
-        separador.setObjectName("separadorRegistro")
+
+        separador.setObjectName(
+            "separadorRegistro"
+        )
+
         separador.setFixedHeight(1)
 
         layout_central.addWidget(separador)
 
         # FORMULARIO
-
         formulario = QGridLayout()
+
         formulario.setHorizontalSpacing(22)
         formulario.setVerticalSpacing(12)
 
         formulario.setColumnStretch(0, 1)
         formulario.setColumnStretch(1, 1)
 
-        # NOMBRE
-
+        # CAMPOS
         self.nombre = QLineEdit()
-        self.nombre.setPlaceholderText("Introduce tu nombre")
-
-        # APELLIDOS
+        self.nombre.setPlaceholderText(
+            "Introduce tu nombre"
+        )
 
         self.apellidos = QLineEdit()
-        self.apellidos.setPlaceholderText("Introduce tus apellidos")
-
-        # DNI
+        self.apellidos.setPlaceholderText(
+            "Introduce tus apellidos"
+        )
 
         self.dni = QLineEdit()
         self.dni.setPlaceholderText("12345678A")
 
-        # TELEFONO
-
         self.telefono = QLineEdit()
         self.telefono.setPlaceholderText("600 000 000")
 
-        # CORREO
-
         self.correo = QLineEdit()
-        self.correo.setPlaceholderText("correo@ejemplo.com")
-
-        # MATRICULA
+        self.correo.setPlaceholderText(
+            "correo@ejemplo.com"
+        )
 
         self.matricula = QLineEdit()
-        self.matricula.setPlaceholderText("1234 ABC (opcional)")
-
-        # CONTRASEÑA
+        self.matricula.setPlaceholderText(
+            "1234 ABC (opcional)"
+        )
 
         self.contrasena = QLineEdit()
-        self.contrasena.setPlaceholderText("Introduce tu contraseña")
+        self.contrasena.setPlaceholderText(
+            "Introduce tu contraseña"
+        )
+
         self.contrasena.setEchoMode(
             QLineEdit.EchoMode.Password
         )
 
-        # REPETIR CONTRASEÑA
-
         self.repetir_contrasena = QLineEdit()
+
         self.repetir_contrasena.setPlaceholderText(
             "Repite tu contraseña"
         )
+
         self.repetir_contrasena.setEchoMode(
             QLineEdit.EchoMode.Password
         )
-
-        # ALTURA DE LOS CAMPOS
 
         campos = [
             self.nombre,
@@ -195,66 +248,51 @@ class PaginaRegistro(QWidget):
             campo.setMinimumHeight(45)
 
         # ETIQUETAS
-
-        label_nombre = QLabel("Nombre")
-        label_apellidos = QLabel("Apellidos")
-        label_dni = QLabel("DNI (8 números y letra)")
-        label_telefono = QLabel("Teléfono (9 cifras)")
-        label_correo = QLabel("Correo electrónico")
-        label_matricula = QLabel("Matrícula del coche (opcional)")
-        label_contrasena = QLabel("Contraseña")
-        label_repetir = QLabel("Repetir contraseña")
-
         etiquetas = [
-            label_nombre,
-            label_apellidos,
-            label_dni,
-            label_telefono,
-            label_correo,
-            label_matricula,
-            label_contrasena,
-            label_repetir
+            QLabel("Nombre"),
+            QLabel("Apellidos"),
+            QLabel("DNI (8 números y letra)"),
+            QLabel("Teléfono (9 cifras)"),
+            QLabel("Correo electrónico"),
+            QLabel("Matrícula del coche (opcional)"),
+            QLabel("Contraseña"),
+            QLabel("Repetir contraseña")
         ]
 
         for etiqueta in etiquetas:
             etiqueta.setObjectName("labelCampo")
 
         # FILA 1
-
-        formulario.addWidget(label_nombre, 0, 0)
-        formulario.addWidget(label_apellidos, 0, 1)
+        formulario.addWidget(etiquetas[0], 0, 0)
+        formulario.addWidget(etiquetas[1], 0, 1)
 
         formulario.addWidget(self.nombre, 1, 0)
         formulario.addWidget(self.apellidos, 1, 1)
 
         # FILA 2
-
-        formulario.addWidget(label_dni, 2, 0)
-        formulario.addWidget(label_telefono, 2, 1)
+        formulario.addWidget(etiquetas[2], 2, 0)
+        formulario.addWidget(etiquetas[3], 2, 1)
 
         formulario.addWidget(self.dni, 3, 0)
         formulario.addWidget(self.telefono, 3, 1)
 
         # FILA 3
-
-        formulario.addWidget(label_correo, 4, 0)
-        formulario.addWidget(label_matricula, 4, 1)
+        formulario.addWidget(etiquetas[4], 4, 0)
+        formulario.addWidget(etiquetas[5], 4, 1)
 
         formulario.addWidget(self.correo, 5, 0)
         formulario.addWidget(self.matricula, 5, 1)
 
         # FILA 4
-
-        formulario.addWidget(label_contrasena, 6, 0)
-        formulario.addWidget(label_repetir, 6, 1)
+        formulario.addWidget(etiquetas[6], 6, 0)
+        formulario.addWidget(etiquetas[7], 6, 1)
 
         formulario.addWidget(self.contrasena, 7, 0)
         formulario.addWidget(self.repetir_contrasena, 7, 1)
 
         layout_central.addLayout(formulario)
 
-        # MENSAJE INFORMATIVO
-
+        # INFORMACIÓN
         self.informacion = QLabel(
             "Con tu cuenta podrás reservar acceso a la playa, "
             "sombrillas y plazas de aparcamiento. "
@@ -262,89 +300,91 @@ class PaginaRegistro(QWidget):
             "las crea el administrador."
         )
 
-        self.informacion.setObjectName("informacionRegistro")
+        self.informacion.setObjectName(
+            "informacionRegistro"
+        )
+
         self.informacion.setWordWrap(True)
-        self.informacion.setMinimumHeight(55)
 
         layout_central.addWidget(self.informacion)
 
         # BOTONES
-
         layout_botones = QHBoxLayout()
         layout_botones.setSpacing(12)
-
-        layout_botones.addStretch()
-
-        # BOTON VOLVER
 
         self.boton_volver = QPushButton(
             "Volver al inicio de sesión"
         )
-        self.boton_volver.setObjectName("botonVolver")
+
+        self.boton_volver.setObjectName(
+            "botonVolver"
+        )
+
         self.boton_volver.setMinimumHeight(45)
 
-        layout_botones.addWidget(self.boton_volver)
+        self.boton_registrar = QPushButton(
+            "Crear cuenta"
+        )
 
-        # BOTON REGISTRAR
+        self.boton_registrar.setObjectName(
+            "botonRegistrar"
+        )
 
-        self.boton_registrar = QPushButton("Crear cuenta")
-        self.boton_registrar.setObjectName("botonRegistrar")
         self.boton_registrar.setMinimumHeight(45)
 
+        layout_botones.addWidget(self.boton_volver)
         layout_botones.addWidget(self.boton_registrar)
 
         layout_central.addLayout(layout_botones)
 
-        # CREAR CUENTA PULSANDO ENTER
-
-        campos = [
-            self.nombre,
-            self.apellidos,
-            self.dni,
-            self.telefono,
-            self.correo,
-            self.matricula,
-            self.contrasena,
-            self.repetir_contrasena
-        ]
-
+        # REGISTRO CON ENTER
         for campo in campos:
 
             campo.returnPressed.connect(
                 self.boton_registrar.click
             )
 
-        # AÑADIR PANEL AL CONTENEDOR
-
+        # AÑADIR PANEL
         layout_contenedor.addWidget(
             self.panel_central,
-            alignment=Qt.AlignmentFlag.AlignCenter
+            alignment=Qt.AlignmentFlag.AlignHCenter
         )
 
+        layout_contenedor.addStretch()
+
         self.scroll.setWidget(self.contenedor)
+
         layout_principal.addWidget(self.scroll)
 
         # ESTILOS
+        self.configurar_estilos()
+
+        QTimer.singleShot(
+            0,
+            self.actualizar_tamano_panel
+        )
+
+    def configurar_estilos(self):
 
         self.setStyleSheet("""
 
             QWidget#paginaRegistro {
-                background-color: #FBF8F1;
+                background: transparent;
             }
 
             QScrollArea#scrollRegistro {
-                background-color: #FBF8F1;
+                background: transparent;
                 border: none;
             }
 
             QWidget#contenedorRegistro {
-                background-color: #FBF8F1;
+                background: transparent;
             }
 
             QFrame#panelRegistro {
                 background-color: #FFFFFF;
                 border: 1px solid #E5DDD0;
-                border-radius: 16px;
+                border-radius: 24px;
             }
 
             QLabel#tituloRegistro {
@@ -397,10 +437,10 @@ class PaginaRegistro(QWidget):
                 background-color: #08769B;
                 color: white;
                 border: none;
-                border-radius: 20px;
+                border-radius: 12px;
                 font-size: 14px;
                 font-weight: bold;
-                padding: 10px 22px;
+                padding: 10px 20px;
             }
 
             QPushButton#botonRegistrar:hover {
@@ -408,10 +448,10 @@ class PaginaRegistro(QWidget):
             }
 
             QPushButton#botonVolver {
-                background-color: #FFFFFF;
+                background-color: white;
                 color: #08769B;
                 border: 1px solid #08769B;
-                border-radius: 20px;
+                border-radius: 12px;
                 font-size: 14px;
                 font-weight: bold;
                 padding: 10px 20px;
@@ -423,33 +463,66 @@ class PaginaRegistro(QWidget):
 
         """)
 
-        # AJUSTAR TAMAÑO INICIAL
-
-        self.actualizar_tamano_panel()
-
-    # ADAPTAR EL FORMULARIO AL TAMAÑO DE LA VENTANA
-
+    # RESPONSIVE
     def resizeEvent(self, event):
 
         super().resizeEvent(event)
-
         self.actualizar_tamano_panel()
 
     def actualizar_tamano_panel(self):
 
+        if not hasattr(self, "scroll"):
+            return
+
         ancho = self.scroll.viewport().width()
 
-        if ancho >= 1400:
-            nuevo_ancho = int(ancho * 0.75)
+        if ancho <= 0:
+            return
 
-        elif ancho >= 900:
-            nuevo_ancho = int(ancho * 0.85)
+        nuevo_ancho = min(
+            850,
+            max(300, ancho - 40)
+        )
+
+        self.panel_central.setFixedWidth(
+            nuevo_ancho
+        )
+
+        if ancho < 600:
+
+            self.panel_central.layout().setContentsMargins(
+                18, 25, 18, 25
+            )
 
         else:
-            nuevo_ancho = ancho - 50
 
-        # EVITAR QUE EL PANEL SUPERE EL ESPACIO DISPONIBLE
+            self.panel_central.layout().setContentsMargins(
+                40, 30, 40, 35
+            )
 
-        nuevo_ancho = max(320, nuevo_ancho)
+    # FONDO DE PLAYA
+    def paintEvent(self, event):
 
-        self.panel_central.setFixedWidth(nuevo_ancho)
+        painter = QPainter(self)
+
+        if not self.fondo.isNull():
+
+            imagen = self.fondo.scaled(
+                self.size(),
+                Qt.AspectRatioMode.KeepAspectRatioByExpanding,
+                Qt.TransformationMode.SmoothTransformation
+            )
+
+            x = (self.width() - imagen.width()) // 2
+            y = (self.height() - imagen.height()) // 2
+
+            painter.drawPixmap(x, y, imagen)
+
+        else:
+
+            painter.fillRect(
+                self.rect(),
+                QColor("#DCEEF2")
+            )
+
+        painter.end()
