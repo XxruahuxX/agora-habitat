@@ -295,6 +295,25 @@ class PaginaRegistro(QWidget):
 
         layout_central.addLayout(layout_botones)
 
+        # CREAR CUENTA PULSANDO ENTER
+
+        campos = [
+            self.nombre,
+            self.apellidos,
+            self.dni,
+            self.telefono,
+            self.correo,
+            self.matricula,
+            self.contrasena,
+            self.repetir_contrasena
+        ]
+
+        for campo in campos:
+
+            campo.returnPressed.connect(
+                self.boton_registrar.click
+            )
+
         # AÑADIR PANEL AL CONTENEDOR
 
         layout_contenedor.addWidget(

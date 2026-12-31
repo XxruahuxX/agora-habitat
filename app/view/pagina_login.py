@@ -198,6 +198,16 @@ class PaginaLogin(QWidget):
 
         layout_central.addLayout(layout_botones)
 
+        # INICIAR SESIÓN PULSANDO ENTER
+
+        self.usuario.returnPressed.connect(
+            self.boton_entrar.click
+        )
+
+        self.contrasena.returnPressed.connect(
+            self.boton_entrar.click
+        )
+
         # AÑADIR PANEL AL CONTENEDOR
 
         layout_contenedor.addWidget(
